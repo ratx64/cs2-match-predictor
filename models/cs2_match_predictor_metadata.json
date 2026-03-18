@@ -1,0 +1,108 @@
+{
+  "feature_columns": [
+    "team_rating_diff_3m",
+    "top2_player_rating_diff_3m",
+    "adr_diff_3m",
+    "adr_diff_6m",
+    "kd_diff_3m",
+    "map_win_pct_diff_veto",
+    "recent_form_win_pct_diff",
+    "opening_duel_win_pct_diff",
+    "utility_damage_diff",
+    "h2h_map_pool_win_pct_diff",
+    "ranking_tier_diff",
+    "roster_stability_diff_days",
+    "player_kpr_diff",
+    "player_hs_pct_diff",
+    "player_clutch_win_pct_diff",
+    "player_impact_diff",
+    "player_rating_depth_diff",
+    "lineup_balance_diff",
+    "team_elo_diff",
+    "team_elo_form_diff",
+    "team_rating_ratio_3m",
+    "adr_ratio_3m",
+    "firepower_interaction",
+    "map_edge_interaction"
+  ],
+  "evaluation": {
+    "accuracy": 0.9244,
+    "roc_auc": 0.9784,
+    "log_loss": 0.1879,
+    "brier_score": 0.0569,
+    "train_rows": 6823,
+    "test_rows": 1706
+  },
+  "walk_forward_evaluation": {
+    "summary": {
+      "folds": 5,
+      "total_test_rows": 5118,
+      "accuracy": 0.9261,
+      "roc_auc": 0.9801,
+      "log_loss": 0.185,
+      "brier_score": 0.0545
+    },
+    "folds": [
+      {
+        "train_rows": 3411,
+        "test_rows": 1279,
+        "train_end": "2025-06-22",
+        "test_start": "2025-06-22",
+        "test_end": "2025-08-11",
+        "accuracy": 0.9351,
+        "roc_auc": 0.981,
+        "log_loss": 0.1957,
+        "brier_score": 0.0512
+      },
+      {
+        "train_rows": 4690,
+        "test_rows": 1279,
+        "train_end": "2025-08-11",
+        "test_start": "2025-08-11",
+        "test_end": "2025-09-09",
+        "accuracy": 0.9335,
+        "roc_auc": 0.9836,
+        "log_loss": 0.1647,
+        "brier_score": 0.049
+      },
+      {
+        "train_rows": 5969,
+        "test_rows": 1279,
+        "train_end": "2025-09-09",
+        "test_start": "2025-09-09",
+        "test_end": "2025-09-28",
+        "accuracy": 0.9109,
+        "roc_auc": 0.9768,
+        "log_loss": 0.1936,
+        "brier_score": 0.0612
+      },
+      {
+        "train_rows": 7248,
+        "test_rows": 1279,
+        "train_end": "2025-09-28",
+        "test_start": "2025-09-28",
+        "test_end": "2025-10-16",
+        "accuracy": 0.9249,
+        "roc_auc": 0.9791,
+        "log_loss": 0.1862,
+        "brier_score": 0.0568
+      },
+      {
+        "train_rows": 8527,
+        "test_rows": 2,
+        "train_end": "2025-10-16",
+        "test_start": "2025-10-16",
+        "test_end": "2025-10-16",
+        "accuracy": 1.0,
+        "roc_auc": 1.0,
+        "log_loss": 0.0096,
+        "brier_score": 0.0001
+      }
+    ]
+  },
+  "backend": "lightgbm",
+  "trained_at": "2026-03-18",
+  "target_column": "label",
+  "lookback_days": 365,
+  "training_rows": 8529
+}

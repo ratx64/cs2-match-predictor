@@ -1,0 +1,16 @@
+[
+  {
+    "team_a": "FaZe",
+    "team_b": "Aurora",
+    "team_a_decimal_odds": 2.4,
+    "team_b_decimal_odds": 1.6,
+    "source": "manual example"
+  },
+  {
+    "team_a": "FURIA",
+    "team_b": "TYLOO",
+    "team_a_implied_prob": 0.61,
+    "team_b_implied_prob": 0.39,
+    "source": "manual example"
+  }
+]

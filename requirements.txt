@@ -1,0 +1,16 @@
+# ── Browser / scraping ────────────────────────────────────────────────────────
+# Camoufox: stealth Firefox with C-level fingerprint injection — primary CF bypass
+camoufox[geoip]
+# Playwright: used by camoufox under the hood, also kept as fallback
+playwright
+beautifulsoup4
+
+# ── Data / ML ─────────────────────────────────────────────────────────────────
+polars
+lightgbm
+scikit-learn
+joblib
+
+# ── Scheduling / UI ────────────────────────────────────────────────────────────────
+apscheduler
+rich
