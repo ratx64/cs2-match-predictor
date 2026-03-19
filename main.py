@@ -29,8 +29,12 @@ from config import (
     CONFIDENCE_THRESHOLD,
     FEATURE_COLUMNS,
     MAX_EVENT_TIER,
+    MAX_TEAM_WORLD_RANK,
     MIN_EVENT_STAR_RATING,
     PREDICTION_DAYS_AHEAD,
+    PREDICTION_INTERVAL_HOURS,
+    TEAM_STATS_WINDOW_LONG_DAYS,
+    TEAM_STATS_WINDOW_SHORT_DAYS,
     TRAINING_LOOKBACK_DAYS,
     UNDERDOG_CONFIDENCE_THRESHOLD,
 )
@@ -167,6 +171,49 @@ def _stabilize_series_probability(
             blended = max(blended, float(match_probability) - 0.18)
 
     return round(_clamp_probability(blended), 4)
+
+
+def _rank_value(value: Any) -> int | None:
+    try:
+        parsed = int(float(value))
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 else None
+
+
+def _is_top_rank_match(
+    rank_a: Any,
+    rank_b: Any,
+    *,
+    max_rank: int,
+    strict_missing: bool = True,
+) -> bool:
+    parsed_a = _rank_value(rank_a)
+    parsed_b = _rank_value(rank_b)
+    if strict_missing and (parsed_a is None or parsed_b is None):
+        return False
+    if parsed_a is not None and parsed_a > max_rank:
+        return False
+    if parsed_b is not None and parsed_b > max_rank:
+        return False
+    return True
+
+
+def _filter_top_rank_matches(
+    matches: list[dict[str, Any]], max_rank: int
+) -> list[dict[str, Any]]:
+    if max_rank <= 0:
+        return matches
+    return [
+        match
+        for match in matches
+        if _is_top_rank_match(
+            match.get("team1_rank"),
+            match.get("team2_rank"),
+            max_rank=max_rank,
+            strict_missing=False,
+        )
+    ]
 
 
 def _lineup_signal_penalty(team_bundle: dict[str, Any]) -> float:
@@ -328,9 +375,28 @@ class PredictionEngine:
                     if not m.get("event_name")
                     or _classify_event_tier(m.get("event_name")) <= MAX_EVENT_TIER
                 ]
+                max_rank = int(MAX_TEAM_WORLD_RANK or 0)
+                matches = _filter_top_rank_matches(matches, max_rank=max_rank)
+                if max_rank > 0:
+                    rank_task = prog.add_task(
+                        f"[cyan]Validating top-{max_rank} ranks…",
+                        total=len(matches) if matches else 1,
+                    )
+                    matches = await self._validate_top_rank_candidates(
+                        matches=matches,
+                        max_rank=max_rank,
+                        use_cache=use_cache,
+                        progress=prog,
+                        task_id=rank_task,
+                    )
                 prog.update(
                     task,
-                    description=f"[green]✓[/] Found [bold]{len(matches)}[/] eligible Tier 1/2 matches",
+                    description=(
+                        f"[green]✓[/] Found [bold]{len(matches)}[/] eligible Tier 1/2 "
+                        f"top-{max_rank} matches"
+                        if max_rank > 0
+                        else f"[green]✓[/] Found [bold]{len(matches)}[/] eligible Tier 1/2 matches"
+                    ),
                     total=1,
                     completed=1,
                 )
@@ -346,6 +412,14 @@ class PredictionEngine:
                 if not m.get("event_name")
                 or _classify_event_tier(m.get("event_name")) <= MAX_EVENT_TIER
             ]
+            max_rank = int(MAX_TEAM_WORLD_RANK or 0)
+            matches = _filter_top_rank_matches(matches, max_rank=max_rank)
+            if max_rank > 0:
+                matches = await self._validate_top_rank_candidates(
+                    matches=matches,
+                    max_rank=max_rank,
+                    use_cache=use_cache,
+                )
 
         if limit is not None:
             matches = matches[:limit]
@@ -398,6 +472,79 @@ class PredictionEngine:
                 successful.append(result)
 
         return successful
+
+    async def _validate_top_rank_candidates(
+        self,
+        matches: list[dict[str, Any]],
+        *,
+        max_rank: int,
+        use_cache: bool,
+        progress: Progress | None = None,
+        task_id: TaskID | None = None,
+    ) -> list[dict[str, Any]]:
+        if max_rank <= 0 or not matches:
+            return matches
+
+        semaphore = asyncio.Semaphore(8)
+
+        async def validate_one(candidate: dict[str, Any]) -> dict[str, Any] | None:
+            async with semaphore:
+                match = dict(candidate)
+                if _is_top_rank_match(
+                    match.get("team1_rank"),
+                    match.get("team2_rank"),
+                    max_rank=max_rank,
+                    strict_missing=True,
+                ):
+                    match["_detail_enriched"] = True
+                    if progress is not None and task_id is not None:
+                        progress.advance(task_id)
+                    return match
+
+                match_id = match.get("match_id")
+                if not match_id:
+                    if progress is not None and task_id is not None:
+                        progress.advance(task_id)
+                    return None
+
+                try:
+                    detail = await self.get_match_detail_fn(
+                        match_id=int(match_id),
+                        candidate=match,
+                        use_cache=use_cache,
+                    )
+                    match = {**match, **detail}
+                except Exception as exc:
+                    LOGGER.debug(
+                        "Rank pre-validation detail fetch failed for %s: %s",
+                        match_id,
+                        exc,
+                    )
+
+                is_top_rank = _is_top_rank_match(
+                    match.get("team1_rank"),
+                    match.get("team2_rank"),
+                    max_rank=max_rank,
+                    strict_missing=True,
+                )
+                if progress is not None and task_id is not None:
+                    progress.advance(task_id)
+                if not is_top_rank:
+                    return None
+                match["_detail_enriched"] = True
+                return match
+
+        results = await asyncio.gather(
+            *[validate_one(match) for match in matches], return_exceptions=True
+        )
+        filtered: list[dict[str, Any]] = []
+        for result in results:
+            if isinstance(result, Exception):
+                LOGGER.debug("Rank pre-validation task failed: %s", result)
+                continue
+            if result is not None:
+                filtered.append(result)
+        return filtered
 
     # ── Nightly maintenance ────────────────────────────────────────────────────
 
@@ -459,10 +606,11 @@ class PredictionEngine:
             )
 
         scheduler = AsyncIOScheduler(timezone=HELSINKI_TZ)
+        interval_hours = max(1, int(PREDICTION_INTERVAL_HOURS or 6))
         scheduler.add_job(
             self._scheduled_predict_cycle,
             trigger="interval",
-            minutes=30,
+            hours=interval_hours,
             max_instances=1,
             coalesce=True,
             next_run_time=datetime.now(HELSINKI_TZ),
@@ -478,10 +626,13 @@ class PredictionEngine:
         scheduler.start()
 
         acc = get_accuracy(30)
+        interval_label = (
+            f"{interval_hours} hour" if interval_hours == 1 else f"{interval_hours} hours"
+        )
         console.print(
             Panel(
                 f"[bold green]Scheduler running[/]\n"
-                f"  Predictions every [bold]30 minutes[/]\n"
+                f"  Predictions every [bold]{interval_label}[/]\n"
                 f"  Nightly maintenance at [bold]02:00 Helsinki[/]\n"
                 f"  30-day accuracy: [bold]{acc['accuracy']:.1%}[/]  "
                 f"brier: [bold]{acc['brier_score']:.4f}[/]\n\n"
@@ -680,8 +831,25 @@ class PredictionEngine:
     async def _build_match_context(
         self, match: dict[str, Any], use_cache: bool
     ) -> dict[str, Any] | None:
+        max_rank = int(MAX_TEAM_WORLD_RANK or 0)
+        if max_rank > 0 and not _is_top_rank_match(
+            match.get("team1_rank"),
+            match.get("team2_rank"),
+            max_rank=max_rank,
+            strict_missing=False,
+        ):
+            LOGGER.info(
+                "Skipping match outside top %s ranking filter before enrichment: %s vs %s (ranks: %s, %s)",
+                max_rank,
+                match.get("team1"),
+                match.get("team2"),
+                match.get("team1_rank"),
+                match.get("team2_rank"),
+            )
+            return None
+
         match_id = match.get("match_id")
-        if match_id:
+        if match_id and not match.get("_detail_enriched"):
             try:
                 match = await self.get_match_detail_fn(
                     match_id=int(match_id),
@@ -694,6 +862,21 @@ class PredictionEngine:
                     match_id,
                     exc,
                 )
+        if max_rank > 0 and not _is_top_rank_match(
+            match.get("team1_rank"),
+            match.get("team2_rank"),
+            max_rank=max_rank,
+            strict_missing=True,
+        ):
+            LOGGER.info(
+                "Skipping match outside top %s ranking filter: %s vs %s (ranks: %s, %s)",
+                max_rank,
+                match.get("team1"),
+                match.get("team2"),
+                match.get("team1_rank"),
+                match.get("team2_rank"),
+            )
+            return None
 
         team1_id = match.get("team1_id")
         team2_id = match.get("team2_id")
@@ -703,8 +886,8 @@ class PredictionEngine:
             LOGGER.warning("Skipping match with incomplete team identifiers: %s", match)
             return None
 
-        start_3m = _rolling_window(90)
-        start_6m = _rolling_window(180)
+        start_3m = _rolling_window(TEAM_STATS_WINDOW_SHORT_DAYS)
+        start_6m = _rolling_window(TEAM_STATS_WINDOW_LONG_DAYS)
         end_date = (date.today() - timedelta(days=1)).isoformat()
 
         team_a, team_b, h2h = await asyncio.gather(
@@ -728,8 +911,28 @@ class PredictionEngine:
                 lineup_confirmed=bool(match.get("team2_lineup_confirmed")),
                 use_cache=use_cache,
             ),
-            self.get_h2h_fn(team1_name, team2_name, days=180, use_cache=use_cache),
+            self.get_h2h_fn(
+                team1_name,
+                team2_name,
+                days=TEAM_STATS_WINDOW_LONG_DAYS,
+                use_cache=use_cache,
+            ),
         )
+        if max_rank > 0 and not _is_top_rank_match(
+            team_a.get("world_rank"),
+            team_b.get("world_rank"),
+            max_rank=max_rank,
+            strict_missing=True,
+        ):
+            LOGGER.info(
+                "Skipping match outside top %s ranking filter after enrichment: %s vs %s (ranks: %s, %s)",
+                max_rank,
+                team_a.get("name"),
+                team_b.get("name"),
+                team_a.get("world_rank"),
+                team_b.get("world_rank"),
+            )
+            return None
         return {
             "match_id": match.get("match_id"),
             "best_of": match.get("best_of"),

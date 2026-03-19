@@ -113,7 +113,7 @@ Optional: if you create an `odds_snapshot.json` file in the project root, the en
 
 ### Run continuously (production mode)
 
-Starts the scheduler. Runs a prediction cycle every 30 minutes and nightly maintenance at 02:00 Helsinki time.
+Starts the scheduler. Runs a prediction cycle every `PREDICTION_INTERVAL_HOURS` (default `6`) and nightly maintenance at 02:00 Helsinki time.
 
 ```bash
 python main.py

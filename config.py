@@ -11,8 +11,10 @@ TEAM_MAP_RATING_SNAPSHOT_PATH = MODELS_DIR / "team_map_rating_snapshot.json"
 ODDS_SNAPSHOT_PATH = PROJECT_ROOT / "odds_snapshot.json"
 
 TODAY = date.today()
-DATA_WINDOW_3M = (TODAY - timedelta(days=90)).isoformat()
-DATA_WINDOW_6M = (TODAY - timedelta(days=180)).isoformat()
+TEAM_STATS_WINDOW_SHORT_DAYS = 90   # 3 months
+TEAM_STATS_WINDOW_LONG_DAYS = 180   # 6 months
+DATA_WINDOW_3M = (TODAY - timedelta(days=TEAM_STATS_WINDOW_SHORT_DAYS)).isoformat()
+DATA_WINDOW_6M = (TODAY - timedelta(days=TEAM_STATS_WINDOW_LONG_DAYS)).isoformat()
 TRAINING_LOOKBACK_DAYS = 365
 CACHE_TTL_HOURS = 24
 CONFIDENCE_THRESHOLD = 0.70
@@ -21,6 +23,8 @@ MIN_EVENT_STAR_RATING = 3
 MAX_PIPELINE_MINUTES = 3
 PREDICTION_DAYS_AHEAD = 1  # how far ahead to fetch upcoming matches
 MAX_EVENT_TIER = 2  # only predict Tier 1 and Tier 2 events
+MAX_TEAM_WORLD_RANK = 50  # only predict matches where both teams are top 50
+PREDICTION_INTERVAL_HOURS = 6  # scheduler prediction cadence in continuous mode
 
 # ── CS2 active map pool ───────────────────────────────────────────────────────
 CS2_MAPS: tuple[str, ...] = (

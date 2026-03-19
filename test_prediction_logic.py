@@ -8,6 +8,8 @@ import polars as pl
 
 from main import (
     _apply_lineup_adjustment,
+    _filter_top_rank_matches,
+    _is_top_rank_match,
     _probability_for_winner,
     _stabilize_series_probability,
 )
@@ -87,6 +89,27 @@ class ProbabilityLogicTests(unittest.TestCase):
         )
 
         self.assertLess(adjusted, 0.5)
+
+    def test_top_rank_filter_requires_both_teams_within_threshold(self) -> None:
+        self.assertTrue(_is_top_rank_match(5, 42, max_rank=50))
+        self.assertFalse(_is_top_rank_match(5, 51, max_rank=50))
+        self.assertFalse(_is_top_rank_match(None, 12, max_rank=50, strict_missing=True))
+        self.assertTrue(
+            _is_top_rank_match(None, 12, max_rank=50, strict_missing=False)
+        )
+
+    def test_rank_prefilter_only_drops_known_non_top50_matches(self) -> None:
+        matches = [
+            {"team1": "A", "team2": "B", "team1_rank": 12, "team2_rank": 19},
+            {"team1": "C", "team2": "D", "team1_rank": 8, "team2_rank": 74},
+            {"team1": "E", "team2": "F", "team1_rank": None, "team2_rank": 18},
+        ]
+
+        filtered = _filter_top_rank_matches(matches, max_rank=50)
+
+        self.assertEqual(len(filtered), 2)
+        self.assertEqual(filtered[0]["team1"], "A")
+        self.assertEqual(filtered[1]["team1"], "E")
 
 
 class TrackerDeduplicationTests(unittest.TestCase):
