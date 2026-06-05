@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import json
+import logging
 from functools import lru_cache
 from typing import Any
 
 from config import ODDS_SNAPSHOT_PATH
+from odds_api_io_provider import lookup_market_snapshot as lookup_api_io_market_snapshot
 from ratings import normalize_team_name
+
+LOGGER = logging.getLogger(__name__)
 
 
 def _to_float(value: Any) -> float | None:
@@ -57,6 +61,24 @@ def _normalized_implied_probs(entry: dict[str, Any]) -> tuple[float | None, floa
     return None, None
 
 
+def _decimal_odds(entry: dict[str, Any]) -> tuple[float | None, float | None]:
+    odds_a = _to_float(
+        entry.get("team_a_decimal_odds")
+        or entry.get("home_decimal_odds")
+        or entry.get("team1_decimal_odds")
+    )
+    odds_b = _to_float(
+        entry.get("team_b_decimal_odds")
+        or entry.get("away_decimal_odds")
+        or entry.get("team2_decimal_odds")
+    )
+    if odds_a is not None and odds_a <= 1.0:
+        odds_a = None
+    if odds_b is not None and odds_b <= 1.0:
+        odds_b = None
+    return odds_a, odds_b
+
+
 @lru_cache(maxsize=1)
 def load_odds_snapshot() -> list[dict[str, Any]]:
     if not ODDS_SNAPSHOT_PATH.exists():
@@ -74,10 +96,12 @@ def load_odds_snapshot() -> list[dict[str, Any]]:
     return []
 
 
-def lookup_market_implied_probability(
+def lookup_market_snapshot(
     team_a: str | None,
     team_b: str | None,
-) -> float | None:
+    *,
+    start_time: Any = None,
+) -> dict[str, Any] | None:
     team_a_key = normalize_team_name(team_a)
     team_b_key = normalize_team_name(team_b)
     if not team_a_key or not team_b_key:
@@ -91,11 +115,43 @@ def lookup_market_implied_probability(
             entry.get("team_b") or entry.get("away_team") or entry.get("team2")
         )
         implied_a, implied_b = _normalized_implied_probs(entry)
-        if implied_a is None or implied_b is None:
-            continue
+        odds_a, odds_b = _decimal_odds(entry)
         if entry_team_a == team_a_key and entry_team_b == team_b_key:
-            return implied_a
+            if implied_a is None or implied_b is None:
+                continue
+            return {
+                "team_a_implied_prob": implied_a,
+                "team_b_implied_prob": implied_b,
+                "team_a_decimal_odds": odds_a,
+                "team_b_decimal_odds": odds_b,
+            }
         if entry_team_a == team_b_key and entry_team_b == team_a_key:
-            return implied_b
+            if implied_a is None or implied_b is None:
+                continue
+            return {
+                "team_a_implied_prob": implied_b,
+                "team_b_implied_prob": implied_a,
+                "team_a_decimal_odds": odds_b,
+                "team_b_decimal_odds": odds_a,
+            }
 
-    return None
+    try:
+        return lookup_api_io_market_snapshot(
+            team_a=team_a,
+            team_b=team_b,
+            start_time=start_time,
+        )
+    except Exception as exc:
+        LOGGER.warning("Live odds lookup failed for %s vs %s: %s", team_a, team_b, exc)
+        return None
+
+
+def lookup_market_implied_probability(
+    team_a: str | None,
+    team_b: str | None,
+) -> float | None:
+    snapshot = lookup_market_snapshot(team_a=team_a, team_b=team_b)
+    if not snapshot:
+        return None
+    implied = snapshot.get("team_a_implied_prob")
+    return float(implied) if implied is not None else None

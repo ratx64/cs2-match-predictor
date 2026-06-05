@@ -1,0 +1,72 @@
+[Unit]
+Description=CS2 Match Predictor (24/7 prediction scheduler)
+Documentation=file://__WORKDIR__/README.md
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+# Cap automatic restart storms: if the unit restarts more than 5 times in 10 min,
+# systemd will give up and mark it failed, which triggers the OnFailure hook below.
+StartLimitIntervalSec=600
+StartLimitBurst=5
+OnFailure=cs2-failure-notify@%n.service
+
+[Service]
+Type=simple
+User=__USER__
+Group=__USER__
+WorkingDirectory=__WORKDIR__
+
+# Load .env for PREDICTION_TIMEZONE, TELEGRAM_*, PREDICTION_RUN_HOUR, etc.
+# The leading `-` makes it non-fatal if the file is missing.
+EnvironmentFile=-__WORKDIR__/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Point Camoufox at a per-service cache dir so ProtectHome/ReadWritePaths work.
+Environment=CAMOUFOX_HOME=__WORKDIR__/.cache/camoufox
+Environment=XDG_CACHE_HOME=__WORKDIR__/.cache
+
+ExecStartPre=/bin/bash -c 'test -x __WORKDIR__/.venv/bin/python || { echo "venv python missing" >&2; exit 1; }'
+ExecStartPre=/bin/mkdir -p __WORKDIR__/.cache __WORKDIR__/logs
+ExecStart=__WORKDIR__/.venv/bin/python main.py
+
+Restart=always
+RestartSec=15
+TimeoutStartSec=180
+TimeoutStopSec=60
+KillMode=mixed
+KillSignal=SIGTERM
+
+SyslogIdentifier=cs2-predictor
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits
+# The nightly retrain is the memory peak; 4 GB gives headroom on a 4-8 GB VPS.
+MemoryMax=4G
+MemoryHigh=3G
+CPUQuota=200%
+TasksMax=512
+LimitNOFILE=8192
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=__WORKDIR__
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

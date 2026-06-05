@@ -10,7 +10,9 @@ polars
 lightgbm
 scikit-learn
 joblib
+kaggle
 
 # ── Scheduling / UI ────────────────────────────────────────────────────────────────
 apscheduler
 rich
+python-dotenv

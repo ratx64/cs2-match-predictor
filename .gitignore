@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets / env
+.env
+.env.*
+!.env.example
+
+# Local runtime artifacts
+database.db
+tracker-*.db
+*.db-wal
+*.db-shm
+logs/
+backups/
+.cache/
+models/valve_rankings_snapshot.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.fuse_hidden*
+.vscode/
+.idea/

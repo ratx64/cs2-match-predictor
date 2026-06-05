@@ -1,0 +1,11 @@
+[Unit]
+Description=Run weekly Kaggle refresh + retrain for CS2 predictor
+
+[Timer]
+OnCalendar=Sun *-*-* 03:15:00
+RandomizedDelaySec=20m
+Persistent=true
+Unit=cs2-kaggle-refresh.service
+
+[Install]
+WantedBy=timers.target

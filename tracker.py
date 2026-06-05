@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -18,6 +19,14 @@ def _utcnow() -> datetime:
 
 def _normalize_name(value: Any) -> str:
     return str(value or "").strip().lower()
+
+
+def _normalize_scoreline(value: Any) -> str:
+    text = str(value or "").strip()
+    match = re.search(r"(\d+)\s*[-:]\s*(\d+)", text) if text else None
+    if not match:
+        return ""
+    return f"{int(match.group(1))}-{int(match.group(2))}"
 
 
 def _classify_event_tier(event_name: str | None) -> int:
@@ -94,6 +103,30 @@ class PredictionTracker:
             conn.execute(
                 "CREATE INDEX IF NOT EXISTS idx_predictions_event_tier ON predictions (event_tier)"
             )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_predictions_match_day ON predictions (match_id, prediction_day_local, id)"
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS prediction_runs (
+                    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_key           TEXT    NOT NULL,
+                    target_date_local TEXT    NOT NULL,
+                    started_at        TEXT    NOT NULL,
+                    completed_at      TEXT    NULL,
+                    status            TEXT    NOT NULL DEFAULT 'started',
+                    result_count      INTEGER NULL,
+                    error_message     TEXT    NULL,
+                    UNIQUE(run_key, target_date_local)
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_prediction_runs_status
+                ON prediction_runs (run_key, status, target_date_local)
+                """
+            )
             conn.commit()
 
     def _migrate_schema(self, conn: sqlite3.Connection) -> None:
@@ -106,6 +139,13 @@ class PredictionTracker:
             ("event_tier", "INTEGER NOT NULL DEFAULT 3"),
             ("series_prob", "REAL    NULL"),
             ("map_predictions_json", "TEXT    NOT NULL DEFAULT '[]'"),
+            ("prediction_day_local", "TEXT    NULL"),
+            ("prediction_run_type", "TEXT    NOT NULL DEFAULT 'manual'"),
+            ("match_date_local", "TEXT    NULL"),
+            ("predicted_scoreline", "TEXT    NULL"),
+            ("predicted_scoreline_probability", "REAL    NULL"),
+            ("scoreline_distribution_json", "TEXT    NOT NULL DEFAULT '{}'"),
+            ("actual_scoreline", "TEXT    NULL"),
         ]
         for col_name, col_def in migrations:
             if col_name not in existing:
@@ -126,25 +166,28 @@ class PredictionTracker:
         event_name: str | None = None,
         series_prob: float | None = None,
         map_predictions: list[dict[str, Any]] | None = None,
+        prediction_day_local: str | None = None,
+        prediction_run_type: str = "manual",
+        match_date_local: str | None = None,
+        predicted_scoreline: str | None = None,
+        predicted_scoreline_probability: float | None = None,
+        scoreline_distribution: dict[str, float] | None = None,
     ) -> int:
         recorded_at = (timestamp or _utcnow()).isoformat()
         tier = _classify_event_tier(event_name)
+        prediction_day = prediction_day_local or recorded_at[:10]
+        run_type = (prediction_run_type or "manual").strip().lower() or "manual"
         with self._connect() as conn:
-            conn.execute(
-                """
-                DELETE FROM predictions
-                WHERE match_id = ?
-                  AND actual_winner IS NULL
-                """,
-                (str(match_id),),
-            )
             cursor = conn.execute(
                 """
                 INSERT INTO predictions (
                     match_id, team_a, team_b, pred_prob, series_prob,
                     actual_winner, timestamp, event_name, event_tier,
-                    features_json, shap_values_json, map_predictions_json
-                ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)
+                    features_json, shap_values_json, map_predictions_json,
+                    prediction_day_local, prediction_run_type, match_date_local,
+                    predicted_scoreline, predicted_scoreline_probability,
+                    scoreline_distribution_json
+                ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     str(match_id),
@@ -158,44 +201,168 @@ class PredictionTracker:
                     json.dumps(features, ensure_ascii=True, default=str),
                     json.dumps(shap_values, ensure_ascii=True, default=str),
                     json.dumps(map_predictions or [], ensure_ascii=True, default=str),
+                    prediction_day,
+                    run_type,
+                    match_date_local,
+                    predicted_scoreline,
+                    (
+                        float(predicted_scoreline_probability)
+                        if predicted_scoreline_probability is not None
+                        else None
+                    ),
+                    json.dumps(
+                        scoreline_distribution or {}, ensure_ascii=True, default=str
+                    ),
                 ),
             )
             conn.commit()
             prediction_id = int(cursor.lastrowid)
 
         LOGGER.info(
-            "Logged prediction match_id=%s  %s vs %s  prob=%.4f  tier=%s",
+            "Logged prediction match_id=%s  %s vs %s  prob=%.4f  tier=%s  day=%s  run=%s",
             match_id,
             team_a,
             team_b,
             pred_prob,
             tier,
+            prediction_day,
+            run_type,
         )
         return prediction_id
 
-    def update_result(self, match_id: str | int, winner: str) -> int:
+    def update_result(
+        self, match_id: str | int, winner: str, actual_scoreline: str | None = None
+    ) -> int:
         with self._connect() as conn:
             cursor = conn.execute(
                 """
                 UPDATE predictions
-                SET actual_winner = ?
+                SET actual_winner = ?,
+                    actual_scoreline = COALESCE(?, actual_scoreline)
                 WHERE match_id = ?
                   AND actual_winner IS NULL
                 """,
-                (winner, str(match_id)),
+                (winner, actual_scoreline, str(match_id)),
             )
             conn.commit()
             updated_rows = int(cursor.rowcount)
 
         LOGGER.info(
-            "Updated %s prediction rows for match_id=%s  winner=%s",
+            "Updated %s prediction rows for match_id=%s  winner=%s  scoreline=%s",
             updated_rows,
             match_id,
             winner,
+            actual_scoreline or "n/a",
         )
         return updated_rows
 
+    def mark_prediction_run_started(
+        self,
+        run_key: str,
+        target_date_local: str,
+        timestamp: datetime | None = None,
+    ) -> None:
+        started_at = (timestamp or _utcnow()).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO prediction_runs (
+                    run_key, target_date_local, started_at, completed_at,
+                    status, result_count, error_message
+                ) VALUES (?, ?, ?, NULL, 'started', NULL, NULL)
+                ON CONFLICT(run_key, target_date_local) DO UPDATE SET
+                    started_at = excluded.started_at,
+                    completed_at = NULL,
+                    status = 'started',
+                    result_count = NULL,
+                    error_message = NULL
+                """,
+                (str(run_key), str(target_date_local), started_at),
+            )
+            conn.commit()
+
+    def mark_prediction_run_finished(
+        self,
+        run_key: str,
+        target_date_local: str,
+        *,
+        status: str,
+        result_count: int | None = None,
+        error_message: str | None = None,
+        timestamp: datetime | None = None,
+    ) -> None:
+        completed_at = (timestamp or _utcnow()).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE prediction_runs
+                SET completed_at = ?,
+                    status = ?,
+                    result_count = ?,
+                    error_message = ?
+                WHERE run_key = ?
+                  AND target_date_local = ?
+                """,
+                (
+                    completed_at,
+                    str(status),
+                    int(result_count) if result_count is not None else None,
+                    (str(error_message)[:1000] if error_message else None),
+                    str(run_key),
+                    str(target_date_local),
+                ),
+            )
+            conn.commit()
+
+    def prediction_run_completed(
+        self,
+        run_key: str,
+        target_date_local: str,
+    ) -> bool:
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT status
+                FROM prediction_runs
+                WHERE run_key = ?
+                  AND target_date_local = ?
+                """,
+                (str(run_key), str(target_date_local)),
+            ).fetchone()
+        if row is None:
+            return False
+        return str(row["status"]).strip().lower() == "completed"
+
     # ── Core accuracy helper ───────────────────────────────────────────────────
+
+    def _resolved_rows_first_daily(self, cutoff_iso: str) -> list[sqlite3.Row]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                WITH resolved AS (
+                    SELECT
+                        p.*,
+                        COALESCE(
+                            NULLIF(p.prediction_day_local, ''),
+                            substr(p.timestamp, 1, 10)
+                        ) AS prediction_day_eval
+                    FROM predictions p
+                    WHERE p.actual_winner IS NOT NULL
+                      AND p.timestamp >= ?
+                ),
+                first_daily AS (
+                    SELECT MIN(id) AS id
+                    FROM resolved
+                    GROUP BY match_id, prediction_day_eval
+                )
+                SELECT r.*
+                FROM resolved r
+                JOIN first_daily f ON f.id = r.id
+                ORDER BY r.timestamp DESC, r.id DESC
+                """,
+                (cutoff_iso,),
+            ).fetchall()
+        return rows
 
     @staticmethod
     def _accuracy_from_rows(rows: list[sqlite3.Row]) -> dict[str, Any]:
@@ -208,6 +375,8 @@ class PredictionTracker:
                 "brier_score": 0.0,
                 "high_confidence_accuracy": 0.0,
                 "high_confidence_count": 0,
+                "scoreline_accuracy": 0.0,
+                "scoreline_count": 0,
             }
 
         correct = 0
@@ -215,6 +384,8 @@ class PredictionTracker:
         brier_sum = 0.0
         high_confidence_correct = 0
         high_confidence_count = 0
+        scoreline_correct = 0
+        scoreline_count = 0
 
         for row in rows:
             pred_prob = float(row["pred_prob"])
@@ -241,6 +412,13 @@ class PredictionTracker:
                 if is_correct:
                     high_confidence_correct += 1
 
+            predicted_scoreline = _normalize_scoreline(row["predicted_scoreline"])
+            actual_scoreline = _normalize_scoreline(row["actual_scoreline"])
+            if predicted_scoreline and actual_scoreline:
+                scoreline_count += 1
+                if predicted_scoreline == actual_scoreline:
+                    scoreline_correct += 1
+
         return {
             "resolved_predictions": resolved,
             "accuracy": round(correct / resolved, 4),
@@ -252,23 +430,19 @@ class PredictionTracker:
                 else 0.0
             ),
             "high_confidence_count": high_confidence_count,
+            "scoreline_accuracy": (
+                round(scoreline_correct / scoreline_count, 4)
+                if scoreline_count
+                else 0.0
+            ),
+            "scoreline_count": scoreline_count,
         }
 
     # ── Rolling overall accuracy ───────────────────────────────────────────────
 
     def get_accuracy(self, rolling_days: int = 30) -> dict[str, Any]:
         cutoff = (_utcnow() - timedelta(days=rolling_days)).isoformat()
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT match_id, team_a, team_b, pred_prob, actual_winner, timestamp
-                FROM predictions
-                WHERE actual_winner IS NOT NULL
-                  AND timestamp >= ?
-                ORDER BY timestamp DESC
-                """,
-                (cutoff,),
-            ).fetchall()
+        rows = self._resolved_rows_first_daily(cutoff)
 
         stats = self._accuracy_from_rows(rows)
         stats["rolling_days"] = rolling_days
@@ -280,17 +454,7 @@ class PredictionTracker:
         self, rolling_days: int = 90
     ) -> dict[int, dict[str, Any]]:
         cutoff = (_utcnow() - timedelta(days=rolling_days)).isoformat()
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT match_id, team_a, team_b, pred_prob, actual_winner, timestamp, event_tier
-                FROM predictions
-                WHERE actual_winner IS NOT NULL
-                  AND timestamp >= ?
-                ORDER BY event_tier, timestamp DESC
-                """,
-                (cutoff,),
-            ).fetchall()
+        rows = self._resolved_rows_first_daily(cutoff)
 
         by_tier: dict[int, list[sqlite3.Row]] = {1: [], 2: [], 3: []}
         for row in rows:
@@ -311,17 +475,7 @@ class PredictionTracker:
         top_n: int = 15,
     ) -> list[dict[str, Any]]:
         cutoff = (_utcnow() - timedelta(days=rolling_days)).isoformat()
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT match_id, team_a, team_b, pred_prob, actual_winner, timestamp
-                FROM predictions
-                WHERE actual_winner IS NOT NULL
-                  AND timestamp >= ?
-                ORDER BY timestamp DESC
-                """,
-                (cutoff,),
-            ).fetchall()
+        rows = self._resolved_rows_first_daily(cutoff)
 
         # Accumulate per-team rows (a team appears in every match it plays)
         team_rows: dict[str, list[sqlite3.Row]] = {}
@@ -346,18 +500,7 @@ class PredictionTracker:
     def get_accuracy_by_map(self, rolling_days: int = 90) -> list[dict[str, Any]]:
         """Accuracy for matches that included each map in their veto_maps / map_predictions."""
         cutoff = (_utcnow() - timedelta(days=rolling_days)).isoformat()
-        with self._connect() as conn:
-            rows = conn.execute(
-                """
-                SELECT match_id, team_a, team_b, pred_prob, actual_winner,
-                       timestamp, map_predictions_json
-                FROM predictions
-                WHERE actual_winner IS NOT NULL
-                  AND timestamp >= ?
-                ORDER BY timestamp DESC
-                """,
-                (cutoff,),
-            ).fetchall()
+        rows = self._resolved_rows_first_daily(cutoff)
 
         # Bucket rows by the maps that appeared in the match prediction
         map_rows: dict[str, list[sqlite3.Row]] = {}
@@ -399,9 +542,13 @@ class PredictionTracker:
         print(
             "── Rolling Accuracy ─────────────────────────────────────────────────────────"
         )
-        header = f"{'window':>5}  {'resolved':>8}  {'accuracy':>8}  {'avg_conf':>8}  {'brier':>7}  {'hi_conf_acc':>11}  {'hi_conf_n':>9}"
+        header = (
+            f"{'window':>5}  {'resolved':>8}  {'accuracy':>8}  {'avg_conf':>8}  "
+            f"{'brier':>7}  {'hi_conf_acc':>11}  {'hi_conf_n':>9}  "
+            f"{'score_acc':>9}  {'score_n':>7}"
+        )
         print(header)
-        print("-" * 78)
+        print("-" * max(len(header), 78))
         for days in (30, 90, 365):
             m = self.get_accuracy(days)
             print(
@@ -412,6 +559,8 @@ class PredictionTracker:
                 f"  {m['brier_score']:>7.4f}"
                 f"  {m['high_confidence_accuracy']:>11.2%}"
                 f"  {m['high_confidence_count']:>9}"
+                f"  {m['scoreline_accuracy']:>9.2%}"
+                f"  {m['scoreline_count']:>7}"
             )
 
     def _print_brier_scores(self) -> None:
@@ -524,7 +673,8 @@ class PredictionTracker:
             rows = conn.execute(
                 """
                 SELECT id, match_id, team_a, team_b, pred_prob, series_prob,
-                       actual_winner, timestamp, event_tier, map_predictions_json
+                       actual_winner, timestamp, event_tier, map_predictions_json,
+                       predicted_scoreline
                 FROM predictions
                 ORDER BY timestamp DESC, id DESC
                 """,
@@ -558,6 +708,12 @@ def log_prediction(
     event_name: str | None = None,
     series_prob: float | None = None,
     map_predictions: list[dict[str, Any]] | None = None,
+    prediction_day_local: str | None = None,
+    prediction_run_type: str = "manual",
+    match_date_local: str | None = None,
+    predicted_scoreline: str | None = None,
+    predicted_scoreline_probability: float | None = None,
+    scoreline_distribution: dict[str, float] | None = None,
 ) -> int:
     return _TRACKER.log_prediction(
         match_id=match_id,
@@ -570,11 +726,64 @@ def log_prediction(
         event_name=event_name,
         series_prob=series_prob,
         map_predictions=map_predictions,
+        prediction_day_local=prediction_day_local,
+        prediction_run_type=prediction_run_type,
+        match_date_local=match_date_local,
+        predicted_scoreline=predicted_scoreline,
+        predicted_scoreline_probability=predicted_scoreline_probability,
+        scoreline_distribution=scoreline_distribution,
     )
 
 
-def update_result(match_id: str | int, winner: str) -> int:
-    return _TRACKER.update_result(match_id=match_id, winner=winner)
+def update_result(
+    match_id: str | int, winner: str, actual_scoreline: str | None = None
+) -> int:
+    return _TRACKER.update_result(
+        match_id=match_id,
+        winner=winner,
+        actual_scoreline=actual_scoreline,
+    )
+
+
+def mark_prediction_run_started(
+    run_key: str,
+    target_date_local: str,
+    timestamp: datetime | None = None,
+) -> None:
+    _TRACKER.mark_prediction_run_started(
+        run_key=run_key,
+        target_date_local=target_date_local,
+        timestamp=timestamp,
+    )
+
+
+def mark_prediction_run_finished(
+    run_key: str,
+    target_date_local: str,
+    *,
+    status: str,
+    result_count: int | None = None,
+    error_message: str | None = None,
+    timestamp: datetime | None = None,
+) -> None:
+    _TRACKER.mark_prediction_run_finished(
+        run_key=run_key,
+        target_date_local=target_date_local,
+        status=status,
+        result_count=result_count,
+        error_message=error_message,
+        timestamp=timestamp,
+    )
+
+
+def prediction_run_completed(
+    run_key: str,
+    target_date_local: str,
+) -> bool:
+    return _TRACKER.prediction_run_completed(
+        run_key=run_key,
+        target_date_local=target_date_local,
+    )
 
 
 def get_accuracy(rolling_days: int = 30) -> dict[str, Any]:

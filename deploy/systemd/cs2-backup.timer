@@ -1,0 +1,14 @@
+[Unit]
+Description=Run daily SQLite backup for CS2 predictor
+Documentation=file://__WORKDIR__/README.md
+
+[Timer]
+# 02:30 local — runs after the 02:00 nightly maintenance retrain finishes,
+# so the backup captures the freshly resolved results + retrained metadata.
+OnCalendar=*-*-* 02:30:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=cs2-backup.service
+
+[Install]
+WantedBy=timers.target

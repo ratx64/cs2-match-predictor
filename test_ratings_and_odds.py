@@ -4,7 +4,7 @@ from unittest.mock import patch
 import polars as pl
 
 from feature_engineering import _team_rating_snapshot, build_feature_frame
-from odds_provider import lookup_market_implied_probability
+from odds_provider import lookup_market_implied_probability, lookup_market_snapshot
 from ratings import (
     augment_frame_with_map_ratings,
     augment_frame_with_team_ratings,
@@ -180,6 +180,48 @@ class OddsSnapshotTests(unittest.TestCase):
         self.assertIsNotNone(implied)
         self.assertGreater(implied or 0.0, 0.55)
         self.assertLess(implied or 1.0, 0.65)
+
+    @patch(
+        "odds_provider.load_odds_snapshot",
+        return_value=[
+            {
+                "team_a": "FaZe",
+                "team_b": "Aurora",
+                "team_a_decimal_odds": 2.40,
+                "team_b_decimal_odds": 1.60,
+            }
+        ],
+    )
+    def test_lookup_market_snapshot_returns_odds_and_implied_probs(
+        self, _mock_snapshot
+    ) -> None:
+        snapshot = lookup_market_snapshot("Aurora", "FaZe")
+        self.assertIsNotNone(snapshot)
+        self.assertAlmostEqual(float(snapshot["team_a_decimal_odds"]), 1.60, places=2)
+        self.assertAlmostEqual(float(snapshot["team_b_decimal_odds"]), 2.40, places=2)
+        self.assertGreater(float(snapshot["team_a_implied_prob"]), 0.55)
+
+    @patch("odds_provider.lookup_api_io_market_snapshot")
+    @patch("odds_provider.load_odds_snapshot", return_value=[])
+    def test_lookup_market_snapshot_falls_back_to_live_api(
+        self, _mock_snapshot, mock_live
+    ) -> None:
+        mock_live.return_value = {
+            "team_a_implied_prob": 0.62,
+            "team_b_implied_prob": 0.38,
+            "team_a_decimal_odds": 1.7,
+            "team_b_decimal_odds": 2.2,
+        }
+
+        snapshot = lookup_market_snapshot(
+            "Aurora",
+            "FaZe",
+            start_time="2026-03-20T12:00:00Z",
+        )
+
+        self.assertIsNotNone(snapshot)
+        self.assertEqual(snapshot["team_a_implied_prob"], 0.62)
+        mock_live.assert_called_once()
 
 
 if __name__ == "__main__":

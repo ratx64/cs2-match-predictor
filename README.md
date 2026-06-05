@@ -44,12 +44,16 @@ asyncio.run(test())
 
 ## One-time setup: training data
 
-The model requires historical CS2 match data before it can predict anything. Download these two free Kaggle datasets and place the CSV files inside the `datasets/` folder:
+The model requires historical CS2 match data before it can predict anything. Download these free Kaggle datasets and place the CSV files inside the `datasets/` folder:
 
 | Dataset                                      | URL                                                                                             |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | CS2 HLTV Professional Match Statistics       | https://www.kaggle.com/datasets/griffindesroches/cs2-hltv-professional-match-statistics-dataset |
 | CS2 Professional HLTV Match Data Time Series | https://www.kaggle.com/datasets/griffindesroches/cs2-professional-hltv-match-data-time-series   |
+| CS2 Telemetry / event data                   | https://www.kaggle.com/datasets/billpureskillgg/cs2-2023-11-23                                  |
+| Counter-Strike Pro Matches                   | https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches                               |
+
+The first two datasets are the canonical model-training sources because they carry the team/player rolling stats that match live inference. The telemetry and pro-match datasets are downloaded as supplemental sources; unknown schemas are skipped by the trainer until a dedicated adapter maps them into leak-free pre-match features.
 
 Expected filenames (the code accepts any CSV in `datasets/`):
 
@@ -95,6 +99,12 @@ Fetches upcoming matches from HLTV, enriches the shortlisted matches with match/
 python main.py --predict
 ```
 
+Target an explicit local match day (Europe/Helsinki unless overridden):
+
+```bash
+python main.py --predict --date 2026-03-20
+```
+
 Limit to the first N matches (useful for testing):
 
 ```bash
@@ -109,11 +119,23 @@ python main.py --predict --no-cache
 
 Optional: if you create an `odds_snapshot.json` file in the project root, the engine will use those market-implied probabilities for edge / bet logic. See `odds_snapshot.example.json` for the supported shapes.
 
+Send Telegram immediately after a manual prediction run:
+
+```bash
+python main.py --predict --date 2026-03-20 --send-telegram-now
+```
+
+Or send a standalone Telegram connectivity ping:
+
+```bash
+python main.py --send-telegram-now
+```
+
 ---
 
 ### Run continuously (production mode)
 
-Starts the scheduler. Runs a prediction cycle every `PREDICTION_INTERVAL_HOURS` (default `6`) and nightly maintenance at 02:00 Helsinki time.
+Starts the scheduler. Runs one prediction cycle daily at `PREDICTION_RUN_HOUR:PREDICTION_RUN_MINUTE` (default `08:00`) in `PREDICTION_TIMEZONE` (default `Europe/Helsinki`), and nightly maintenance at `02:00` in the same timezone. If Telegram is configured, the scheduler sends a daily bet summary message after the prediction cycle.
 
 ```bash
 python main.py
@@ -124,6 +146,148 @@ Run with logging to a file:
 ```bash
 python main.py 2>&1 | tee logs/engine.log
 ```
+
+Telegram environment variables (optional):
+
+```bash
+TELEGRAM_ENABLED=1
+TELEGRAM_BOT_TOKEN=123456:ABCDEF...
+TELEGRAM_CHAT_ID=123456789
+TELEGRAM_DISABLE_NOTIFICATIONS=0
+```
+
+Quick setup:
+
+```bash
+cp .env.example .env
+# then edit .env with your real values
+```
+
+---
+
+### Fully autonomous 24/7 VPS mode (systemd)
+
+Target: Ubuntu / Debian with systemd. The stack is designed to run hands-off on a 2–8 GB VPS.
+
+What runs, once installed:
+
+| Unit | Trigger | Purpose |
+| --- | --- | --- |
+| `cs2-predictor.service` | always-on | Daily prediction cycle + nightly maintenance (APScheduler inside `main.py`). Restarts on crash with backoff. |
+| `cs2-kaggle-refresh.timer` | weekly, Sun 03:15 | Kicks `cs2-kaggle-refresh.service` which pulls fresh Kaggle datasets + retrains. |
+| `cs2-backup.timer` | daily, 02:30 | Kicks `cs2-backup.service` — crash-consistent SQLite snapshot to `backups/`, rotated 14 days. |
+| `cs2-failure-notify@.service` | `OnFailure=` from any `cs2-*` unit | Sends a Telegram alert with `systemctl status` output. No-ops if Telegram isn't configured. |
+
+Production hardening already baked into the unit files:
+
+- `Restart=always` with `StartLimitIntervalSec=600` / `StartLimitBurst=5` (prevents tight restart loops).
+- `EnvironmentFile=-__WORKDIR__/.env` (Telegram + timezone settings live in one place).
+- `After=network-online.target time-sync.target` so clocks/DNS are ready before the engine starts.
+- `MemoryMax=4G`, `CPUQuota=200%`, `TasksMax=512` — caps a runaway retrain.
+- `ProtectSystem=strict`, `ReadWritePaths=__WORKDIR__`, `ProtectHome=read-only`, `NoNewPrivileges=true`, `PrivateTmp=true`, plus the standard `Protect*` sandbox set.
+- `CAMOUFOX_HOME` / `XDG_CACHE_HOME` pinned inside the project dir so the sandbox doesn't block the browser cache.
+- Output goes to `journalctl` (`SyslogIdentifier=cs2-predictor`) — rotated automatically by journald.
+
+#### Install
+
+One command installs everything. Prereqs on the VPS:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y python3-venv sqlite3 curl
+```
+
+Then, as the user that will own the service:
+
+```bash
+cd "$HOME/cs2-match-predictor"
+
+# 1. virtualenv + deps
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m camoufox fetch
+
+# 2. training data (either place CSVs in datasets/ manually, or use Kaggle API)
+mkdir -p ~/.kaggle && cp /path/to/kaggle.json ~/.kaggle/kaggle.json && chmod 600 ~/.kaggle/kaggle.json
+bash scripts/download_kaggle_datasets.sh
+python main.py --retrain
+
+# 3. environment vars (Telegram, timezone)
+cp .env.example .env
+$EDITOR .env
+
+# 4. install + enable all systemd units
+bash scripts/install_systemd_autonomous.sh "$USER" "$HOME/cs2-match-predictor"
+```
+
+The installer performs pre-flight checks (`.venv/bin/python` exists, `sqlite3` / `curl` installed, unit files present), runs `systemd-analyze verify` on every installed unit, then enables:
+
+- `cs2-predictor.service`
+- `cs2-kaggle-refresh.timer`
+- `cs2-backup.timer`
+
+#### Operate
+
+```bash
+# live status
+systemctl status cs2-predictor.service --no-pager
+journalctl -u cs2-predictor.service -f
+
+# all cs2- timers and when they next fire
+systemctl list-timers --all | grep cs2-
+
+# one-shot: force a backup / refresh now
+sudo systemctl start cs2-backup.service
+sudo systemctl start cs2-kaggle-refresh.service
+
+# end-to-end health snapshot (service active, DB integrity, last prediction age, timers, backups)
+bash scripts/healthcheck.sh
+```
+
+Exit code of `scripts/healthcheck.sh` is 0/1, so you can wire it into cron, Uptime Kuma, or a separate heartbeat service if desired.
+
+#### Failure alerts
+
+Every `cs2-*` unit has `OnFailure=cs2-failure-notify@%n.service`. When a unit enters the `failed` state (exhausted its restart budget, or a oneshot returned non-zero), the template fires `scripts/notify_failure.sh <unit>`, which:
+
+1. Reads `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` from `.env`.
+2. Grabs 15 lines of `systemctl status <unit>` for context.
+3. Posts to the Telegram Bot API via `curl`.
+
+If Telegram isn't configured the notifier silently exits 0 — the failure is still visible in the journal.
+
+#### Backups
+
+`scripts/backup_database.sh` runs nightly via `cs2-backup.timer`:
+
+- Uses `sqlite3 .backup` for a crash-consistent copy even while the predictor is writing.
+- Compresses with `zstd` if available, otherwise `gzip`.
+- Prunes files older than 14 days (override with `CS2_BACKUP_RETENTION_DAYS` in `.env`).
+- Stores snapshots in `backups/` (already `.gitignore`d).
+
+Restore is a plain copy:
+
+```bash
+sudo systemctl stop cs2-predictor.service
+zstd -d backups/database-2026-04-19T02-30-00Z.db.zst -o database.db   # or gunzip, depending
+sudo systemctl start cs2-predictor.service
+```
+
+#### Log retention
+
+journald handles rotation for unit logs. To cap disk usage, set once:
+
+```bash
+sudo sed -i 's/^#\?SystemMaxUse=.*/SystemMaxUse=1G/' /etc/systemd/journald.conf
+sudo systemctl restart systemd-journald
+```
+
+If you additionally pipe output to `logs/engine.log` manually (`python main.py 2>&1 | tee logs/engine.log`), the installer drops a matching logrotate config at `/etc/logrotate.d/cs2-predictor` (daily, keep 14, compressed).
+
+#### Kaggle API credentials
+
+The weekly refresh still needs `~/.kaggle/kaggle.json` on the VPS. The systemd unit runs with `ProtectHome=read-only`, which is sufficient — the Kaggle CLI only needs to read the token, and downloads land in `datasets/` (inside `ReadWritePaths=`).
 
 ---
 
@@ -377,8 +541,8 @@ Dashboard breakdowns:
 
 | Constant                        | Default  | Description                                   |
 | ------------------------------- | -------- | --------------------------------------------- |
-| `CONFIDENCE_THRESHOLD`          | `0.70`   | Minimum probability to flag `should_bet=True` |
-| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.62`   | Lower threshold for big underdogs             |
+| `CONFIDENCE_THRESHOLD`          | `0.65`   | Minimum raw model probability to flag `should_bet=True` without market odds |
+| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70`   | Lower threshold for market-backed big underdogs |
 | `MIN_EVENT_STAR_RATING`         | `3`      | Skip matches below this HLTV star rating      |
 | `DATA_WINDOW_3M`                | 90 days  | Rolling stat window for recent form           |
 | `DATA_WINDOW_6M`                | 180 days | Rolling stat window for baseline              |

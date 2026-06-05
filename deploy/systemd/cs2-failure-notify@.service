@@ -1,0 +1,37 @@
+[Unit]
+Description=Telegram alert for failed CS2 unit %i
+# OnFailure triggers THIS unit with %i set to the failing unit's name.
+# Do not re-notify if the notifier itself fails (would cause a loop).
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__USER__
+WorkingDirectory=__WORKDIR__
+EnvironmentFile=-__WORKDIR__/.env
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+ExecStart=/bin/bash __WORKDIR__/scripts/notify_failure.sh %i
+
+TimeoutStartSec=30
+SyslogIdentifier=cs2-failure-notify
+StandardOutput=journal
+StandardError=journal
+
+# Light hardening - this just runs curl.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=__WORKDIR__
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true

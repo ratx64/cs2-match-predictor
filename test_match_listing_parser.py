@@ -3,7 +3,7 @@ from datetime import date
 
 from bs4 import BeautifulSoup
 
-from data_fetcher import HLTVDataFetcher
+from data_fetcher import HLTVDataFetcher, _browser_proxy_options, _is_cloudflare_block
 
 
 class MatchListingParserTests(unittest.TestCase):
@@ -97,6 +97,33 @@ class MatchListingParserTests(unittest.TestCase):
         context = self.fetcher._listing_context_node(node)
 
         self.assertEqual(self.fetcher._listing_day(context), date(2026, 3, 19))
+
+    def test_reads_listing_day_even_with_many_preceding_match_rows(self) -> None:
+        filler = "".join(
+            f"""
+            <div class="match-row">
+              <a href="/matches/{50000 + idx}/filler-{idx}">
+                10:00 bo3 Team{idx} Team{idx + 1}
+              </a>
+            </div>
+            """
+            for idx in range(320)
+        )
+        html = f"""
+        <div class="match-day">Tuesday - 2026-04-14</div>
+        {filler}
+        <div class="match-row">
+          <a href="/matches/2393224/vitality-vs-g2">
+            16:00 bo3 Vitality G2
+          </a>
+        </div>
+        """
+        soup = BeautifulSoup(html, "html.parser")
+        nodes = self.fetcher._match_listing_nodes(soup)
+        target = next(node for node in nodes if self.fetcher._match_id(node) == 2393224)
+        context = self.fetcher._listing_context_node(target)
+
+        self.assertEqual(self.fetcher._listing_day(context), date(2026, 4, 14))
 
     def test_parses_team_stats_from_summary_rows_without_table(self) -> None:
         html = """
@@ -417,6 +444,53 @@ class MatchListingParserTests(unittest.TestCase):
         self.assertEqual(metadata["standins"][0]["name"], "s1mple")
         self.assertTrue(
             any(player["is_coach_standin"] for player in metadata["lineup_players"])
+        )
+
+    def test_cloudflare_challenge_detected_even_when_large(self) -> None:
+        html = (
+            "<!DOCTYPE html><html><head><title>Just a moment...</title></head>"
+            "<body><div>Cloudflare Ray ID</div>"
+            + (" " * 31_000)
+            + "</body></html>"
+        )
+
+        self.assertTrue(_is_cloudflare_block(html))
+
+    def test_browser_proxy_options_parse_auth_url(self) -> None:
+        proxy = _browser_proxy_options("http://user:p%40ss@example.test:1234")
+
+        self.assertEqual(
+            proxy,
+            {
+                "server": "http://example.test:1234",
+                "username": "user",
+                "password": "p@ss",
+            },
+        )
+
+    def test_parse_csapi_match_result(self) -> None:
+        result = self.fetcher._parse_csapi_match_result(
+            {
+                "id": 2394164,
+                "team1": {"name": "Liquid", "score": 2},
+                "team2": {"name": "M80", "score": 1},
+                "event": "IEM Atlanta 2026",
+                "date": "2026-05-13",
+            }
+        )
+
+        self.assertEqual(
+            result,
+            {
+                "match_id": 2394164,
+                "team1": "Liquid",
+                "team2": "M80",
+                "score1": 2,
+                "score2": 1,
+                "event_name": "IEM Atlanta 2026",
+                "date": "2026-05-13",
+                "source": "csapi",
+            },
         )
 
 

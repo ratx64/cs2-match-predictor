@@ -1,0 +1,55 @@
+[Unit]
+Description=CS2 Match Predictor weekly Kaggle refresh + retrain
+Documentation=file://__WORKDIR__/README.md
+After=network-online.target time-sync.target
+Wants=network-online.target time-sync.target
+OnFailure=cs2-failure-notify@%n.service
+
+[Service]
+Type=oneshot
+User=__USER__
+Group=__USER__
+WorkingDirectory=__WORKDIR__
+
+EnvironmentFile=-__WORKDIR__/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=XDG_CACHE_HOME=__WORKDIR__/.cache
+# Keep the project virtualenv first on PATH for refresh/retrain subprocesses.
+Environment=PATH=__WORKDIR__/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+ExecStart=/bin/bash __WORKDIR__/scripts/weekly_refresh_and_retrain.sh
+
+# Retrain can take a while on a small VPS; cap at 2h then fail loudly.
+TimeoutStartSec=2h
+
+SyslogIdentifier=cs2-kaggle-refresh
+StandardOutput=journal
+StandardError=journal
+
+# Resource limits (this run is heavier than steady-state predictor)
+MemoryMax=6G
+CPUQuota=300%
+TasksMax=512
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=__WORKDIR__
+# Kaggle CLI reads ~/.kaggle/kaggle.json; read-only home is sufficient.
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+ProtectProc=invisible
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RemoveIPC=true
+UMask=0027

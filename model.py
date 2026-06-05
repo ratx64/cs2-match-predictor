@@ -52,6 +52,8 @@ MAP_METADATA_PATH = MODELS_DIR / "cs2_map_predictor_metadata.json"
 KAGGLE_DATASET_URLS = (
     "https://www.kaggle.com/datasets/griffindesroches/cs2-hltv-professional-match-statistics-dataset",
     "https://www.kaggle.com/datasets/griffindesroches/cs2-professional-hltv-match-data-time-series",
+    "https://www.kaggle.com/datasets/billpureskillgg/cs2-2023-11-23",
+    "https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches",
 )
 
 
@@ -1337,34 +1339,35 @@ class CS2BettingModel:
         raise ValueError(f"Unsupported dataset format: {path}")
 
 
+def _normalize_series_probabilities(
+    map_win_probs: list[float], best_of: int
+) -> tuple[float, ...]:
+    if not map_win_probs:
+        return tuple()
+    capped_best_of = max(1, int(best_of or 1))
+    normalized = [min(max(float(prob), 0.001), 0.999) for prob in map_win_probs]
+    if len(normalized) < capped_best_of:
+        avg = sum(normalized) / len(normalized)
+        normalized.extend([avg] * (capped_best_of - len(normalized)))
+    return tuple(normalized[:capped_best_of])
+
+
 def series_win_probability(map_win_probs: list[float], best_of: int) -> float:
     """Return the probability that team A wins a Bo{best_of} series.
 
     Uses exact combinatorics: team A needs ceil(best_of/2) map wins.
     Works for Bo1, Bo2, Bo3, Bo5 (and any other odd/even value).
     """
-    if not map_win_probs:
+    probs = _normalize_series_probabilities(map_win_probs, best_of)
+    if not probs:
         return 0.5
     if best_of == 1:
-        return float(map_win_probs[0])
+        return float(probs[0])
 
     maps_needed = (best_of + 1) // 2
-    n_maps = len(map_win_probs)
-
-    # If we have fewer map probabilities than best_of, pad with the average.
-    if n_maps < best_of:
-        avg = sum(map_win_probs) / n_maps
-        map_win_probs = map_win_probs + [avg] * (best_of - n_maps)
-
-    # Dynamic-programming over map outcomes.
-    # dp[a][b] = probability of team A winning exactly a maps, team B winning b maps
-    # so far, where the series has not yet ended.
-    from itertools import product as _product  # local import to keep module clean
 
     # Use a simple recursive memoised approach for clarity and correctness.
     from functools import lru_cache
-
-    probs = tuple(map_win_probs[:best_of])
 
     @lru_cache(maxsize=None)
     def _dp(map_idx: int, a_wins: int, b_wins: int) -> float:
@@ -1383,6 +1386,38 @@ def series_win_probability(map_win_probs: list[float], best_of: int) -> float:
     result = _dp(0, 0, 0)
     _dp.cache_clear()
     return round(result, 4)
+
+
+def series_scoreline_distribution(
+    map_win_probs: list[float], best_of: int
+) -> dict[str, float]:
+    """Return terminal series scoreline probabilities keyed as "teamA-teamB"."""
+    probs = _normalize_series_probabilities(map_win_probs, best_of)
+    if not probs:
+        return {}
+
+    capped_best_of = max(1, int(best_of or 1))
+    maps_needed = (capped_best_of + 1) // 2
+    distribution: dict[str, float] = {}
+
+    def _walk(map_idx: int, a_wins: int, b_wins: int, weight: float) -> None:
+        if maps_needed and (a_wins >= maps_needed or b_wins >= maps_needed):
+            key = f"{a_wins}-{b_wins}"
+            distribution[key] = distribution.get(key, 0.0) + weight
+            return
+        if map_idx >= capped_best_of:
+            key = f"{a_wins}-{b_wins}"
+            distribution[key] = distribution.get(key, 0.0) + weight
+            return
+        p_win = probs[map_idx]
+        _walk(map_idx + 1, a_wins + 1, b_wins, weight * p_win)
+        _walk(map_idx + 1, a_wins, b_wins + 1, weight * (1.0 - p_win))
+
+    _walk(0, 0, 0, 1.0)
+    total = sum(distribution.values())
+    if total <= 1e-12:
+        return {}
+    return {key: round(value / total, 4) for key, value in distribution.items()}
 
 
 class MapLevelModel(CS2BettingModel):
@@ -1521,7 +1556,13 @@ class MapLevelModel(CS2BettingModel):
             series_probability – aggregated Bo{best_of} win probability for team_a
         """
         if map_feature_frame.is_empty():
-            return {"map_predictions": [], "series_probability": 0.5}
+            return {
+                "map_predictions": [],
+                "series_probability": 0.5,
+                "scoreline_distribution": {},
+                "predicted_scoreline": None,
+                "predicted_scoreline_probability": None,
+            }
 
         self.ensure_loaded()
         X = map_feature_frame.select(self.feature_columns).to_numpy()
@@ -1547,9 +1588,22 @@ class MapLevelModel(CS2BettingModel):
         series_prob = series_win_probability(
             [p["probability"] for p in map_preds], best_of
         )
+        scoreline_distribution = series_scoreline_distribution(
+            [p["probability"] for p in map_preds], best_of
+        )
+        predicted_scoreline: str | None = None
+        predicted_scoreline_probability: float | None = None
+        if scoreline_distribution:
+            predicted_scoreline, predicted_scoreline_probability = max(
+                scoreline_distribution.items(),
+                key=lambda item: item[1],
+            )
         return {
             "map_predictions": map_preds,
             "series_probability": series_prob,
+            "scoreline_distribution": scoreline_distribution,
+            "predicted_scoreline": predicted_scoreline,
+            "predicted_scoreline_probability": predicted_scoreline_probability,
         }
 
     def ensure_loaded(self) -> None:
@@ -1615,7 +1669,13 @@ def predict_series(
             market_implied_prob=market_implied_prob,
         )
     except FileNotFoundError:
-        return {"map_predictions": [], "series_probability": None}
+        return {
+            "map_predictions": [],
+            "series_probability": None,
+            "scoreline_distribution": {},
+            "predicted_scoreline": None,
+            "predicted_scoreline_probability": None,
+        }
 
 
 def load_model() -> CS2BettingModel:

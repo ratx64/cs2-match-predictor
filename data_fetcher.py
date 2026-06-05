@@ -11,15 +11,23 @@ from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode, urlsplit
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
 from config import (
     CACHE_TTL_HOURS,
+    CAMOUFOX_PROXY,
     CS2_MAPS,
     EVENT_TIER_KEYWORDS,
     MIN_EVENT_STAR_RATING,
+    PREDICTION_TIMEZONE,
     SQLITE_DB,
+)
+from pandascore_provider import (
+    get_match_result as get_pandascore_match_result,
+    get_upcoming_matches as get_pandascore_upcoming_matches,
+    is_configured as pandascore_is_configured,
 )
 
 try:
@@ -68,8 +76,10 @@ if not _CAMOUFOX_AVAILABLE and not _PLAYWRIGHT_AVAILABLE:
     )
 
 LOGGER = logging.getLogger(__name__)
+PREDICTION_TZ = ZoneInfo(PREDICTION_TIMEZONE)
 
 HLTV_BASE_URL = "https://www.hltv.org"
+CSAPI_BASE_URL = "https://api.csapi.de"
 MATCHES_URL = f"{HLTV_BASE_URL}/matches"
 RESULTS_URL = f"{HLTV_BASE_URL}/results"
 TEAM_STATS_URL = f"{HLTV_BASE_URL}/stats/teams"
@@ -173,6 +183,8 @@ _CF_BLOCK_PHRASES: tuple[str, ...] = (
 )
 _CF_MAX_RETRIES = 3  # attempts per URL before giving up
 _CF_RETRY_BASE_DELAY = 4.0  # seconds — doubles each retry (4s, 8s, 16s)
+PAGE_SEMAPHORE_ACQUIRE_TIMEOUT_SECONDS = 120
+BROWSER_CLOSE_TIMEOUT_SECONDS = 10
 # Minimum real content size.  A CF challenge page is ~10 KB; real HLTV pages
 # are typically 100 KB+.  Pages smaller than this threshold are re-checked.
 _CF_MIN_CONTENT_BYTES = 20_000
@@ -253,6 +265,31 @@ def _coerce_unix_timestamp(value: Any) -> float | None:
     return timestamp
 
 
+def _timestamp_iso_utc(value: float | None) -> str | None:
+    if value is None:
+        return None
+    try:
+        return datetime.fromtimestamp(float(value), tz=timezone.utc).isoformat()
+    except (TypeError, ValueError, OSError):
+        return None
+
+
+def _match_date_local_iso(
+    *,
+    timestamp: float | None = None,
+    listing_day: date | None = None,
+) -> str | None:
+    if timestamp is not None:
+        try:
+            dt_utc = datetime.fromtimestamp(float(timestamp), tz=timezone.utc)
+            return dt_utc.astimezone(PREDICTION_TZ).date().isoformat()
+        except (TypeError, ValueError, OSError):
+            pass
+    if listing_day is not None:
+        return listing_day.isoformat()
+    return None
+
+
 def _parse_pct_value(value: Any) -> float | None:
     numeric = _parse_numeric(value)
     if not isinstance(numeric, (int, float)):
@@ -298,16 +335,40 @@ def _is_cloudflare_block(html: str) -> bool:
     """Return True if the HTML looks like a Cloudflare challenge or block page."""
     if not html:
         return True
-    # Quick size check — real HLTV pages are always much larger than a CF page.
-    if len(html.encode("utf-8", errors="replace")) < _CF_MIN_CONTENT_BYTES:
-        lowered = html.lower()
-        return any(phrase in lowered for phrase in _CF_BLOCK_PHRASES)
-    # Even on large pages, check for hard CF error signatures.
     lowered = html.lower()
+    if any(phrase in lowered for phrase in _CF_BLOCK_PHRASES):
+        return True
+    # Keep the size check as a fallback for small non-HLTV challenge pages.
+    if len(html.encode("utf-8", errors="replace")) < _CF_MIN_CONTENT_BYTES:
+        return any(phrase in lowered for phrase in _CF_BLOCK_PHRASES)
     return any(
         phrase in lowered
         for phrase in ("error 1020", "error 1015", "why have i been blocked")
     )
+
+
+def _browser_proxy_options(proxy_url: str | None = None) -> dict[str, str] | None:
+    raw = _normalize_text(proxy_url if proxy_url is not None else CAMOUFOX_PROXY)
+    if not raw:
+        return None
+    if "://" not in raw:
+        raw = f"http://{raw}"
+
+    parsed = urlsplit(raw)
+    if not parsed.hostname:
+        raise ValueError("CAMOUFOX_PROXY must include a proxy host")
+
+    scheme = parsed.scheme or "http"
+    server = f"{scheme}://{parsed.hostname}"
+    if parsed.port is not None:
+        server = f"{server}:{parsed.port}"
+
+    proxy: dict[str, str] = {"server": server}
+    if parsed.username:
+        proxy["username"] = unquote(parsed.username)
+    if parsed.password:
+        proxy["password"] = unquote(parsed.password)
+    return proxy
 
 
 def _extract_star_rating(node: Any) -> int:
@@ -452,25 +513,58 @@ class HLTVDataFetcher:
             self._playwright = None
 
         if context is not None:
-            try:
-                await context.close()
-            except Exception:
-                LOGGER.debug("Browser context close failed", exc_info=True)
+            await self._close_with_timeout(context.close(), "browser context")
         if browser is not None:
-            try:
-                await browser.close()
-            except Exception:
-                LOGGER.debug("Browser close failed", exc_info=True)
+            await self._close_with_timeout(browser.close(), "browser")
         if backend is not None:
             try:
                 # Camoufox uses async context manager protocol (__aexit__),
                 # plain Playwright exposes .stop().
                 if hasattr(backend, "__aexit__"):
-                    await backend.__aexit__(None, None, None)
+                    await self._close_with_timeout(
+                        backend.__aexit__(None, None, None), "browser backend"
+                    )
                 elif hasattr(backend, "stop"):
-                    await backend.stop()
+                    await self._close_with_timeout(backend.stop(), "browser backend")
             except Exception:
                 LOGGER.debug("Browser backend shutdown failed", exc_info=True)
+
+    @staticmethod
+    async def _close_with_timeout(awaitable: Any, label: str) -> None:
+        try:
+            await asyncio.wait_for(awaitable, timeout=BROWSER_CLOSE_TIMEOUT_SECONDS)
+        except TimeoutError:
+            LOGGER.warning(
+                "Timed out after %ss closing %s; continuing cleanup.",
+                BROWSER_CLOSE_TIMEOUT_SECONDS,
+                label,
+            )
+        except Exception:
+            LOGGER.debug("%s close failed", label.capitalize(), exc_info=True)
+
+    async def _recover_stalled_browser_state(self) -> None:
+        async with self._browser_lock:
+            context = self._context
+            browser = self._browser
+            backend = self._playwright
+            self._context = None
+            self._browser = None
+            self._playwright = None
+            self._page_semaphore = asyncio.Semaphore(1)
+
+        if context is not None:
+            await self._close_with_timeout(context.close(), "stalled browser context")
+        if browser is not None:
+            await self._close_with_timeout(browser.close(), "stalled browser")
+        if backend is not None:
+            if hasattr(backend, "__aexit__"):
+                await self._close_with_timeout(
+                    backend.__aexit__(None, None, None), "stalled browser backend"
+                )
+            elif hasattr(backend, "stop"):
+                await self._close_with_timeout(
+                    backend.stop(), "stalled browser backend"
+                )
 
     async def get_upcoming_matches(
         self,
@@ -674,6 +768,9 @@ class HLTVDataFetcher:
         return await self._get_recent_results(
             days=days, max_results=max_results, use_cache=use_cache
         )
+
+    async def get_match_result(self, match_id: int | str) -> dict[str, Any] | None:
+        return await self._get_match_result_from_csapi(match_id)
 
     async def get_team_map_stats(
         self,
@@ -1066,18 +1163,26 @@ class HLTVDataFetcher:
 
     async def _launch_camoufox(self) -> None:
         """Launch Camoufox — stealth Firefox with C-level fingerprint injection."""
-        LOGGER.info("Launching Camoufox (stealth Firefox) for HLTV scraping.")
-        camoufox_instance = AsyncCamoufox(
-            headless=True,
+        proxy = _browser_proxy_options()
+        LOGGER.info(
+            "Launching Camoufox (stealth Firefox) for HLTV scraping%s.",
+            " with proxy" if proxy else "",
+        )
+        launch_options: dict[str, Any] = {
+            "headless": True,
             # humanize=True adds subtle mouse/timing jitter to avoid bot patterns.
-            humanize=True,
+            "humanize": True,
             # os randomises the reported OS fingerprint across platforms.
-            os=("windows", "macos", "linux"),
+            "os": ("windows", "macos", "linux"),
             # NOTE: block_images is intentionally omitted — Camoufox warns that
             # blocking images at this level triggers WAF detection on major sites.
             # Images are still blocked at the Playwright route level via
             # _route_handler, which intercepts at the network layer instead.
-        )
+        }
+        if proxy is not None:
+            launch_options["proxy"] = proxy
+            launch_options["geoip"] = True
+        camoufox_instance = AsyncCamoufox(**launch_options)
         browser = await camoufox_instance.__aenter__()
         context = await browser.new_context(
             locale="en-US",
@@ -1097,7 +1202,11 @@ class HLTVDataFetcher:
         )
         _require_browser()
         playwright = await async_playwright().start()
-        browser = await playwright.firefox.launch(headless=True)
+        launch_options: dict[str, Any] = {"headless": True}
+        proxy = _browser_proxy_options()
+        if proxy is not None:
+            launch_options["proxy"] = proxy
+        browser = await playwright.firefox.launch(**launch_options)
         context = await browser.new_context(
             locale="en-US",
             timezone_id="Europe/Helsinki",
@@ -1126,7 +1235,27 @@ class HLTVDataFetcher:
         last_exc: Exception | None = None
 
         for attempt in range(1, _CF_MAX_RETRIES + 1):
-            async with self._page_semaphore:
+            semaphore = self._page_semaphore
+            acquired = False
+            try:
+                await asyncio.wait_for(
+                    semaphore.acquire(),
+                    timeout=PAGE_SEMAPHORE_ACQUIRE_TIMEOUT_SECONDS,
+                )
+                acquired = True
+            except TimeoutError as exc:
+                last_exc = exc
+                LOGGER.error(
+                    "Timed out after %ss waiting for the HLTV render slot for %s; "
+                    "resetting browser state.",
+                    PAGE_SEMAPHORE_ACQUIRE_TIMEOUT_SECONDS,
+                    url,
+                )
+                await self._recover_stalled_browser_state()
+                semaphore = self._page_semaphore
+                await asyncio.wait_for(semaphore.acquire(), timeout=10)
+                acquired = True
+            try:
                 page = None
                 await self._polite_delay()
                 try:
@@ -1172,7 +1301,8 @@ class HLTVDataFetcher:
                         last_exc = RuntimeError(
                             f"Cloudflare block on attempt {attempt} for {url}"
                         )
-                        await page.close()
+                        await self._close_with_timeout(page.close(), "page")
+                        page = None
                         await asyncio.sleep(delay)
 
                         # On the last retry, recreate the browser context to get
@@ -1201,10 +1331,10 @@ class HLTVDataFetcher:
                         await self.aclose()
                 finally:
                     if page is not None:
-                        try:
-                            await page.close()
-                        except Exception:
-                            pass
+                        await self._close_with_timeout(page.close(), "page")
+            finally:
+                if acquired:
+                    semaphore.release()
 
         raise RuntimeError(
             f"Failed to fetch {url} after {_CF_MAX_RETRIES} attempts. "
@@ -1212,21 +1342,9 @@ class HLTVDataFetcher:
         )
 
     async def _reset_context(self) -> None:
-        """Close the current browser context and reopen with a fresh fingerprint."""
-        LOGGER.info("Resetting browser context to obtain a fresh fingerprint.")
-        async with self._browser_lock:
-            old_context = self._context
-            self._context = None
-            if old_context is not None:
-                try:
-                    await old_context.close()
-                except Exception:
-                    pass
-            # Re-launch: Camoufox generates a brand-new fingerprint each time.
-            if _CAMOUFOX_AVAILABLE:
-                await self._launch_camoufox()
-            else:
-                await self._launch_playwright_firefox()
+        """Drop the current browser state so the next render launches fresh."""
+        LOGGER.info("Resetting browser state to obtain a fresh fingerprint.")
+        await self._recover_stalled_browser_state()
 
     async def _polite_delay(self) -> None:
         async with self._page_delay_lock:
@@ -1287,10 +1405,10 @@ class HLTVDataFetcher:
                 context_node, event_name=event_name
             )
             time_value, timestamp = self._extract_match_time(context_node)
+            listing_day = self._listing_day(context_node)
             if timestamp is not None and not (now_ts <= timestamp <= cutoff):
                 continue
             if timestamp is None:
-                listing_day = self._listing_day(context_node)
                 if listing_day is not None and not (today <= listing_day <= cutoff_date):
                     continue
             team_names = self._listing_team_names(context_node)
@@ -1311,6 +1429,11 @@ class HLTVDataFetcher:
                     "event_name": event_name,
                     "source": "playwright_firefox",
                     "_timestamp": timestamp,
+                    "match_start_ts_utc": _timestamp_iso_utc(timestamp),
+                    "match_date_local": _match_date_local_iso(
+                        timestamp=timestamp,
+                        listing_day=listing_day,
+                    ),
                 }
             )
             seen_candidate_ids.add(match_id)
@@ -1433,6 +1556,69 @@ class HLTVDataFetcher:
                 break
         self.cache.set(cache_key, results)
         return results
+
+    async def _get_match_result_from_csapi(
+        self, match_id: int | str
+    ) -> dict[str, Any] | None:
+        parsed_match_id = _as_int(match_id)
+        if parsed_match_id is None:
+            return None
+        cache_key = f"csapi_match_result::{parsed_match_id}"
+        if cached := self.cache.get(cache_key):
+            return cached
+
+        url = f"{CSAPI_BASE_URL}/matches/{parsed_match_id}"
+        try:
+            payload = await self._fetch_json_http(url)
+        except Exception as exc:
+            LOGGER.debug("CSAPI match lookup failed for %s: %s", parsed_match_id, exc)
+            payload = await self._fetch_json_http(f"{CSAPI_BASE_URL}/matches?limit=250")
+            if isinstance(payload, list):
+                payload = next(
+                    (
+                        item
+                        for item in payload
+                        if isinstance(item, dict)
+                        and _as_int(item.get("id")) == parsed_match_id
+                    ),
+                    None,
+                )
+        result = self._parse_csapi_match_result(payload)
+        if result is not None:
+            self.cache.set(cache_key, result)
+        return result
+
+    async def _fetch_json_http(self, url: str) -> Any:
+        text = await self._fetch_text_http(url)
+        return json.loads(text)
+
+    @staticmethod
+    def _parse_csapi_match_result(payload: Any) -> dict[str, Any] | None:
+        if not isinstance(payload, dict):
+            return None
+        team1 = payload.get("team1") or {}
+        team2 = payload.get("team2") or {}
+        if not isinstance(team1, dict) or not isinstance(team2, dict):
+            return None
+        score1 = _as_int(team1.get("score"))
+        score2 = _as_int(team2.get("score"))
+        team1_name = _normalize_text(team1.get("name"))
+        team2_name = _normalize_text(team2.get("name"))
+        match_id = _as_int(payload.get("id"))
+        if match_id is None or not team1_name or not team2_name:
+            return None
+        if score1 is None or score2 is None or score1 == score2:
+            return None
+        return {
+            "match_id": match_id,
+            "team1": team1_name,
+            "team2": team2_name,
+            "score1": score1,
+            "score2": score2,
+            "event_name": payload.get("event"),
+            "date": payload.get("date"),
+            "source": "csapi",
+        }
 
     async def _build_player_bundle(
         self,
@@ -2011,8 +2197,25 @@ class HLTVDataFetcher:
         return best
 
     def _listing_day(self, node: Any) -> date | None:
+        # First scan local ancestor text blocks; this is robust for grouped
+        # match cards where day headers are within the same section container.
+        current = node
+        for _ in range(4):
+            if current is None or not hasattr(current, "get_text"):
+                break
+            text = _normalize_text(current.get_text(" ", strip=True))
+            if text:
+                match = _LISTING_DAY_PATTERN.search(text)
+                if match is not None:
+                    try:
+                        return date.fromisoformat(match.group(1))
+                    except ValueError:
+                        return None
+            current = getattr(current, "parent", None)
+
+        # Fallback: walk previous elements with a wider cap.
         for index, value in enumerate(node.previous_elements):
-            if index >= 250:
+            if index >= 4000:
                 break
             text = _normalize_text(value)
             if not text:
@@ -2219,14 +2422,20 @@ class HLTVDataFetcher:
             ),
         )
         time_value = candidate.get("time")
+        parsed_timestamp = _coerce_unix_timestamp(candidate.get("_timestamp"))
         if not time_value:
             time_node = soup.select_one("[data-unix], .time")
             if time_node is not None:
-                time_value = (
-                    time_node.get("data-unix")
-                    or time_node.get("data-timestamp")
-                    or _normalize_text(time_node.get_text(" ", strip=True))
+                raw_time_value = (
+                    time_node.get("data-unix") or time_node.get("data-timestamp")
                 )
+                if raw_time_value:
+                    parsed_timestamp = _coerce_unix_timestamp(raw_time_value)
+                    time_value = raw_time_value
+                else:
+                    time_value = _normalize_text(time_node.get_text(" ", strip=True))
+        if parsed_timestamp is None:
+            parsed_timestamp = _coerce_unix_timestamp(time_value)
 
         match: dict[str, Any] = {
             "match_id": candidate.get("match_id"),
@@ -2235,7 +2444,10 @@ class HLTVDataFetcher:
             "best_of": best_of or candidate.get("best_of"),
             "event_name": event_name or candidate.get("event_name"),
             "source": "playwright_firefox",
-            "_timestamp": candidate.get("_timestamp"),
+            "match_start_ts_utc": _timestamp_iso_utc(parsed_timestamp)
+            or candidate.get("match_start_ts_utc"),
+            "match_date_local": _match_date_local_iso(timestamp=parsed_timestamp)
+            or candidate.get("match_date_local"),
         }
         projected_maps = self._match_page_projected_maps(
             soup=soup,
@@ -3346,6 +3558,17 @@ async def get_upcoming_matches(
     min_star_rating: int = MIN_EVENT_STAR_RATING,
     use_cache: bool = True,
 ) -> list[dict[str, Any]]:
+    if pandascore_is_configured():
+        try:
+            matches = await get_pandascore_upcoming_matches(days=days)
+            if matches:
+                return matches
+            LOGGER.warning(
+                "PandaScore returned no upcoming matches; falling back to HLTV."
+            )
+        except Exception as exc:
+            LOGGER.warning("PandaScore upcoming match fetch failed: %s", exc)
+
     fetcher = get_fetcher()
     return await fetcher.run_managed(
         fetcher.get_upcoming_matches(
@@ -3435,6 +3658,19 @@ async def get_recent_results(
             days=days, max_results=max_results, use_cache=use_cache
         )
     )
+
+
+async def get_match_result(match_id: int | str) -> dict[str, Any] | None:
+    if pandascore_is_configured():
+        try:
+            result = await get_pandascore_match_result(match_id=match_id)
+            if result is not None:
+                return result
+        except Exception as exc:
+            LOGGER.debug("PandaScore match result lookup failed for %s: %s", match_id, exc)
+
+    fetcher = get_fetcher()
+    return await fetcher.run_managed(fetcher.get_match_result(match_id=match_id))
 
 
 async def get_team_context(

@@ -1,0 +1,21 @@
+# /etc/logrotate.d/cs2-predictor
+#
+# Journal logs for the systemd units already rotate automatically (configure
+# SystemMaxUse= in /etc/systemd/journald.conf to cap disk usage). This config
+# only handles the optional file-based logs/ directory created when running
+# `python main.py 2>&1 | tee logs/engine.log` instead of via systemd.
+#
+# Replace __WORKDIR__ at install time.
+
+__WORKDIR__/logs/*.log {
+    daily
+    rotate 14
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    dateext
+    dateformat -%Y-%m-%d
+    create 0640 __USER__ __USER__
+}
