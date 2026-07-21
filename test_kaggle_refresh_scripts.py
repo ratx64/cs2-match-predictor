@@ -56,5 +56,22 @@ def test_kaggle_downloader_includes_supplemental_cs2_sources():
         encoding="utf-8"
     )
 
-    assert "billpureskillgg/cs2-2023-11-23" in script
+    # Pro-match CSVs stay in the default list; multi-GB telemetry is opt-in only.
     assert "ektarr/counter-strike-pro-matches" in script
+    assert "CS2_KAGGLE_INCLUDE_TELEMETRY" in script
+    assert "billpureskillgg/cs2-2023-11-23" in script
+
+
+def test_kaggle_downloader_guards_disk_and_prunes_archives():
+    script = (ROOT / "scripts" / "download_kaggle_datasets.sh").read_text(
+        encoding="utf-8"
+    )
+
+    assert "CS2_MIN_FREE_DISK_GB" in script
+    assert "require_free_disk" in script
+    assert "prune_non_tabular_datasets" in script
+    # Telemetry must only be appended inside the opt-in branch, not the base array.
+    base_array, _, rest = script.partition("KAGGLE_DATASETS=(")
+    array_body, _, after = rest.partition("\n)")
+    assert "billpureskillgg/cs2-2023-11-23" not in array_body
+    assert "KAGGLE_DATASETS+=(\"billpureskillgg/cs2-2023-11-23\")" in after

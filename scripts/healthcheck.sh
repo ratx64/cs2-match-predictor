@@ -104,6 +104,29 @@ else
   warn "backups/ directory does not exist yet (run cs2-backup.service once)"
 fi
 
+echo "== disk =="
+MIN_FREE_GB="${CS2_HEALTH_MIN_FREE_DISK_GB:-5}"
+avail_gb="$(df -Pk "${PROJECT_ROOT}" | awk 'NR==2 {printf "%d", $4 / 1024 / 1024}')"
+use_pct="$(df -Pk "${PROJECT_ROOT}" | awk 'NR==2 {gsub(/%/,"",$5); print $5}')"
+if [[ -z "${avail_gb}" ]]; then
+  warn "could not read free disk space"
+elif (( avail_gb < MIN_FREE_GB )); then
+  fail "only ${avail_gb}G free (${use_pct}% used) — below ${MIN_FREE_GB}G; risk of Playwright/Postgres failures"
+else
+  pass "${avail_gb}G free (${use_pct}% used)"
+fi
+# Flag the failure mode that filled the disk last time.
+if [[ -d "${PROJECT_ROOT}/datasets/csds" ]]; then
+  csds_size="$(du -sh "${PROJECT_ROOT}/datasets/csds" 2>/dev/null | cut -f1 || echo '?')"
+  fail "datasets/csds present (${csds_size}) — multi-GB telemetry extract should be pruned"
+fi
+zip_hits="$(find "${PROJECT_ROOT}/datasets" -maxdepth 1 -type f \( -name '*.zip' -o -name '*.7z' \) 2>/dev/null | wc -l)"
+if (( zip_hits > 0 )); then
+  fail "datasets/ still has ${zip_hits} archive file(s) — weekly download should prune these"
+else
+  pass "no leftover dataset archives under datasets/"
+fi
+
 echo
 if (( status == 0 )); then
   echo "OVERALL: HEALTHY"

@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 # Weekly autonomous dataset refresh + retrain.
+#
+# Disk safety: download_kaggle_datasets.sh refuses low free space, skips the
+# multi-GB telemetry dump by default, and prunes zips / extract trees after each
+# dataset. Override only intentionally:
+#   CS2_KAGGLE_INCLUDE_TELEMETRY=1  CS2_MIN_FREE_DISK_GB=20
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

@@ -50,10 +50,11 @@ The model requires historical CS2 match data before it can predict anything. Dow
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | CS2 HLTV Professional Match Statistics       | https://www.kaggle.com/datasets/griffindesroches/cs2-hltv-professional-match-statistics-dataset |
 | CS2 Professional HLTV Match Data Time Series | https://www.kaggle.com/datasets/griffindesroches/cs2-professional-hltv-match-data-time-series   |
-| CS2 Telemetry / event data                   | https://www.kaggle.com/datasets/billpureskillgg/cs2-2023-11-23                                  |
 | Counter-Strike Pro Matches                   | https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches                               |
 
-The first two datasets are the canonical model-training sources because they carry the team/player rolling stats that match live inference. The telemetry and pro-match datasets are downloaded as supplemental sources; unknown schemas are skipped by the trainer until a dedicated adapter maps them into leak-free pre-match features.
+The first two datasets are the canonical model-training sources because they carry the team/player rolling stats that match live inference. The pro-match dataset is a supplemental CSV source; unknown schemas are skipped by the trainer until a dedicated adapter maps them into leak-free pre-match features.
+
+**Do not keep the multi‑GB Kaggle telemetry dump (`billpureskillgg/cs2-2023-11-23`) on a small VPS.** The trainer only loads `datasets/*.{csv,parquet}`, so that extract is unused and previously filled the disk (~85G with zip + unpack). Weekly refresh skips it by default; only opt in with `CS2_KAGGLE_INCLUDE_TELEMETRY=1` if you have ample free space.
 
 Expected filenames (the code accepts any CSV in `datasets/`):
 

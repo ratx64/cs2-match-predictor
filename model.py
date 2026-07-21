@@ -49,10 +49,11 @@ MODEL_PATH = MODELS_DIR / "cs2_match_predictor.joblib"
 METADATA_PATH = MODELS_DIR / "cs2_match_predictor_metadata.json"
 MAP_MODEL_PATH = MODELS_DIR / "cs2_map_predictor.joblib"
 MAP_METADATA_PATH = MODELS_DIR / "cs2_map_predictor_metadata.json"
+# Canonical CSV sources for training. Multi-GB telemetry (billpureskillgg/cs2-2023-11-23)
+# is intentionally omitted: the trainer only loads datasets/*.{csv,parquet}.
 KAGGLE_DATASET_URLS = (
     "https://www.kaggle.com/datasets/griffindesroches/cs2-hltv-professional-match-statistics-dataset",
     "https://www.kaggle.com/datasets/griffindesroches/cs2-professional-hltv-match-data-time-series",
-    "https://www.kaggle.com/datasets/billpureskillgg/cs2-2023-11-23",
     "https://www.kaggle.com/datasets/ektarr/counter-strike-pro-matches",
 )
 
