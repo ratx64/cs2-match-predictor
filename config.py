@@ -28,12 +28,6 @@ TRAINING_LOOKBACK_DAYS = 365
 CACHE_TTL_HOURS = 24
 CONFIDENCE_THRESHOLD = 0.65
 UNDERDOG_CONFIDENCE_THRESHOLD = 0.70
-MIN_EVENT_STAR_RATING = 3
-MAX_PIPELINE_MINUTES = int(os.getenv("MAX_PIPELINE_MINUTES", "90"))
-MATCH_CONTEXT_TIMEOUT_SECONDS = int(os.getenv("MATCH_CONTEXT_TIMEOUT_SECONDS", "1200"))
-PREDICTION_DAYS_AHEAD = 1  # how far ahead to fetch upcoming matches
-MAX_EVENT_TIER = 2  # only predict Tier 1 and Tier 2 events
-MAX_TEAM_WORLD_RANK = 50  # only predict matches where both teams are top 50
 
 
 def _env_flag(name: str, default: bool = False) -> bool:
@@ -41,6 +35,26 @@ def _env_flag(name: str, default: bool = False) -> bool:
     if value is None:
         return default
     return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+# ── Paper-trade gates (bet selection only — does NOT limit prediction coverage) ─
+# Predict all eligible matches (tier/rank filters below). Paper bets require
+# market odds + edge; conf is a soft floor because the model is poorly calibrated
+# at high confidence (raw 70% conf was not a reliable filter).
+PAPER_MIN_CONFIDENCE = float(os.getenv("CS2_PAPER_MIN_CONFIDENCE", "0.55"))
+PAPER_UNIT_STAKE = float(os.getenv("CS2_PAPER_UNIT_STAKE", "1.0"))
+PAPER_MAX_EVENT_TIER = int(os.getenv("CS2_PAPER_MAX_EVENT_TIER", "2"))
+# Primary filter: model winner prob − de-vigged market fair on that side.
+PAPER_MIN_EDGE = float(os.getenv("CS2_PAPER_MIN_EDGE", "0.03"))
+# Include Tier-1 (Majors, EWC, etc.) in paper. Set CS2_PAPER_ALLOW_TIER1=0 to exclude.
+PAPER_ALLOW_TIER1 = _env_flag("CS2_PAPER_ALLOW_TIER1", default=True)
+MIN_EVENT_STAR_RATING = 3
+MAX_PIPELINE_MINUTES = int(os.getenv("MAX_PIPELINE_MINUTES", "90"))
+MATCH_CONTEXT_TIMEOUT_SECONDS = int(os.getenv("MATCH_CONTEXT_TIMEOUT_SECONDS", "1200"))
+PREDICTION_DAYS_AHEAD = 1  # how far ahead to fetch upcoming matches
+# Prediction coverage (not paper): all T1+T2 with both teams top-50.
+MAX_EVENT_TIER = 2  # only predict Tier 1 and Tier 2 events
+MAX_TEAM_WORLD_RANK = 50  # only predict matches where both teams are top 50
 
 
 PREDICTION_TIMEZONE = os.getenv("PREDICTION_TIMEZONE", "Europe/Helsinki")
@@ -99,6 +113,10 @@ EVENT_TIER_KEYWORDS: dict[int, tuple[str, ...]] = {
         "iem cologne",
         "world championship",
         "world final",
+        # Esports World Cup (Riyadh) — top-tier invitational, same band as Majors.
+        "esports world cup",
+        "ewc 202",
+        "ewc202",
     ),
     2: (
         "blast",

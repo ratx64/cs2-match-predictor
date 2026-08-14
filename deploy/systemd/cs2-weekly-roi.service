@@ -1,0 +1,17 @@
+[Unit]
+Description=CS2 Match Predictor weekly paper ROI report
+Documentation=file:///root/cs2-match-predictor/docs/PAPER_TRADE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/root/cs2-match-predictor
+EnvironmentFile=-/root/cs2-match-predictor/.env
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=/root/cs2-match-predictor/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/root/cs2-match-predictor/.venv/bin/python /root/cs2-match-predictor/scripts/weekly_roi_report.py
+SyslogIdentifier=cs2-weekly-roi
+StandardOutput=journal
+StandardError=journal

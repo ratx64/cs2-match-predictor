@@ -29,6 +29,9 @@ from rich.text import Text
 
 from config import (
     CONFIDENCE_THRESHOLD,
+    PAPER_MIN_CONFIDENCE,
+    PAPER_MIN_EDGE,
+    PAPER_UNIT_STAKE,
     FEATURE_COLUMNS,
     MAX_EVENT_TIER,
     MAX_TEAM_WORLD_RANK,
@@ -61,6 +64,7 @@ from model import predict_matches, predict_series, train_map_model, train_model
 from odds_provider import lookup_market_snapshot
 from telegram_notifier import send_telegram_message, telegram_is_configured
 from tracker import (
+    evaluate_paper_bet,
     get_accuracy,
     log_prediction,
     mark_prediction_run_finished,
@@ -191,15 +195,27 @@ def _classify_event_tier(event_name: str | None) -> int:
 
 
 def _classify_match_event_tier(match: dict[str, Any]) -> int:
+    """Classify event tier for filtering / bookkeeping.
+
+    PandaScore tournament tiers are preferred when present, but name-based
+    Tier-1 keywords (Majors, Esports World Cup, etc.) always win so a low
+    API label cannot demote or drop a known premier event.
+    """
+    name_tier = _classify_event_tier(match.get("event_name"))
     if str(match.get("source") or "").lower() == "pandascore":
         tier = str(match.get("pandascore_tournament_tier") or "").strip().lower()
         if tier in {"s", "a"}:
+            api_tier = 1
+        elif tier == "b":
+            api_tier = 2
+        elif tier:
+            api_tier = 3
+        else:
+            return name_tier
+        if name_tier == 1:
             return 1
-        if tier == "b":
-            return 2
-        if tier:
-            return 3
-    return _classify_event_tier(match.get("event_name"))
+        return api_tier
+    return name_tier
 
 
 def _make_progress(*extra_columns: Any) -> Progress:
@@ -924,8 +940,13 @@ class PredictionEngine:
 
     # ── Nightly maintenance ────────────────────────────────────────────────────
 
-    async def nightly_maintenance(self, show_progress: bool = False) -> dict[str, Any]:
-        updated_rows = await self.refresh_results(show_progress=show_progress)
+    async def nightly_maintenance(
+        self, show_progress: bool = False, *, skip_results_refresh: bool = False
+    ) -> dict[str, Any]:
+        if skip_results_refresh:
+            updated_rows = 0
+        else:
+            updated_rows = await self.refresh_results(show_progress=show_progress)
         retrain_meta = await asyncio.to_thread(
             self._safe_retrain, TRAINING_LOOKBACK_DAYS, show_progress
         )
@@ -1616,6 +1637,53 @@ class PredictionEngine:
                 else match_display_prob
             )
 
+            odds_a = (
+                market_snapshot.get("team_a_decimal_odds") if market_snapshot else None
+            )
+            odds_b = (
+                market_snapshot.get("team_b_decimal_odds") if market_snapshot else None
+            )
+            if predicted_winner == team_a_name:
+                winner_odds = odds_a
+                market_imp = (
+                    market_snapshot.get("team_a_implied_prob")
+                    if market_snapshot
+                    else None
+                )
+            elif predicted_winner == context["team_b"]["name"]:
+                winner_odds = odds_b
+                market_imp = (
+                    market_snapshot.get("team_b_implied_prob")
+                    if market_snapshot
+                    else None
+                )
+            else:
+                winner_odds = None
+                market_imp = None
+            conf_for_paper = float(
+                display_prob
+                if display_prob is not None
+                else (match_display_prob or 0.0)
+            )
+            event_tier_for_paper = _classify_event_tier(context.get("event_name"))
+            paper_ok, paper_reason = evaluate_paper_bet(
+                confidence=conf_for_paper,
+                event_tier=event_tier_for_paper,
+                edge=(
+                    float(prediction_payload["edge"])
+                    if prediction_payload.get("edge") is not None
+                    else None
+                ),
+                winner_decimal_odds=(
+                    float(winner_odds) if winner_odds is not None else None
+                ),
+            )
+            if not paper_ok:
+                LOGGER.debug(
+                    "Paper bet skipped match_id=%s reason=%s",
+                    context.get("match_id"),
+                    paper_reason,
+                )
             self.log_prediction_fn(
                 match_id=context["match_id"],
                 team_a=context["team_a"]["name"],
@@ -1632,6 +1700,13 @@ class PredictionEngine:
                 predicted_scoreline=predicted_scoreline,
                 predicted_scoreline_probability=predicted_scoreline_prob,
                 scoreline_distribution=scoreline_distribution,
+                team_a_decimal_odds=odds_a,
+                team_b_decimal_odds=odds_b,
+                winner_decimal_odds=winner_odds,
+                market_implied_winner=market_imp,
+                edge=prediction_payload.get("edge"),
+                should_bet=paper_ok,
+                paper_stake_units=PAPER_UNIT_STAKE if paper_ok else None,
             )
 
             if show_progress and self._progress and self._predict_task is not None:
@@ -2061,6 +2136,11 @@ def parse_args() -> argparse.Namespace:
         help="Retrain both models (+ refresh results) and exit.",
     )
     parser.add_argument(
+        "--retrain-only",
+        action="store_true",
+        help="Retrain both models without HLTV results refresh (weekly job).",
+    )
+    parser.add_argument(
         "--dashboard",
         action="store_true",
         help="Print the accuracy dashboard and exit.",
@@ -2137,9 +2217,13 @@ async def async_main() -> None:
             )
         return
 
-    if args.retrain:
-        console.rule("[bold cyan]CS2 Prediction Engine — Retrain[/]")
-        result = await engine.nightly_maintenance(show_progress=True)
+    if args.retrain or args.retrain_only:
+        mode = "Retrain only" if args.retrain_only else "Retrain"
+        console.rule(f"[bold cyan]CS2 Prediction Engine — {mode}[/]")
+        result = await engine.nightly_maintenance(
+            show_progress=True,
+            skip_results_refresh=bool(args.retrain_only),
+        )
         mm = result["retrain"].get("match_model", {})
         if mm.get("evaluation"):
             ev = mm["evaluation"]

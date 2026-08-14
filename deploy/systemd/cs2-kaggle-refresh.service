@@ -20,8 +20,9 @@ Environment=PATH=__WORKDIR__/.venv/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:
 
 ExecStart=/bin/bash __WORKDIR__/scripts/weekly_refresh_and_retrain.sh
 
-# Retrain can take a while on a small VPS; cap at 2h then fail loudly.
-TimeoutStartSec=2h
+# Match + map retrain with walk-forward folds regularly exceeds 2h on this VPS.
+# Cap at 6h so weekly jobs finish instead of being killed mid-train.
+TimeoutStartSec=6h
 
 SyslogIdentifier=cs2-kaggle-refresh
 StandardOutput=journal

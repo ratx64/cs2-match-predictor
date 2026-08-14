@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import warnings
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -432,6 +433,13 @@ class CS2BettingModel:
 
     def _make_estimator(self) -> Any:
         if LGBMClassifier is not None:
+            # Prefer explicit thread cap from env (weekly systemd job sets this)
+            # so walk-forward folds don't thrash a small VPS with n_jobs=-1.
+            thread_raw = os.getenv("LGBM_NUM_THREADS") or os.getenv("CS2_TRAIN_THREADS")
+            try:
+                n_jobs = max(1, int(thread_raw)) if thread_raw else -1
+            except ValueError:
+                n_jobs = -1
             return LGBMClassifier(
                 objective="binary",
                 metric="binary_logloss",
@@ -444,7 +452,7 @@ class CS2BettingModel:
                 reg_alpha=0.1,
                 reg_lambda=0.5,
                 random_state=42,
-                n_jobs=-1,
+                n_jobs=n_jobs,
                 force_col_wise=True,
                 verbosity=-1,
             )

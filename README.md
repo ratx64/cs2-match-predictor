@@ -1,8 +1,17 @@
 # CS2 Match Prediction Engine
 
-A fully local CS2 match prediction system. It scrapes live data from HLTV using a stealth browser, engineers 20+ match-level features, trains a calibrated LightGBM model, predicts match win probabilities, and tracks accuracy over time in SQLite. A per-map model is included and can produce series probabilities when veto / map information is available.
+A fully local CS2 match prediction system. It scrapes live data from HLTV (Camoufox) and/or PandaScore, engineers match-level features, trains a calibrated LightGBM model, predicts match win probabilities, attaches live bookmaker odds when available, and tracks accuracy + **paper P&amp;L** in SQLite. A per-map model can produce series probabilities when veto / map information is available.
 
-Recent upgrades add a dynamic team-rating backbone (pre-match Elo-style ratings derived from your local historical datasets), map-specific dynamic ratings for the per-map model, confirmed lineup / stand-in detection from HLTV match pages, lineup depth / balance features from player stats, and an optional local odds snapshot hook for market-implied probabilities.
+**Production posture (VPS):** 24/7 `cs2-predictor.service`, daily predictions at `08:00 Europe/Helsinki`, nightly maintenance, weekly Kaggle refresh + retrain, daily SQLite backup, weekly paper ROI report (Telegram/email).
+
+### Predict vs paper (important)
+
+| Layer | Policy |
+|-------|--------|
+| **Predict** | All eligible matches: event tier ≤ 2 (T1 + T2), both teams top-50 world rank. **No confidence cutoff.** Includes Majors / **Esports World Cup (EWC)** as Tier‑1. |
+| **Paper bet** | Subset with **live market odds** + **edge ≥ 3%** (primary). Soft conf floor **≥ 55%**. T1 allowed. Flat 1u stake. See [docs/PAPER_TRADE.md](docs/PAPER_TRADE.md). |
+
+Do **not** min-max paper gates until ~100+ settled paper bets with real odds (typically 6–8 weeks of clean odds logging).
 
 ---
 
@@ -373,21 +382,47 @@ asyncio.run(main())
 - Confirmed lineup parsing from HLTV match pages, including stand-in / coach-stand-in detection and light probability adjustments at prediction time.
 - Match-level LightGBM + isotonic calibration + SHAP logging.
 - SQLite prediction logging and a CLI dashboard with rolling accuracy, Brier score, and event/team/map breakdowns.
+- Live odds-api.io moneyline attach + paper gates (`should_bet`, unit P&amp;L) and weekly ROI reports.
+- EWC / Major keyword tiering (T1) with PandaScore low-tier override protection.
 - Nightly retraining over the last 12 months of local training data.
-- Chronological walk-forward backtest summaries stored in model metadata and printed during retrain.
+- Chronological walk-forward / pre-match-only backtest scripts under `scripts/`.
 
 ### Partial
 
 - Live per-map / series prediction only runs when veto / map data is available for a match.
 - Several feature hooks exist in `feature_engineering.py`, but some live values still fall back to `0.0` because the current HLTV fetch path does not populate them explicitly.
   The biggest remaining gaps are richer utility-damage style team signals and deeper H2H map-pool detail.
+- Paper volume depends on books listing the match at prediction time; morning lines can be thin.
 
-### Missing
+### Missing / next
 
-- Event prize-pool tier / high-prize filtering.
+- Pre-match **odds refresh** closer to start + closing-line (CLV) tracking.
 - Automatic appending of newly scraped live results into the retraining dataset.
-- A real calibration plot and "top improving features" dashboard view.
-- Automatic live odds ingestion from a stable free source. For now, the repo supports an optional local `odds_snapshot.json` file instead.
+- Calibration plots and richer feature-importance dashboard.
+- Min-max of paper gates after ≥100 settled paper bets (edge / tier grid on holdout).
+
+---
+
+## Live odds (Odds-API.io)
+
+With `ODDS_API_IO_ENABLED=1` and `ODDS_API_IO_API_KEY` set, each prediction looks up a moneyline snapshot (default sport slug `esports`, bookmakers e.g. `Bet365,Unibet`).
+
+- Event list is **TTL-cached (~5 min)** — not forever — so a long-running process does not serve a stale catalog.
+- Counter-Strike leagues are preferred when the same org names appear in other esports titles.
+- Optional fallback: local `odds_snapshot.json` (see `odds_snapshot.example.json`).
+- Stored on the prediction row: `team_a/b_decimal_odds`, `winner_decimal_odds`, `edge`, `should_bet`, `paper_stake_units`; settled later as `paper_pnl_units`.
+
+```bash
+# Paper / accuracy reports
+.venv/bin/python scripts/accuracy_pnl_report.py
+.venv/bin/python scripts/weekly_roi_report.py --print-only
+.venv/bin/python scripts/simulate_paper.py --odds-mode both --label hist_default
+.venv/bin/python scripts/backtest_prematch.py   # live-aligned historical features
+```
+
+### Event tier keywords
+
+Tier‑1 name keywords include majors-style events and **Esports World Cup** (`esports world cup`, `ewc 202`, `ewc202`). Name-based T1 **overrides** a low PandaScore tournament label so EWC is not dropped or mis-tiered.
 
 ---
 
@@ -450,13 +485,21 @@ python main.py --predict
 ## Project structure
 
 ```
-cs2_predictor/
+cs2-match-predictor/
 ├── main.py                 Entry point, CLI, PredictionEngine, scheduler
 ├── data_fetcher.py         HLTV scraper (Camoufox + BeautifulSoup + SQLite cache)
 ├── feature_engineering.py  Build match-level and per-map feature vectors
 ├── model.py                LightGBM training, calibration, SHAP, series prediction
-├── tracker.py              SQLite prediction logger and accuracy dashboard
-├── config.py               All constants (thresholds, windows, map pool, tiers)
+├── tracker.py              SQLite prediction logger, paper gates, accuracy dashboard
+├── odds_api_io_provider.py Live odds-api.io moneyline snapshots (TTL event cache)
+├── odds_provider.py        Odds snapshot file + live provider facade
+├── config.py               Thresholds, paper gates, map pool, event tier keywords
+├── docs/PAPER_TRADE.md      Paper trade policy and success criteria
+├── scripts/accuracy_pnl_report.py
+├── scripts/weekly_roi_report.py
+├── scripts/simulate_paper.py
+├── scripts/backtest_prematch.py
+├── scripts/backtest_historical.py
 ├── fake_useragent.py       Minimal local UA list (no external dep needed)
 ├── requirements.txt        pip dependencies
 ├── setup.sh                One-shot install + browser fetch script
@@ -542,8 +585,16 @@ Dashboard breakdowns:
 
 | Constant                        | Default  | Description                                   |
 | ------------------------------- | -------- | --------------------------------------------- |
-| `CONFIDENCE_THRESHOLD`          | `0.65`   | Minimum raw model probability to flag `should_bet=True` without market odds |
-| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70`   | Lower threshold for market-backed big underdogs |
+| `CONFIDENCE_THRESHOLD`          | `0.65`   | Display / legacy “recommend” threshold (not the paper gate) |
+| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70`   | Underdog path for legacy recommend flag |
+| `CS2_PAPER_MIN_CONFIDENCE`       | `0.55`   | Soft paper conf floor (avoid pure coin-flips) |
+| `CS2_PAPER_MIN_EDGE`             | `0.03`   | **Primary** paper gate: model − market fair |
+| `CS2_PAPER_ALLOW_TIER1`          | `1`      | Include Majors / EWC in paper |
+| `CS2_PAPER_MAX_EVENT_TIER`       | `2`      | Max event tier for paper |
+| `CS2_PAPER_UNIT_STAKE`           | `1.0`    | Flat units per paper bet |
+| `ODDS_API_IO_ENABLED`           | key set  | Live odds from odds-api.io |
+| `ODDS_API_IO_SPORT`             | `esports`| Sport slug on odds-api.io |
+| `ODDS_API_IO_BOOKMAKERS`        | Bet365,Unibet | Book filter for odds fetch |
 | `MIN_EVENT_STAR_RATING`         | `3`      | Skip matches below this HLTV star rating      |
 | `DATA_WINDOW_3M`                | 90 days  | Rolling stat window for recent form           |
 | `DATA_WINDOW_6M`                | 180 days | Rolling stat window for baseline              |

@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly CS2 paper ROI report (Mondays 09:15)
+Documentation=file:///root/cs2-match-predictor/docs/PAPER_TRADE.md
+
+[Timer]
+OnCalendar=Mon *-*-* 09:15:00
+Persistent=true
+RandomizedDelaySec=120
+Unit=cs2-weekly-roi.service
+
+[Install]
+WantedBy=timers.target

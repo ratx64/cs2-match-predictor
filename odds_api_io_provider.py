@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
-from functools import lru_cache
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -21,6 +21,10 @@ from ratings import normalize_team_name
 
 LOGGER = logging.getLogger(__name__)
 HTTP_TIMEOUT_SECONDS = 20
+# Event catalogs go stale within hours; never cache forever in the long-running
+# predictor process (that was why paper odds stayed empty for weeks).
+_EVENTS_CACHE_TTL_SECONDS = 300
+_events_cache: dict[str, tuple[float, tuple[dict[str, Any], ...]]] = {}
 
 
 def is_configured() -> bool:
@@ -123,14 +127,39 @@ def _request_json(path: str, params: dict[str, Any]) -> Any:
         raise RuntimeError(f"Odds-API.io request failed: {exc}") from exc
 
 
-@lru_cache(maxsize=8)
 def _request_sport_events(sport: str) -> tuple[dict[str, Any], ...]:
+    now = time.monotonic()
+    cached = _events_cache.get(sport)
+    if cached is not None and (now - cached[0]) < _EVENTS_CACHE_TTL_SECONDS:
+        return cached[1]
+
     params: dict[str, Any] = {"sport": sport, "limit": 1000}
     payload = _request_json("/events", params)
     events = payload.get("data") if isinstance(payload, dict) else payload
     if not isinstance(events, list):
-        return ()
-    return tuple(event for event in events if isinstance(event, dict))
+        result: tuple[dict[str, Any], ...] = ()
+    else:
+        result = tuple(event for event in events if isinstance(event, dict))
+    _events_cache[sport] = (now, result)
+    LOGGER.debug(
+        "Odds-API.io refreshed sport=%s events=%s (ttl=%ss)",
+        sport,
+        len(result),
+        _EVENTS_CACHE_TTL_SECONDS,
+    )
+    return result
+
+
+def _league_slug(event: dict[str, Any]) -> str:
+    league = event.get("league") or {}
+    if isinstance(league, dict):
+        return str(league.get("slug") or league.get("name") or "").lower()
+    return str(league).lower()
+
+
+def _is_counter_strike_event(event: dict[str, Any]) -> bool:
+    slug = _league_slug(event)
+    return "counter-strike" in slug or "cs2" in slug or "csgo" in slug or "cs-go" in slug
 
 
 def _request_events(
@@ -139,12 +168,15 @@ def _request_events(
     *,
     start_time: datetime | None = None,
 ) -> list[dict[str, Any]]:
-    return [
+    matched = [
         event
         for event in _request_sport_events(ODDS_API_IO_SPORT)
         if _same_teams(event, team_a, team_b)
         and _within_window(event, start_time)
     ]
+    # Prefer CS when the same org names appear in other esports titles.
+    cs_only = [event for event in matched if _is_counter_strike_event(event)]
+    return cs_only or matched
 
 
 def _event_id(event: dict[str, Any]) -> str | None:
@@ -298,13 +330,41 @@ def lookup_market_snapshot(
     start_time: datetime | None = None,
 ) -> dict[str, Any] | None:
     if not is_configured():
+        LOGGER.debug("Odds-API.io not configured; skipping market lookup")
         return None
-    events = _request_events(team_a, team_b, start_time=start_time)
+    try:
+        events = _request_events(team_a, team_b, start_time=start_time)
+    except Exception as exc:
+        LOGGER.warning(
+            "Odds-API.io event list failed for %s vs %s: %s",
+            team_a,
+            team_b,
+            exc,
+        )
+        return None
+    if not events:
+        LOGGER.info(
+            "No odds-api event match for %s vs %s (start=%s)",
+            team_a,
+            team_b,
+            start_time.isoformat() if start_time else None,
+        )
+        return None
     for event in events:
         event_id = _event_id(event)
         if not event_id:
             continue
-        odds_payload = _request_event_odds(event_id)
+        try:
+            odds_payload = _request_event_odds(event_id)
+        except Exception as exc:
+            LOGGER.warning(
+                "Odds-API.io odds fetch failed event_id=%s %s vs %s: %s",
+                event_id,
+                team_a,
+                team_b,
+                exc,
+            )
+            continue
         if not odds_payload:
             continue
         snapshot = _extract_market_snapshot(
@@ -314,5 +374,19 @@ def lookup_market_snapshot(
             team_b=team_b,
         )
         if snapshot is not None:
+            LOGGER.info(
+                "Odds snapshot %s vs %s: a=%.2f b=%.2f books=%s event_id=%s",
+                team_a,
+                team_b,
+                snapshot.get("team_a_decimal_odds") or 0.0,
+                snapshot.get("team_b_decimal_odds") or 0.0,
+                snapshot.get("bookmaker_count"),
+                snapshot.get("odds_event_id"),
+            )
             return snapshot
+    LOGGER.info(
+        "Odds-API.io matched event(s) but no moneyline parse for %s vs %s",
+        team_a,
+        team_b,
+    )
     return None

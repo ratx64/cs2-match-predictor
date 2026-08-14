@@ -8,7 +8,16 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from config import CONFIDENCE_THRESHOLD, EVENT_TIER_KEYWORDS, SQLITE_DB
+from config import (
+    CONFIDENCE_THRESHOLD,
+    EVENT_TIER_KEYWORDS,
+    PAPER_ALLOW_TIER1,
+    PAPER_MAX_EVENT_TIER,
+    PAPER_MIN_CONFIDENCE,
+    PAPER_MIN_EDGE,
+    PAPER_UNIT_STAKE,
+    SQLITE_DB,
+)
 
 LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +57,43 @@ def _probability_for_winner(
     if predicted_winner is None or predicted_winner == team_a:
         return float(team_a_probability)
     return 1.0 - float(team_a_probability)
+
+
+def evaluate_paper_bet(
+    *,
+    confidence: float,
+    event_tier: int,
+    edge: float | None,
+    winner_decimal_odds: float | None,
+    min_confidence: float | None = None,
+    min_edge: float | None = None,
+    max_event_tier: int | None = None,
+    allow_tier1: bool | None = None,
+) -> tuple[bool, str]:
+    """
+    Paper-trade gate: conf + tier + market edge + odds.
+
+    Returns (should_paper_bet, reason).
+    """
+    conf_floor = PAPER_MIN_CONFIDENCE if min_confidence is None else float(min_confidence)
+    edge_floor = PAPER_MIN_EDGE if min_edge is None else float(min_edge)
+    tier_cap = PAPER_MAX_EVENT_TIER if max_event_tier is None else int(max_event_tier)
+    tier1_ok = PAPER_ALLOW_TIER1 if allow_tier1 is None else bool(allow_tier1)
+    tier = int(event_tier or 99)
+
+    if confidence < conf_floor:
+        return False, f"conf {confidence:.3f} < {conf_floor:.3f}"
+    if tier > tier_cap:
+        return False, f"tier {tier} > max {tier_cap}"
+    if tier == 1 and not tier1_ok:
+        return False, "tier1 disabled for paper"
+    if winner_decimal_odds is None or float(winner_decimal_odds) <= 1.0:
+        return False, "missing/invalid odds"
+    if edge is None:
+        return False, "missing edge (no market)"
+    if float(edge) < edge_floor:
+        return False, f"edge {float(edge):.3f} < {edge_floor:.3f}"
+    return True, "ok"
 
 
 class PredictionTracker:
@@ -146,6 +192,18 @@ class PredictionTracker:
             ("predicted_scoreline_probability", "REAL    NULL"),
             ("scoreline_distribution_json", "TEXT    NOT NULL DEFAULT '{}'"),
             ("actual_scoreline", "TEXT    NULL"),
+            # Market + paper-trade columns (for live ROI / CLV tracking)
+            ("team_a_decimal_odds", "REAL    NULL"),
+            ("team_b_decimal_odds", "REAL    NULL"),
+            ("winner_decimal_odds", "REAL    NULL"),
+            ("market_implied_winner", "REAL    NULL"),
+            ("edge", "REAL    NULL"),
+            ("should_bet", "INTEGER NOT NULL DEFAULT 0"),
+            ("paper_stake_units", "REAL    NULL"),
+            ("paper_pnl_units", "REAL    NULL"),
+            ("paper_settled_at", "TEXT    NULL"),
+            ("closing_decimal_odds", "REAL    NULL"),
+            ("clv", "REAL    NULL"),
         ]
         for col_name, col_def in migrations:
             if col_name not in existing:
@@ -172,11 +230,35 @@ class PredictionTracker:
         predicted_scoreline: str | None = None,
         predicted_scoreline_probability: float | None = None,
         scoreline_distribution: dict[str, float] | None = None,
+        team_a_decimal_odds: float | None = None,
+        team_b_decimal_odds: float | None = None,
+        winner_decimal_odds: float | None = None,
+        market_implied_winner: float | None = None,
+        edge: float | None = None,
+        should_bet: bool | None = None,
+        paper_stake_units: float | None = None,
     ) -> int:
         recorded_at = (timestamp or _utcnow()).isoformat()
         tier = _classify_event_tier(event_name)
         prediction_day = prediction_day_local or recorded_at[:10]
         run_type = (prediction_run_type or "manual").strip().lower() or "manual"
+
+        conf = max(float(pred_prob), 1.0 - float(pred_prob))
+        if should_bet is not None:
+            bet_flag = bool(should_bet)
+        else:
+            bet_flag, _reason = evaluate_paper_bet(
+                confidence=conf,
+                event_tier=tier,
+                edge=edge,
+                winner_decimal_odds=winner_decimal_odds,
+            )
+        stake = (
+            float(paper_stake_units)
+            if paper_stake_units is not None
+            else (float(PAPER_UNIT_STAKE) if bet_flag else None)
+        )
+
         with self._connect() as conn:
             cursor = conn.execute(
                 """
@@ -186,8 +268,13 @@ class PredictionTracker:
                     features_json, shap_values_json, map_predictions_json,
                     prediction_day_local, prediction_run_type, match_date_local,
                     predicted_scoreline, predicted_scoreline_probability,
-                    scoreline_distribution_json
-                ) VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    scoreline_distribution_json,
+                    team_a_decimal_odds, team_b_decimal_odds, winner_decimal_odds,
+                    market_implied_winner, edge, should_bet, paper_stake_units
+                ) VALUES (
+                    ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?
+                )
                 """,
                 (
                     str(match_id),
@@ -213,13 +300,24 @@ class PredictionTracker:
                     json.dumps(
                         scoreline_distribution or {}, ensure_ascii=True, default=str
                     ),
+                    float(team_a_decimal_odds) if team_a_decimal_odds is not None else None,
+                    float(team_b_decimal_odds) if team_b_decimal_odds is not None else None,
+                    float(winner_decimal_odds) if winner_decimal_odds is not None else None,
+                    (
+                        float(market_implied_winner)
+                        if market_implied_winner is not None
+                        else None
+                    ),
+                    float(edge) if edge is not None else None,
+                    1 if bet_flag else 0,
+                    stake,
                 ),
             )
             conn.commit()
             prediction_id = int(cursor.lastrowid)
 
         LOGGER.info(
-            "Logged prediction match_id=%s  %s vs %s  prob=%.4f  tier=%s  day=%s  run=%s",
+            "Logged prediction match_id=%s  %s vs %s  prob=%.4f  tier=%s  day=%s  run=%s  bet=%s odds=%s",
             match_id,
             team_a,
             team_b,
@@ -227,8 +325,46 @@ class PredictionTracker:
             tier,
             prediction_day,
             run_type,
+            bet_flag,
+            winner_decimal_odds,
         )
         return prediction_id
+
+    def _settle_paper_rows(self, conn: sqlite3.Connection, match_id: str) -> int:
+        """Unit paper P&L for bettable rows once actual_winner is known."""
+        rows = conn.execute(
+            """
+            SELECT id, team_a, team_b, pred_prob, winner_decimal_odds,
+                   should_bet, paper_stake_units, paper_pnl_units, actual_winner
+            FROM predictions
+            WHERE match_id = ?
+              AND actual_winner IS NOT NULL
+              AND should_bet = 1
+              AND paper_pnl_units IS NULL
+              AND winner_decimal_odds IS NOT NULL
+              AND winner_decimal_odds > 1.0
+            """,
+            (str(match_id),),
+        ).fetchall()
+        settled = 0
+        now = _utcnow().isoformat()
+        for row in rows:
+            pred_prob = float(row["pred_prob"])
+            predicted = row["team_a"] if pred_prob >= 0.5 else row["team_b"]
+            won = _normalize_name(predicted) == _normalize_name(row["actual_winner"])
+            stake = float(row["paper_stake_units"] or 1.0)
+            odds = float(row["winner_decimal_odds"])
+            pnl = stake * (odds - 1.0) if won else -stake
+            conn.execute(
+                """
+                UPDATE predictions
+                SET paper_pnl_units = ?, paper_settled_at = ?
+                WHERE id = ?
+                """,
+                (round(pnl, 4), now, int(row["id"])),
+            )
+            settled += 1
+        return settled
 
     def update_result(
         self, match_id: str | int, winner: str, actual_scoreline: str | None = None
@@ -244,17 +380,107 @@ class PredictionTracker:
                 """,
                 (winner, actual_scoreline, str(match_id)),
             )
-            conn.commit()
             updated_rows = int(cursor.rowcount)
+            paper_n = self._settle_paper_rows(conn, str(match_id))
+            conn.commit()
 
         LOGGER.info(
-            "Updated %s prediction rows for match_id=%s  winner=%s  scoreline=%s",
+            "Updated %s prediction rows for match_id=%s  winner=%s  scoreline=%s  paper_settled=%s",
             updated_rows,
             match_id,
             winner,
             actual_scoreline or "n/a",
+            paper_n,
         )
         return updated_rows
+
+    def backfill_paper_settlements(self) -> int:
+        """Settle paper P&L for any resolved bettable rows missing paper_pnl_units."""
+        with self._connect() as conn:
+            match_ids = [
+                str(r[0])
+                for r in conn.execute(
+                    """
+                    SELECT DISTINCT match_id FROM predictions
+                    WHERE actual_winner IS NOT NULL
+                      AND should_bet = 1
+                      AND paper_pnl_units IS NULL
+                      AND winner_decimal_odds IS NOT NULL
+                    """
+                ).fetchall()
+            ]
+            total = 0
+            for mid in match_ids:
+                total += self._settle_paper_rows(conn, mid)
+            conn.commit()
+        return total
+
+    def get_paper_pnl_summary(self, rolling_days: int | None = None) -> dict[str, Any]:
+        """Flat unit paper-trade summary for bettable resolved picks."""
+        clauses = [
+            "should_bet = 1",
+            "actual_winner IS NOT NULL",
+            "paper_pnl_units IS NOT NULL",
+        ]
+        params: list[Any] = []
+        if rolling_days is not None and rolling_days > 0:
+            cutoff = (_utcnow() - timedelta(days=int(rolling_days))).isoformat()
+            clauses.append("timestamp >= ?")
+            params.append(cutoff)
+        sql = f"""
+            SELECT paper_pnl_units, paper_stake_units, pred_prob, team_a, team_b,
+                   actual_winner, winner_decimal_odds, edge, event_tier
+            FROM predictions
+            WHERE {' AND '.join(clauses)}
+        """
+        with self._connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        if not rows:
+            return {
+                "n": 0,
+                "wins": 0,
+                "losses": 0,
+                "win_rate": 0.0,
+                "units_staked": 0.0,
+                "units_pnl": 0.0,
+                "roi": 0.0,
+                "avg_odds": None,
+                "avg_edge": None,
+                "brier": None,
+            }
+        wins = 0
+        brier_sum = 0.0
+        stakes = 0.0
+        pnl = 0.0
+        odds_vals: list[float] = []
+        edges: list[float] = []
+        for row in rows:
+            pred_prob = float(row["pred_prob"])
+            predicted = row["team_a"] if pred_prob >= 0.5 else row["team_b"]
+            won = _normalize_name(predicted) == _normalize_name(row["actual_winner"])
+            if won:
+                wins += 1
+            conf = max(pred_prob, 1.0 - pred_prob)
+            brier_sum += (conf - (1.0 if won else 0.0)) ** 2
+            stakes += float(row["paper_stake_units"] or 1.0)
+            pnl += float(row["paper_pnl_units"] or 0.0)
+            if row["winner_decimal_odds"] is not None:
+                odds_vals.append(float(row["winner_decimal_odds"]))
+            if row["edge"] is not None:
+                edges.append(float(row["edge"]))
+        n = len(rows)
+        return {
+            "n": n,
+            "wins": wins,
+            "losses": n - wins,
+            "win_rate": round(wins / n, 4),
+            "units_staked": round(stakes, 2),
+            "units_pnl": round(pnl, 2),
+            "roi": round(pnl / stakes, 4) if stakes > 0 else 0.0,
+            "avg_odds": round(sum(odds_vals) / len(odds_vals), 3) if odds_vals else None,
+            "avg_edge": round(sum(edges) / len(edges), 4) if edges else None,
+            "brier": round(brier_sum / n, 4),
+        }
 
     def mark_prediction_run_started(
         self,
@@ -714,6 +940,13 @@ def log_prediction(
     predicted_scoreline: str | None = None,
     predicted_scoreline_probability: float | None = None,
     scoreline_distribution: dict[str, float] | None = None,
+    team_a_decimal_odds: float | None = None,
+    team_b_decimal_odds: float | None = None,
+    winner_decimal_odds: float | None = None,
+    market_implied_winner: float | None = None,
+    edge: float | None = None,
+    should_bet: bool | None = None,
+    paper_stake_units: float | None = None,
 ) -> int:
     return _TRACKER.log_prediction(
         match_id=match_id,
@@ -732,6 +965,13 @@ def log_prediction(
         predicted_scoreline=predicted_scoreline,
         predicted_scoreline_probability=predicted_scoreline_probability,
         scoreline_distribution=scoreline_distribution,
+        team_a_decimal_odds=team_a_decimal_odds,
+        team_b_decimal_odds=team_b_decimal_odds,
+        winner_decimal_odds=winner_decimal_odds,
+        market_implied_winner=market_implied_winner,
+        edge=edge,
+        should_bet=should_bet,
+        paper_stake_units=paper_stake_units,
     )
 
 

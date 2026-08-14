@@ -22,7 +22,16 @@ source ".venv/bin/activate"
 echo "[weekly_refresh] downloading Kaggle datasets..."
 bash scripts/download_kaggle_datasets.sh
 
-echo "[weekly_refresh] retraining models..."
-python main.py --retrain
+# Bound LightGBM/OpenMP thread fan-out under systemd CPUQuota so walk-forward
+# folds make progress instead of thrashing the small VPS.
+export OMP_NUM_THREADS="${CS2_TRAIN_THREADS:-2}"
+export OPENBLAS_NUM_THREADS="${CS2_TRAIN_THREADS:-2}"
+export MKL_NUM_THREADS="${CS2_TRAIN_THREADS:-2}"
+export LGBM_NUM_THREADS="${CS2_TRAIN_THREADS:-2}"
+
+echo "[weekly_refresh] retraining models (skip HLTV results refresh)..."
+# --retrain-only avoids Cloudflare-blocked HLTV scrapes during the weekly job;
+# the always-on predictor still refreshes results on its normal cycle.
+python main.py --retrain-only
 
 echo "[weekly_refresh] done"

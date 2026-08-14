@@ -10,6 +10,7 @@ import polars as pl
 
 from main import (
     PredictionEngine,
+    _classify_event_tier,
     _classify_match_event_tier,
     _scheduled_run_time_reached,
     _format_accuracy_report,
@@ -144,6 +145,23 @@ class ProbabilityLogicTests(unittest.TestCase):
                 }
             ),
             2,
+        )
+
+    def test_ewc_name_keywords_override_low_pandascore_tier(self) -> None:
+        """Esports World Cup is Tier-1 even if PandaScore labels it lower."""
+        self.assertEqual(
+            _classify_match_event_tier(
+                {
+                    "source": "pandascore",
+                    "event_name": "Esports World Cup - 2026 - Group B",
+                    "pandascore_tournament_tier": "d",
+                }
+            ),
+            1,
+        )
+        self.assertEqual(
+            _classify_event_tier("Esports World Cup - 2026 - Group C"),
+            1,
         )
 
 
