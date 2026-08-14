@@ -18,9 +18,9 @@ Do **not** min-max paper gates until ~100+ settled paper bets with real odds (ty
 ## Requirements
 
 - Python 3.11+
-- Linux, macOS, or Windows
-- ~500 MB disk (Camoufox browser binary + model artifacts)
-- Internet access (for HLTV scraping)
+- Linux, macOS, or Windows (production path is Linux + systemd)
+- ~500 MB disk (Camoufox browser binary + model artifacts); more if you keep large Kaggle CSVs
+- Internet access for HLTV (Camoufox), optional **PandaScore**, **Valve rankings**, and **odds-api.io**
 
 ---
 
@@ -127,7 +127,8 @@ Skip the cache and force a fresh scrape:
 python main.py --predict --no-cache
 ```
 
-Optional: if you create an `odds_snapshot.json` file in the project root, the engine will use those market-implied probabilities for edge / bet logic. See `odds_snapshot.example.json` for the supported shapes.
+**Live odds (preferred):** set `ODDS_API_IO_ENABLED=1` and `ODDS_API_IO_API_KEY` in `.env` (see [Live odds](#live-odds-odds-apiio) below).  
+**Fallback:** optional local `odds_snapshot.json` — see `odds_snapshot.example.json`.
 
 Send Telegram immediately after a manual prediction run:
 
@@ -157,13 +158,33 @@ Run with logging to a file:
 python main.py 2>&1 | tee logs/engine.log
 ```
 
-Telegram environment variables (optional):
+Key environment variables (see `.env.example` for the full set):
 
 ```bash
+# Schedule
+PREDICTION_TIMEZONE=Europe/Helsinki
+PREDICTION_RUN_HOUR=8
+PREDICTION_RUN_MINUTE=0
+
+# Fixtures / ranks (optional but recommended in production)
+PANDASCORE_ENABLED=1
+PANDASCORE_TOKEN=...
+VALVE_RANKINGS_ENABLED=1
+
+# Live odds → paper gates
+ODDS_API_IO_ENABLED=1
+ODDS_API_IO_API_KEY=...
+ODDS_API_IO_SPORT=esports
+ODDS_API_IO_BOOKMAKERS=Bet365,Unibet
+CS2_PAPER_MIN_CONFIDENCE=0.55
+CS2_PAPER_MIN_EDGE=0.03
+CS2_PAPER_ALLOW_TIER1=1
+
+# Telegram (optional)
 TELEGRAM_ENABLED=1
-TELEGRAM_BOT_TOKEN=123456:ABCDEF...
-TELEGRAM_CHAT_ID=123456789
-TELEGRAM_DISABLE_NOTIFICATIONS=0
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_CHAT_ID=...
+TELEGRAM_REPORTS_ENABLED=1
 ```
 
 Quick setup:
@@ -184,9 +205,10 @@ What runs, once installed:
 | Unit | Trigger | Purpose |
 | --- | --- | --- |
 | `cs2-predictor.service` | always-on | Daily prediction cycle + nightly maintenance (APScheduler inside `main.py`). Restarts on crash with backoff. |
-| `cs2-kaggle-refresh.timer` | weekly, Sun 03:15 | Kicks `cs2-kaggle-refresh.service` which pulls fresh Kaggle datasets + retrains. |
-| `cs2-backup.timer` | daily, 02:30 | Kicks `cs2-backup.service` — crash-consistent SQLite snapshot to `backups/`, rotated 14 days. |
-| `cs2-failure-notify@.service` | `OnFailure=` from any `cs2-*` unit | Sends a Telegram alert with `systemctl status` output. No-ops if Telegram isn't configured. |
+| `cs2-kaggle-refresh.timer` | weekly (e.g. Sun ~03:15) | Kicks `cs2-kaggle-refresh.service` — pull Kaggle datasets + retrain. |
+| `cs2-backup.timer` | daily (~02:30) | Kicks `cs2-backup.service` — crash-consistent SQLite snapshot to `backups/` (default retain 14 days). |
+| `cs2-weekly-roi.timer` | weekly Mon ~09:15 | Kicks `cs2-weekly-roi.service` — paper ROI / accuracy report (Telegram if configured). Units live in `deploy/systemd/`; enable if not installed by the autonomous installer yet. |
+| `cs2-failure-notify@.service` | `OnFailure=` from any `cs2-*` unit | Telegram alert with `systemctl status` output. No-ops if Telegram isn't configured. |
 
 Production hardening already baked into the unit files:
 
@@ -237,6 +259,14 @@ The installer performs pre-flight checks (`.venv/bin/python` exists, `sqlite3` /
 - `cs2-kaggle-refresh.timer`
 - `cs2-backup.timer`
 
+Weekly paper ROI units (`cs2-weekly-roi.service` / `.timer`) are under `deploy/systemd/`. Install/enable them if you want Monday ROI digests:
+
+```bash
+sudo cp deploy/systemd/cs2-weekly-roi.* /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now cs2-weekly-roi.timer
+```
+
 #### Operate
 
 ```bash
@@ -247,9 +277,10 @@ journalctl -u cs2-predictor.service -f
 # all cs2- timers and when they next fire
 systemctl list-timers --all | grep cs2-
 
-# one-shot: force a backup / refresh now
+# one-shot: force a backup / refresh / ROI report now
 sudo systemctl start cs2-backup.service
 sudo systemctl start cs2-kaggle-refresh.service
+sudo systemctl start cs2-weekly-roi.service
 
 # end-to-end health snapshot (service active, DB integrity, last prediction age, timers, backups)
 bash scripts/healthcheck.sh
@@ -486,30 +517,26 @@ python main.py --predict
 
 ```
 cs2-match-predictor/
-├── main.py                 Entry point, CLI, PredictionEngine, scheduler
-├── data_fetcher.py         HLTV scraper (Camoufox + BeautifulSoup + SQLite cache)
-├── feature_engineering.py  Build match-level and per-map feature vectors
-├── model.py                LightGBM training, calibration, SHAP, series prediction
-├── tracker.py              SQLite prediction logger, paper gates, accuracy dashboard
-├── odds_api_io_provider.py Live odds-api.io moneyline snapshots (TTL event cache)
-├── odds_provider.py        Odds snapshot file + live provider facade
-├── config.py               Thresholds, paper gates, map pool, event tier keywords
-├── docs/PAPER_TRADE.md      Paper trade policy and success criteria
-├── scripts/accuracy_pnl_report.py
-├── scripts/weekly_roi_report.py
-├── scripts/simulate_paper.py
-├── scripts/backtest_prematch.py
-├── scripts/backtest_historical.py
-├── fake_useragent.py       Minimal local UA list (no external dep needed)
-├── requirements.txt        pip dependencies
-├── setup.sh                One-shot install + browser fetch script
-├── datasets/               ← place Kaggle CSVs here
-├── models/                 ← trained model artifacts saved here
-│   ├── cs2_match_predictor.joblib
-│   ├── cs2_match_predictor_metadata.json
-│   ├── cs2_map_predictor.joblib
-│   └── cs2_map_predictor_metadata.json
-└── database.db             SQLite — predictions + HLTV fetch cache
+├── main.py                   Entry point, CLI, PredictionEngine, scheduler
+├── data_fetcher.py           HLTV scraper (Camoufox + BeautifulSoup + SQLite cache)
+├── pandascore_provider.py    Optional PandaScore fixtures / results
+├── valve_rankings_provider.py Optional Valve regional standings
+├── feature_engineering.py    Match-level and per-map feature vectors
+├── model.py                  LightGBM training, calibration, SHAP, series prediction
+├── ratings.py                Dynamic team / map rating helpers
+├── tracker.py                SQLite logger, paper gates, accuracy dashboard
+├── odds_api_io_provider.py   Live odds-api.io moneyline (TTL event cache)
+├── odds_provider.py          File snapshot + live odds facade
+├── telegram_notifier.py      Telegram send helpers
+├── config.py                 Thresholds, paper gates, map pool, event tiers
+├── docs/PAPER_TRADE.md        Paper trade policy and success criteria
+├── deploy/systemd/           Unit files (predictor, kaggle, backup, weekly ROI)
+├── scripts/                  Ops + paper/backtest/ROI tooling
+├── requirements.txt
+├── setup.sh
+├── datasets/                 Kaggle CSVs (not committed)
+├── models/                   Trained artifacts + rating snapshots
+└── database.db               Predictions + fetch cache (local / VPS)
 ```
 
 ---
@@ -569,38 +596,41 @@ Nightly retraining currently uses local datasets in `datasets/` plus refreshed H
 
 ### 4. Tracker (`tracker.py`)
 
-Every prediction is written to SQLite with: match ID, teams, match probability, series probability, per-map predictions, features snapshot, SHAP values, event name, and event tier (auto-classified). The schema migrates non-destructively so existing databases are never wiped.
+Every prediction is written to SQLite with: match ID, teams, match/series probability, per-map predictions, features snapshot, SHAP values, event name, event tier, and when available **market odds / edge / paper flags** (`winner_decimal_odds`, `edge`, `should_bet`, `paper_stake_units`, later `paper_pnl_units`). The schema migrates non-destructively so existing databases are never wiped.
 
 Dashboard breakdowns:
 
 - Rolling accuracy at 30 / 90 / 365 days
 - Brier score trend (calibration quality — lower is better, 0.25 = random)
-- Accuracy by event tier (T1 Major/Premier / T2 IEM-ESL-BLAST / T3+)
+- Accuracy by event tier (T1 Major/Premier/EWC / T2 IEM-ESL-BLAST / T3+)
 - Accuracy by team (top 15, min 3 predictions)
 - Accuracy by map (from per-map prediction log, when map predictions exist)
+- Paper P&amp;L when `should_bet=1` rows settle with odds
 
 ---
 
-## Configuration (`config.py`)
+## Configuration (`config.py` / env)
 
-| Constant                        | Default  | Description                                   |
-| ------------------------------- | -------- | --------------------------------------------- |
-| `CONFIDENCE_THRESHOLD`          | `0.65`   | Display / legacy “recommend” threshold (not the paper gate) |
-| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70`   | Underdog path for legacy recommend flag |
-| `CS2_PAPER_MIN_CONFIDENCE`       | `0.55`   | Soft paper conf floor (avoid pure coin-flips) |
-| `CS2_PAPER_MIN_EDGE`             | `0.03`   | **Primary** paper gate: model − market fair |
-| `CS2_PAPER_ALLOW_TIER1`          | `1`      | Include Majors / EWC in paper |
-| `CS2_PAPER_MAX_EVENT_TIER`       | `2`      | Max event tier for paper |
-| `CS2_PAPER_UNIT_STAKE`           | `1.0`    | Flat units per paper bet |
-| `ODDS_API_IO_ENABLED`           | key set  | Live odds from odds-api.io |
-| `ODDS_API_IO_SPORT`             | `esports`| Sport slug on odds-api.io |
-| `ODDS_API_IO_BOOKMAKERS`        | Bet365,Unibet | Book filter for odds fetch |
-| `MIN_EVENT_STAR_RATING`         | `3`      | Skip matches below this HLTV star rating      |
-| `DATA_WINDOW_3M`                | 90 days  | Rolling stat window for recent form           |
-| `DATA_WINDOW_6M`                | 180 days | Rolling stat window for baseline              |
-| `CACHE_TTL_HOURS`               | `24`     | SQLite cache TTL for HLTV responses           |
-| `TRAINING_LOOKBACK_DAYS`        | `365`    | How far back to use training data             |
-| `MAX_PIPELINE_MINUTES`          | `3`      | Target ceiling for a full prediction cycle    |
+| Constant / env | Default | Description |
+| -------------- | ------- | ----------- |
+| `MAX_EVENT_TIER` | `2` | Predict only T1 + T2 |
+| `MAX_TEAM_WORLD_RANK` | `50` | Both teams must be top-50 |
+| `CONFIDENCE_THRESHOLD` | `0.65` | Legacy display “recommend” (not paper) |
+| `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70` | Legacy underdog recommend path |
+| `CS2_PAPER_MIN_CONFIDENCE` | `0.55` | Soft paper conf floor |
+| `CS2_PAPER_MIN_EDGE` | `0.03` | **Primary** paper gate (model − market fair) |
+| `CS2_PAPER_ALLOW_TIER1` | `1` | Include Majors / EWC in paper |
+| `CS2_PAPER_MAX_EVENT_TIER` | `2` | Max event tier for paper |
+| `CS2_PAPER_UNIT_STAKE` | `1.0` | Flat units per paper bet |
+| `ODDS_API_IO_*` | see `.env.example` | Live odds-api.io |
+| `PANDASCORE_*` | optional | Fixture/results API |
+| `MIN_EVENT_STAR_RATING` | `3` | Skip low HLTV star events when applicable |
+| `DATA_WINDOW_3M` / `6M` | 90 / 180 days | Rolling stat windows |
+| `CACHE_TTL_HOURS` | `24` | SQLite HLTV response cache TTL |
+| `TRAINING_LOOKBACK_DAYS` | `365` | Retrain lookback |
+| `MAX_PIPELINE_MINUTES` | `90` | Scheduled run timeout ceiling |
+| `PREDICTION_TIMEZONE` | `Europe/Helsinki` | Local schedule timezone |
+| `PREDICTION_RUN_HOUR` / `_MINUTE` | `8` / `0` | Daily prediction clock |
 
 ---
 
