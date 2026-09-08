@@ -8,8 +8,8 @@ A fully local CS2 match prediction system. It scrapes live data from HLTV (Camou
 
 | Layer | Policy |
 |-------|--------|
-| **Predict** | All eligible matches: event tier ≤ 2 (T1 + T2), both teams top-50 world rank. **No confidence cutoff.** Includes Majors / **Esports World Cup (EWC)** as Tier‑1. |
-| **Paper bet** | Subset with **live market odds** + **edge ≥ 3%** (primary). Soft conf floor **≥ 55%**. T1 allowed. Flat 1u stake. See [docs/PAPER_TRADE.md](docs/PAPER_TRADE.md). |
+| **Predict** | **Broad slate (default):** all event tiers, no world-rank gate, no HLTV star cutoff — so we can measure the model on every pro match we can fetch. Narrow again with `CS2_MAX_EVENT_TIER=2` + `CS2_MAX_TEAM_WORLD_RANK=50`. EWC still classified as T1 for reporting. |
+| **Paper bet** | Still **stricter** than predict: live odds + **edge ≥ 3%**; conf ≥ **55%** (T2+) / ≥ **60%** (T1); decimal odds **≤ 2.00**; paper max tier **2**. Flat 1u. See [docs/PAPER_TRADE.md](docs/PAPER_TRADE.md). |
 
 Do **not** min-max paper gates until ~100+ settled paper bets with real odds (typically 6–8 weeks of clean odds logging).
 
@@ -177,7 +177,9 @@ ODDS_API_IO_API_KEY=...
 ODDS_API_IO_SPORT=esports
 ODDS_API_IO_BOOKMAKERS=Bet365,Unibet
 CS2_PAPER_MIN_CONFIDENCE=0.55
+CS2_PAPER_T1_MIN_CONFIDENCE=0.60
 CS2_PAPER_MIN_EDGE=0.03
+CS2_PAPER_MAX_DECIMAL_ODDS=2.00
 CS2_PAPER_ALLOW_TIER1=1
 
 # Telegram (optional)
@@ -613,12 +615,16 @@ Dashboard breakdowns:
 
 | Constant / env | Default | Description |
 | -------------- | ------- | ----------- |
-| `MAX_EVENT_TIER` | `2` | Predict only T1 + T2 |
-| `MAX_TEAM_WORLD_RANK` | `50` | Both teams must be top-50 |
+| `CS2_MAX_EVENT_TIER` | `99` | Predict up to this tier (`99` ≈ all) |
+| `CS2_MAX_TEAM_WORLD_RANK` | `0` | Top-N rank gate (`0` = disabled) |
+| `CS2_MIN_EVENT_STAR_RATING` | `0` | HLTV star cutoff (`0` = none) |
 | `CONFIDENCE_THRESHOLD` | `0.65` | Legacy display “recommend” (not paper) |
 | `UNDERDOG_CONFIDENCE_THRESHOLD` | `0.70` | Legacy underdog recommend path |
-| `CS2_PAPER_MIN_CONFIDENCE` | `0.55` | Soft paper conf floor |
+| `CS2_PAPER_MIN_CONFIDENCE` | `0.55` | Soft paper conf floor (T2+) |
+| `CS2_PAPER_T1_MIN_CONFIDENCE` | `0.60` | Higher bar for T1 majors/EWC paper |
 | `CS2_PAPER_MIN_EDGE` | `0.03` | **Primary** paper gate (model − market fair) |
+| `CS2_PAPER_MAX_DECIMAL_ODDS` | `2.00` | No long-shot underdog paper sides |
+| `CS2_PAPER_MIN_DECIMAL_ODDS` | `1.01` | Optional chalk floor |
 | `CS2_PAPER_ALLOW_TIER1` | `1` | Include Majors / EWC in paper |
 | `CS2_PAPER_MAX_EVENT_TIER` | `2` | Max event tier for paper |
 | `CS2_PAPER_UNIT_STAKE` | `1.0` | Flat units per paper bet |

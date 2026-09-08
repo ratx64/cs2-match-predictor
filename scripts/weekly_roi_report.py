@@ -57,14 +57,79 @@ def _email_send(subject: str, body: str) -> tuple[bool, str]:
         return False, str(exc)
 
 
+def _fmt_acc(n: object, acc: object, brier: object | None = None) -> str:
+    n_i = int(n or 0)
+    if n_i <= 0:
+        return "n=0"
+    acc_f = float(acc or 0)
+    if brier is None:
+        return f"n={n_i} acc={acc_f:.1%}"
+    return f"n={n_i} acc={acc_f:.1%} brier={float(brier):.3f}"
+
+
+def _accuracy_by_conf(
+    tracker: PredictionTracker, *, rolling_days: int
+) -> dict[str, dict[str, float | int]]:
+    """Hit rate by model confidence band on settled picks."""
+    import sqlite3
+
+    buckets = [
+        ("50-55%", 0.50, 0.55),
+        ("55-60%", 0.55, 0.60),
+        ("60-65%", 0.60, 0.65),
+        ("65-70%", 0.65, 0.70),
+        ("70%+", 0.70, 1.01),
+    ]
+    out: dict[str, dict[str, float | int]] = {}
+    with sqlite3.connect(tracker.db_path) as conn:
+        conn.row_factory = sqlite3.Row
+        if rolling_days:
+            rows = conn.execute(
+                """
+                SELECT pred_prob, actual_winner, team_a, team_b
+                FROM predictions
+                WHERE actual_winner IS NOT NULL
+                  AND timestamp >= datetime('now', ?)
+                """,
+                (f"-{int(rolling_days)} days",),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT pred_prob, actual_winner, team_a, team_b
+                FROM predictions
+                WHERE actual_winner IS NOT NULL
+                """
+            ).fetchall()
+    for label, lo, hi in buckets:
+        sel = []
+        for r in rows:
+            p = float(r["pred_prob"])
+            conf = p if p >= 0.5 else 1.0 - p
+            if lo <= conf < hi:
+                pick = r["team_a"] if p >= 0.5 else r["team_b"]
+                sel.append(1 if pick == r["actual_winner"] else 0)
+        n = len(sel)
+        out[label] = {
+            "n": n,
+            "acc": round(sum(sel) / n, 4) if n else 0.0,
+        }
+    return out
+
+
 def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
     tracker.backfill_paper_settlements()
     windows = [7, 30, 90, 365]
     rolling = {d: tracker.get_accuracy(rolling_days=d) for d in windows}
     paper = {
         "all": tracker.get_paper_pnl_summary(None),
-        **{f"{d}d": tracker.get_paper_pnl_summary(d) for d in (30, 90, 365)},
+        **{f"{d}d": tracker.get_paper_pnl_summary(d) for d in (7, 14, 30, 90, 365)},
     }
+    by_tier_30 = tracker.get_accuracy_by_event_tier(rolling_days=30)
+    by_tier_90 = tracker.get_accuracy_by_event_tier(rolling_days=90)
+    conf_30 = _accuracy_by_conf(tracker, rolling_days=30)
+    conf_90 = _accuracy_by_conf(tracker, rolling_days=90)
+
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "bot": "cs2-match-predictor",
@@ -82,25 +147,76 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
             }
             for d in windows
         },
+        "accuracy_by_tier": {
+            "30d": {
+                str(k): {
+                    "n": v.get("resolved_predictions"),
+                    "acc": v.get("accuracy"),
+                    "brier": v.get("brier_score"),
+                }
+                for k, v in by_tier_30.items()
+            },
+            "90d": {
+                str(k): {
+                    "n": v.get("resolved_predictions"),
+                    "acc": v.get("accuracy"),
+                    "brier": v.get("brier_score"),
+                }
+                for k, v in by_tier_90.items()
+            },
+        },
+        "accuracy_by_confidence": {"30d": conf_30, "90d": conf_90},
         "paper_pnl": paper,
     }
 
     lines = [
-        "CS2 weekly paper ROI",
+        "CS2 weekly digest",
         f"UTC {payload['generated_at_utc'][:19]}",
         "",
-        "Gates: "
+        "Paper gates: "
         f"conf≥{PAPER_MIN_CONFIDENCE:.0%} edge≥{PAPER_MIN_EDGE:.0%} "
         f"tier≤{PAPER_MAX_EVENT_TIER} t1={'on' if PAPER_ALLOW_TIER1 else 'off'}",
         "",
-        "Accuracy:",
+        "Accuracy (all settled):",
     ]
     for d in windows:
         s = payload["rolling_accuracy"][str(d)]
-        lines.append(f"  {d:>3}d n={s['n']} acc={s['acc']} brier={s['brier']}")
+        lines.append(f"  {d:>3}d {_fmt_acc(s['n'], s['acc'], s['brier'])}")
+
+    lines.append("")
+    lines.append("Accuracy by event tier (30d):")
+    for tier in sorted(by_tier_30.keys()):
+        s = by_tier_30[tier]
+        n = int(s.get("resolved_predictions") or 0)
+        if n <= 0:
+            continue
+        lines.append(
+            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}"
+        )
+    lines.append("Accuracy by event tier (90d):")
+    for tier in sorted(by_tier_90.keys()):
+        s = by_tier_90[tier]
+        n = int(s.get("resolved_predictions") or 0)
+        if n <= 0:
+            continue
+        lines.append(
+            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}"
+        )
+
+    lines.append("")
+    lines.append("Accuracy by confidence (30d):")
+    for label, s in conf_30.items():
+        if int(s["n"]) <= 0:
+            continue
+        lines.append(f"  {label:>6} {_fmt_acc(s['n'], s['acc'])}")
+
     lines.append("")
     lines.append("Paper unit P&L:")
-    for label, s in paper.items():
+    for label in ("7d", "14d", "30d", "90d", "365d", "all"):
+        s = paper.get(label) or paper.get("all")
+        if label != "all" and label not in paper:
+            continue
+        s = paper[label]
         lines.append(
             f"  {label:5s} n={s['n']} wr={s['win_rate']} "
             f"pnl={s['units_pnl']:+.2f}u roi={s['roi']}"

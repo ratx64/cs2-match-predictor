@@ -4,7 +4,7 @@
 
 | Layer | Policy |
 |-------|--------|
-| **Predict** | All eligible matches (event tier ≤ 2, both teams top-50). No confidence cutoff. |
+| **Predict** | Broad pro slate by default (all tiers; rank/star gates off). See `CS2_MAX_EVENT_TIER` / `CS2_MAX_TEAM_WORLD_RANK`. |
 | **Paper bet** | Subset with **market odds + edge**. Soft conf floor only (model is poorly calibrated at high conf). T1 (Majors/EWC) included. |
 
 ## What we log
@@ -14,11 +14,12 @@ Each prediction can store:
 - Opening market odds (`team_a/b_decimal_odds`, `winner_decimal_odds`)
 - Edge vs market (`edge`, `market_implied_winner`)
 - `should_bet` only when **all** paper gates pass:
-  - conf ≥ `CS2_PAPER_MIN_CONFIDENCE` (default **0.55** — soft floor, not the main filter)
+  - conf ≥ `CS2_PAPER_MIN_CONFIDENCE` (default **0.55** — soft floor)
+  - **T1 conf** ≥ `CS2_PAPER_T1_MIN_CONFIDENCE` (default **0.60** — majors/EWC need a stronger pick)
   - event tier ≤ `CS2_PAPER_MAX_EVENT_TIER` (default **2**)
-  - **T1 included** by default (`CS2_PAPER_ALLOW_TIER1=1`; set `0` to exclude majors/EWC)
-  - market **edge** ≥ `CS2_PAPER_MIN_EDGE` (default **0.03**) — **primary** filter
-  - opening **odds** present on predicted side
+  - **T1 included** by default (`CS2_PAPER_ALLOW_TIER1=1`)
+  - market **edge** ≥ `CS2_PAPER_MIN_EDGE` (default **0.03**) — primary filter
+  - decimal odds on predicted side in **[`CS2_PAPER_MIN_DECIMAL_ODDS`, `CS2_PAPER_MAX_DECIMAL_ODDS`]** (default **1.01–2.00** — blocks long-shot underdogs that drove early 0/5 paper)
 - Flat unit paper stake (`paper_stake_units`, default **1.0**)
 - On result: `paper_pnl_units` and `paper_settled_at`
 
@@ -83,8 +84,11 @@ systemctl status cs2-weekly-roi.timer
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `CS2_PAPER_MIN_CONFIDENCE` | `0.55` | Soft min conf (avoid pure coin-flips) |
+| `CS2_PAPER_MIN_CONFIDENCE` | `0.55` | Soft min conf (T2+) |
+| `CS2_PAPER_T1_MIN_CONFIDENCE` | `0.60` | Min conf for T1 majors/EWC |
 | `CS2_PAPER_MIN_EDGE` | `0.03` | **Primary** gate: model − market fair edge |
+| `CS2_PAPER_MAX_DECIMAL_ODDS` | `2.00` | No long-shot paper sides |
+| `CS2_PAPER_MIN_DECIMAL_ODDS` | `1.01` | Optional chalk floor |
 | `CS2_PAPER_ALLOW_TIER1` | `1` | Allow T1 majors/EWC in paper |
 | `CS2_PAPER_UNIT_STAKE` | `1.0` | Units per paper bet |
 | `CS2_PAPER_MAX_EVENT_TIER` | `2` | Max event tier for paper |

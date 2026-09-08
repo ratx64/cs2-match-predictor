@@ -645,7 +645,7 @@ class PredictionEngine:
                     min_star_rating=MIN_EVENT_STAR_RATING,
                     use_cache=use_cache,
                 )
-                # Filter to Tier 1/2 events only
+                # Filter by MAX_EVENT_TIER (default: all tiers)
                 matches = [
                     m
                     for m in matches
@@ -679,10 +679,10 @@ class PredictionEngine:
                 prog.update(
                     task,
                     description=(
-                        f"[green]✓[/] Found [bold]{len(matches)}[/] eligible Tier 1/2 "
+                        f"[green]✓[/] Found [bold]{len(matches)}[/] eligible "
                         f"top-{max_rank} matches"
                         if max_rank > 0
-                        else f"[green]✓[/] Found [bold]{len(matches)}[/] eligible Tier 1/2 matches"
+                        else f"[green]✓[/] Found [bold]{len(matches)}[/] eligible matches"
                     ),
                     total=1,
                     completed=1,

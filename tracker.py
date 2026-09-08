@@ -12,9 +12,12 @@ from config import (
     CONFIDENCE_THRESHOLD,
     EVENT_TIER_KEYWORDS,
     PAPER_ALLOW_TIER1,
+    PAPER_MAX_DECIMAL_ODDS,
     PAPER_MAX_EVENT_TIER,
     PAPER_MIN_CONFIDENCE,
+    PAPER_MIN_DECIMAL_ODDS,
     PAPER_MIN_EDGE,
+    PAPER_T1_MIN_CONFIDENCE,
     PAPER_UNIT_STAKE,
     SQLITE_DB,
 )
@@ -69,9 +72,12 @@ def evaluate_paper_bet(
     min_edge: float | None = None,
     max_event_tier: int | None = None,
     allow_tier1: bool | None = None,
+    max_decimal_odds: float | None = None,
+    min_decimal_odds: float | None = None,
+    t1_min_confidence: float | None = None,
 ) -> tuple[bool, str]:
     """
-    Paper-trade gate: conf + tier + market edge + odds.
+    Paper-trade gate: conf + tier + market edge + odds band.
 
     Returns (should_paper_bet, reason).
     """
@@ -79,6 +85,11 @@ def evaluate_paper_bet(
     edge_floor = PAPER_MIN_EDGE if min_edge is None else float(min_edge)
     tier_cap = PAPER_MAX_EVENT_TIER if max_event_tier is None else int(max_event_tier)
     tier1_ok = PAPER_ALLOW_TIER1 if allow_tier1 is None else bool(allow_tier1)
+    t1_conf_floor = (
+        PAPER_T1_MIN_CONFIDENCE if t1_min_confidence is None else float(t1_min_confidence)
+    )
+    odds_cap = PAPER_MAX_DECIMAL_ODDS if max_decimal_odds is None else float(max_decimal_odds)
+    odds_floor = PAPER_MIN_DECIMAL_ODDS if min_decimal_odds is None else float(min_decimal_odds)
     tier = int(event_tier or 99)
 
     if confidence < conf_floor:
@@ -87,8 +98,15 @@ def evaluate_paper_bet(
         return False, f"tier {tier} > max {tier_cap}"
     if tier == 1 and not tier1_ok:
         return False, "tier1 disabled for paper"
+    if tier == 1 and confidence < t1_conf_floor:
+        return False, f"t1 conf {confidence:.3f} < {t1_conf_floor:.3f}"
     if winner_decimal_odds is None or float(winner_decimal_odds) <= 1.0:
         return False, "missing/invalid odds"
+    odds = float(winner_decimal_odds)
+    if odds < odds_floor:
+        return False, f"odds {odds:.3f} < min {odds_floor:.3f}"
+    if odds > odds_cap:
+        return False, f"odds {odds:.3f} > max {odds_cap:.3f} (no long-shot paper)"
     if edge is None:
         return False, "missing edge (no market)"
     if float(edge) < edge_floor:

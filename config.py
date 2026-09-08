@@ -41,20 +41,32 @@ def _env_flag(name: str, default: bool = False) -> bool:
 # Predict all eligible matches (tier/rank filters below). Paper bets require
 # market odds + edge; conf is a soft floor because the model is poorly calibrated
 # at high confidence (raw 70% conf was not a reliable filter).
+#
+# Early live paper was all T1 underdogs (odds 2.0–2.75) with fake +edge → 0/5.
+# Cap decimal odds and require higher conf on T1 so paper is not pure dog-hunting.
 PAPER_MIN_CONFIDENCE = float(os.getenv("CS2_PAPER_MIN_CONFIDENCE", "0.55"))
+# T1 (Majors/EWC) needs a stronger model opinion than the soft floor.
+PAPER_T1_MIN_CONFIDENCE = float(os.getenv("CS2_PAPER_T1_MIN_CONFIDENCE", "0.60"))
 PAPER_UNIT_STAKE = float(os.getenv("CS2_PAPER_UNIT_STAKE", "1.0"))
 PAPER_MAX_EVENT_TIER = int(os.getenv("CS2_PAPER_MAX_EVENT_TIER", "2"))
 # Primary filter: model winner prob − de-vigged market fair on that side.
 PAPER_MIN_EDGE = float(os.getenv("CS2_PAPER_MIN_EDGE", "0.03"))
+# Skip long-shot paper sides (underdogs that drove early paper losses).
+PAPER_MAX_DECIMAL_ODDS = float(os.getenv("CS2_PAPER_MAX_DECIMAL_ODDS", "2.00"))
+# Optional floor (default off / 1.01). Useful to skip extreme chalk with no juice.
+PAPER_MIN_DECIMAL_ODDS = float(os.getenv("CS2_PAPER_MIN_DECIMAL_ODDS", "1.01"))
 # Include Tier-1 (Majors, EWC, etc.) in paper. Set CS2_PAPER_ALLOW_TIER1=0 to exclude.
 PAPER_ALLOW_TIER1 = _env_flag("CS2_PAPER_ALLOW_TIER1", default=True)
-MIN_EVENT_STAR_RATING = 3
+# HLTV star filter for listing scrape (0 = no star cutoff).
+MIN_EVENT_STAR_RATING = int(os.getenv("CS2_MIN_EVENT_STAR_RATING", "0"))
 MAX_PIPELINE_MINUTES = int(os.getenv("MAX_PIPELINE_MINUTES", "90"))
 MATCH_CONTEXT_TIMEOUT_SECONDS = int(os.getenv("MATCH_CONTEXT_TIMEOUT_SECONDS", "1200"))
 PREDICTION_DAYS_AHEAD = 1  # how far ahead to fetch upcoming matches
-# Prediction coverage (not paper): all T1+T2 with both teams top-50.
-MAX_EVENT_TIER = 2  # only predict Tier 1 and Tier 2 events
-MAX_TEAM_WORLD_RANK = 50  # only predict matches where both teams are top 50
+# Prediction coverage (not paper): default = all pro tiers, no world-rank gate,
+# so we can evaluate the model across the full slate before tightening again.
+# Set CS2_MAX_EVENT_TIER=2 and CS2_MAX_TEAM_WORLD_RANK=50 to restore the old filter.
+MAX_EVENT_TIER = int(os.getenv("CS2_MAX_EVENT_TIER", "99"))
+MAX_TEAM_WORLD_RANK = int(os.getenv("CS2_MAX_TEAM_WORLD_RANK", "0"))  # 0 = disabled
 
 
 PREDICTION_TIMEZONE = os.getenv("PREDICTION_TIMEZONE", "Europe/Helsinki")
