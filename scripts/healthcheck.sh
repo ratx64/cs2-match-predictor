@@ -81,8 +81,14 @@ fi
 echo "== timers =="
 if command -v systemctl >/dev/null 2>&1; then
   for t in cs2-kaggle-refresh.timer cs2-backup.timer; do
-    if systemctl list-timers --all --no-pager 2>/dev/null | grep -q "${t}"; then
-      pass "${t} registered"
+    # Prefer unit-file/state checks: list-timers truncates names on narrow TTYs
+    # and used to false-negative cs2-kaggle-refresh.timer.
+    if systemctl cat "${t}" >/dev/null 2>&1 \
+      || systemctl is-enabled "${t}" >/dev/null 2>&1 \
+      || systemctl list-timers --all --full --no-pager 2>/dev/null | grep -Fq "${t}"; then
+      state="$(systemctl is-active "${t}" 2>/dev/null || true)"
+      enabled="$(systemctl is-enabled "${t}" 2>/dev/null || true)"
+      pass "${t} registered (active=${state:-unknown}, enabled=${enabled:-unknown})"
     else
       warn "${t} not registered"
     fi
