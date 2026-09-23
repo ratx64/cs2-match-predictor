@@ -433,7 +433,12 @@ class PredictionTracker:
             conn.commit()
         return total
 
-    def get_paper_pnl_summary(self, rolling_days: int | None = None) -> dict[str, Any]:
+    def get_paper_pnl_summary(
+        self,
+        rolling_days: int | None = None,
+        *,
+        event_tier: int | None = None,
+    ) -> dict[str, Any]:
         """Flat unit paper-trade summary for bettable resolved picks."""
         clauses = [
             "should_bet = 1",
@@ -445,6 +450,9 @@ class PredictionTracker:
             cutoff = (_utcnow() - timedelta(days=int(rolling_days))).isoformat()
             clauses.append("timestamp >= ?")
             params.append(cutoff)
+        if event_tier is not None:
+            clauses.append("event_tier = ?")
+            params.append(int(event_tier))
         sql = f"""
             SELECT paper_pnl_units, paper_stake_units, pred_prob, team_a, team_b,
                    actual_winner, winner_decimal_odds, edge, event_tier
@@ -498,6 +506,57 @@ class PredictionTracker:
             "avg_odds": round(sum(odds_vals) / len(odds_vals), 3) if odds_vals else None,
             "avg_edge": round(sum(edges) / len(edges), 4) if edges else None,
             "brier": round(brier_sum / n, 4),
+        }
+
+    def get_paper_pnl_by_event_tier(
+        self, rolling_days: int | None = None
+    ) -> dict[int, dict[str, Any]]:
+        """Paper P&L broken out by event_tier."""
+        out: dict[int, dict[str, Any]] = {}
+        for tier in (1, 2, 3, 4):
+            summary = self.get_paper_pnl_summary(rolling_days, event_tier=tier)
+            if int(summary.get("n") or 0) > 0:
+                out[tier] = summary
+        return out
+
+    def get_focus_slice_accuracy(
+        self,
+        *,
+        event_tier: int = 2,
+        min_confidence: float = 0.55,
+        rolling_days: int = 30,
+    ) -> dict[str, Any]:
+        """Accuracy on the eval focus slice (default: T2 + conf floor)."""
+        clauses = ["actual_winner IS NOT NULL", "event_tier = ?"]
+        params: list[Any] = [int(event_tier)]
+        if rolling_days and rolling_days > 0:
+            cutoff = (_utcnow() - timedelta(days=int(rolling_days))).isoformat()
+            clauses.append("timestamp >= ?")
+            params.append(cutoff)
+        sql = f"""
+            SELECT pred_prob, team_a, team_b, actual_winner
+            FROM predictions
+            WHERE {' AND '.join(clauses)}
+        """
+        with self._connect() as conn:
+            rows = conn.execute(sql, params).fetchall()
+        selected = []
+        for row in rows:
+            pred_prob = float(row["pred_prob"])
+            conf = pred_prob if pred_prob >= 0.5 else 1.0 - pred_prob
+            if conf < float(min_confidence):
+                continue
+            pick = row["team_a"] if pred_prob >= 0.5 else row["team_b"]
+            selected.append(
+                1 if _normalize_name(pick) == _normalize_name(row["actual_winner"]) else 0
+            )
+        n = len(selected)
+        return {
+            "event_tier": int(event_tier),
+            "min_confidence": float(min_confidence),
+            "rolling_days": int(rolling_days),
+            "n": n,
+            "accuracy": round(sum(selected) / n, 4) if n else None,
         }
 
     def mark_prediction_run_started(

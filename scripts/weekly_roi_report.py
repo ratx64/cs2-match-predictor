@@ -17,6 +17,8 @@ if str(ROOT) not in sys.path:
 
 from config import (  # noqa: E402
     PAPER_ALLOW_TIER1,
+    PAPER_FOCUS_EVENT_TIER,
+    PAPER_FOCUS_MIN_CONFIDENCE,
     PAPER_MAX_EVENT_TIER,
     PAPER_MIN_CONFIDENCE,
     PAPER_MIN_EDGE,
@@ -129,6 +131,20 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
     by_tier_90 = tracker.get_accuracy_by_event_tier(rolling_days=90)
     conf_30 = _accuracy_by_conf(tracker, rolling_days=30)
     conf_90 = _accuracy_by_conf(tracker, rolling_days=90)
+    focus_30 = tracker.get_focus_slice_accuracy(
+        event_tier=PAPER_FOCUS_EVENT_TIER,
+        min_confidence=PAPER_FOCUS_MIN_CONFIDENCE,
+        rolling_days=30,
+    )
+    focus_90 = tracker.get_focus_slice_accuracy(
+        event_tier=PAPER_FOCUS_EVENT_TIER,
+        min_confidence=PAPER_FOCUS_MIN_CONFIDENCE,
+        rolling_days=90,
+    )
+    paper_by_tier = tracker.get_paper_pnl_by_event_tier(None)
+    paper_focus = tracker.get_paper_pnl_summary(
+        None, event_tier=PAPER_FOCUS_EVENT_TIER
+    )
 
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -138,7 +154,10 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
             "paper_min_edge": PAPER_MIN_EDGE,
             "paper_max_event_tier": PAPER_MAX_EVENT_TIER,
             "paper_allow_tier1": PAPER_ALLOW_TIER1,
+            "paper_focus_event_tier": PAPER_FOCUS_EVENT_TIER,
+            "paper_focus_min_confidence": PAPER_FOCUS_MIN_CONFIDENCE,
         },
+        "focus_slice": {"30d": focus_30, "90d": focus_90, "paper_all": paper_focus},
         "rolling_accuracy": {
             str(d): {
                 "n": rolling[d].get("resolved_predictions"),
@@ -167,17 +186,29 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
         },
         "accuracy_by_confidence": {"30d": conf_30, "90d": conf_90},
         "paper_pnl": paper,
+        "paper_pnl_by_tier": {
+            str(k): v for k, v in paper_by_tier.items()
+        },
     }
 
     lines = [
         "CS2 weekly digest",
         f"UTC {payload['generated_at_utc'][:19]}",
         "",
+        "Strategy: predict broad slate; paper+judgment on "
+        f"T{PAPER_FOCUS_EVENT_TIER} (T3=coverage only"
+        f"{', T1 paper off' if not PAPER_ALLOW_TIER1 else ', T1 paper on'})",
         "Paper gates: "
         f"conf≥{PAPER_MIN_CONFIDENCE:.0%} edge≥{PAPER_MIN_EDGE:.0%} "
         f"tier≤{PAPER_MAX_EVENT_TIER} t1={'on' if PAPER_ALLOW_TIER1 else 'off'}",
         "",
-        "Accuracy (all settled):",
+        f"Focus slice T{PAPER_FOCUS_EVENT_TIER} conf≥{PAPER_FOCUS_MIN_CONFIDENCE:.0%}:",
+        f"  30d {_fmt_acc(focus_30.get('n'), focus_30.get('accuracy'))}",
+        f"  90d {_fmt_acc(focus_90.get('n'), focus_90.get('accuracy'))}",
+        f"  paper-all n={paper_focus['n']} wr={paper_focus['win_rate']} "
+        f"pnl={paper_focus['units_pnl']:+.2f}u roi={paper_focus['roi']}",
+        "",
+        "Accuracy (all settled — includes T3 coverage):",
     ]
     for d in windows:
         s = payload["rolling_accuracy"][str(d)]
@@ -190,8 +221,9 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
         n = int(s.get("resolved_predictions") or 0)
         if n <= 0:
             continue
+        mark = " ← focus" if int(tier) == int(PAPER_FOCUS_EVENT_TIER) else ""
         lines.append(
-            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}"
+            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}{mark}"
         )
     lines.append("Accuracy by event tier (90d):")
     for tier in sorted(by_tier_90.keys()):
@@ -199,8 +231,9 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
         n = int(s.get("resolved_predictions") or 0)
         if n <= 0:
             continue
+        mark = " ← focus" if int(tier) == int(PAPER_FOCUS_EVENT_TIER) else ""
         lines.append(
-            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}"
+            f"  T{tier} {_fmt_acc(n, s.get('accuracy'), s.get('brier_score'))}{mark}"
         )
 
     lines.append("")
@@ -221,16 +254,29 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
             f"  {label:5s} n={s['n']} wr={s['win_rate']} "
             f"pnl={s['units_pnl']:+.2f}u roi={s['roi']}"
         )
+    if paper_by_tier:
+        lines.append("Paper by tier (all-time):")
+        for tier in sorted(paper_by_tier.keys()):
+            s = paper_by_tier[tier]
+            mark = " ← focus" if int(tier) == int(PAPER_FOCUS_EVENT_TIER) else ""
+            lines.append(
+                f"  T{tier} n={s['n']} wr={s['win_rate']} "
+                f"pnl={s['units_pnl']:+.2f}u roi={s['roi']}{mark}"
+            )
     lines.append("")
     target_n = 100
+    focus_n = int(paper_focus.get("n") or 0)
     all_n = int(paper["all"]["n"])
-    lines.append(f"Progress to 100 paper bets: {all_n}/{target_n}")
-    if all_n < target_n:
-        lines.append("Status: SAMPLE TOO SMALL — do not raise stakes")
-    elif float(paper["all"]["roi"] or 0) <= 0:
-        lines.append("Status: ROI≤0 — keep paper only")
+    lines.append(
+        f"Progress to 100 focus(T{PAPER_FOCUS_EVENT_TIER}) paper bets: "
+        f"{focus_n}/{target_n} (all-tiers paper n={all_n})"
+    )
+    if focus_n < target_n:
+        lines.append("Status: FOCUS SAMPLE TOO SMALL — do not raise stakes")
+    elif float(paper_focus.get("roi") or 0) <= 0:
+        lines.append("Status: focus ROI≤0 — keep paper only")
     else:
-        lines.append("Status: paper ROI>0 — continue to 100+ then reassess")
+        lines.append("Status: focus ROI>0 — continue to 100+ then reassess")
 
     text = "\n".join(lines)
     return text, payload

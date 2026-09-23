@@ -45,7 +45,7 @@ def _env_flag(name: str, default: bool = False) -> bool:
 # Early live paper was all T1 underdogs (odds 2.0–2.75) with fake +edge → 0/5.
 # Cap decimal odds and require higher conf on T1 so paper is not pure dog-hunting.
 PAPER_MIN_CONFIDENCE = float(os.getenv("CS2_PAPER_MIN_CONFIDENCE", "0.55"))
-# T1 (Majors/EWC) needs a stronger model opinion than the soft floor.
+# T1 (Majors/EWC) needs a stronger model opinion than the soft floor (if enabled).
 PAPER_T1_MIN_CONFIDENCE = float(os.getenv("CS2_PAPER_T1_MIN_CONFIDENCE", "0.60"))
 PAPER_UNIT_STAKE = float(os.getenv("CS2_PAPER_UNIT_STAKE", "1.0"))
 PAPER_MAX_EVENT_TIER = int(os.getenv("CS2_PAPER_MAX_EVENT_TIER", "2"))
@@ -55,8 +55,15 @@ PAPER_MIN_EDGE = float(os.getenv("CS2_PAPER_MIN_EDGE", "0.03"))
 PAPER_MAX_DECIMAL_ODDS = float(os.getenv("CS2_PAPER_MAX_DECIMAL_ODDS", "2.00"))
 # Optional floor (default off / 1.01). Useful to skip extreme chalk with no juice.
 PAPER_MIN_DECIMAL_ODDS = float(os.getenv("CS2_PAPER_MIN_DECIMAL_ODDS", "1.01"))
-# Include Tier-1 (Majors, EWC, etc.) in paper. Set CS2_PAPER_ALLOW_TIER1=0 to exclude.
-PAPER_ALLOW_TIER1 = _env_flag("CS2_PAPER_ALLOW_TIER1", default=True)
+# Live eval (2026-09): T2 ~65% / 30d while overall ~50% (T3-heavy) and early T1
+# paper was dog-hunting. Default paper = T2 only; predict coverage stays broad.
+# Set CS2_PAPER_ALLOW_TIER1=1 to include majors/EWC again.
+PAPER_ALLOW_TIER1 = _env_flag("CS2_PAPER_ALLOW_TIER1", default=False)
+# Focus slice used by weekly digests / ROI judgment (not a hard gate by itself).
+PAPER_FOCUS_EVENT_TIER = int(os.getenv("CS2_PAPER_FOCUS_EVENT_TIER", "2"))
+PAPER_FOCUS_MIN_CONFIDENCE = float(
+    os.getenv("CS2_PAPER_FOCUS_MIN_CONFIDENCE", str(PAPER_MIN_CONFIDENCE))
+)
 # HLTV star filter for listing scrape (0 = no star cutoff).
 MIN_EVENT_STAR_RATING = int(os.getenv("CS2_MIN_EVENT_STAR_RATING", "0"))
 MAX_PIPELINE_MINUTES = int(os.getenv("MAX_PIPELINE_MINUTES", "90"))
