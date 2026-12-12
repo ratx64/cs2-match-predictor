@@ -312,6 +312,7 @@ def _extract_market_snapshot(
     if not fair_a_values or not fair_b_values:
         return None
 
+    event_start = _event_time(event)
     return {
         "team_a_implied_prob": sum(fair_a_values) / len(fair_a_values),
         "team_b_implied_prob": sum(fair_b_values) / len(fair_b_values),
@@ -320,6 +321,7 @@ def _extract_market_snapshot(
         "bookmaker_count": bookmaker_count,
         "odds_source": "odds-api.io",
         "odds_event_id": _event_id(event),
+        "event_starts_at": event_start.isoformat() if event_start else None,
     }
 
 

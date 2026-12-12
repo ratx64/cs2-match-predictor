@@ -129,6 +129,10 @@ def main() -> int:
         },
         "filters": filter_stats,
         "paper_pnl": paper,
+        "clv": {
+            "paper_all": tracker.get_clv_summary(should_bet_only=True),
+            "all_priced": tracker.get_clv_summary(should_bet_only=False),
+        },
         "thresholds": {
             "confidence": CONFIDENCE_THRESHOLD,
             "paper_min_confidence": PAPER_MIN_CONFIDENCE,
@@ -141,6 +145,7 @@ def main() -> int:
             "Paper bet gate: conf + tier + min market edge + odds (T1 off by default).",
             "Paper P&L requires should_bet=1 and logged winner_decimal_odds.",
             "Historical rows without odds have accuracy but no unit P&L.",
+            "CLV is diagnostic; paper P&L still uses call-time winner_decimal_odds.",
         ],
     }
 
@@ -218,6 +223,11 @@ def main() -> int:
             f"pnl={s['units_pnl']:+.2f}u  roi={s['roi']}  "
             f"staked={s['units_staked']}  avg_odds={s['avg_odds']}"
         )
+    print("\n-- Closer-line CLV (diagnostic; paper still uses call price) --")
+    for label, s in report["clv"].items():
+        mean = s.get("mean_clv")
+        mean_txt = f"{mean:+.4f}" if mean is not None else "n/a"
+        print(f"  {label:12s}  n={s['n']:>3}  mean_clv={mean_txt}")
     print("\nNotes:")
     for n in report["notes"]:
         print(f"  - {n}")

@@ -22,6 +22,7 @@ Each prediction can store:
   - decimal odds on predicted side in **[`CS2_PAPER_MIN_DECIMAL_ODDS`, `CS2_PAPER_MAX_DECIMAL_ODDS`]** (default **1.01–2.00** — blocks long-shot underdogs that drove early 0/5 paper)
 - Flat unit paper stake (`paper_stake_units`, default **1.0**)
 - On result: `paper_pnl_units` and `paper_settled_at`
+- Closer-to-start odds (`closing_decimal_odds`, `clv`) when a snapshot lands in the 2-hour pre-start window. **Diagnostic only** — paper P&L and `should_bet` still use the call-time `winner_decimal_odds`.
 
 ## Report
 
@@ -73,6 +74,17 @@ systemctl status cs2-weekly-roi.timer
 
 **Note:** Most historical rows currently have **no book odds**. `synthetic` invents prices from model confidence with juice — useful for accuracy×price stress tests, **not** true CLV. Live paper still needed for market truth.
 
+## Closer odds / CLV
+
+The daily predict run is ~08:00 Helsinki, so call-time odds are usually not close. A 15-minute job snapshots unresolved priced rows whose `match_start_ts_utc` is within **2 hours before start** (plus 5 minutes grace). It overwrites only when the new capture is closer to start.
+
+- `clv = (taken / close) - 1` on the **predicted side** (`team_a` if `pred_prob >= 0.5`, else `team_b`)
+- Paper settlement still uses `winner_decimal_odds` at call
+- Cap 12 Odds-API.io lookups per cycle; paper rows first
+- Rows logged without a start get one recent-date lookup so the event start can be stored; leftover unresolved rows from older days are skipped
+
+Do not retune gates or raise stakes from CLV until the T2 paper sample is large enough.
+
 ## Success criteria (before real money / paid picks)
 
 - ≥ **100** resolved paper bets (`should_bet=1` with odds)
@@ -94,5 +106,10 @@ systemctl status cs2-weekly-roi.timer
 | `CS2_PAPER_FOCUS_MIN_CONFIDENCE` | `0.55` | Conf floor for focus-slice accuracy |
 | `CS2_PAPER_UNIT_STAKE` | `1.0` | Units per paper bet |
 | `CS2_PAPER_MAX_EVENT_TIER` | `2` | Max event tier for paper |
+| `CS2_CLOSE_ODDS_ENABLED` | `1` | Snapshot closer-to-start odds (CLV) |
+| `CS2_CLOSE_ODDS_INTERVAL_MINUTES` | `15` | Snapshot job interval |
+| `CS2_CLOSE_ODDS_MAX_HOURS_BEFORE` | `2` | Start of the closer-odds window |
+| `CS2_CLOSE_ODDS_GRACE_MINUTES_AFTER` | `5` | Keep capturing this long after start |
+| `CS2_CLOSE_ODDS_MAX_LOOKUPS` | `12` | Odds-API.io lookups per cycle |
 
 Historical rows without odds contribute to **accuracy only**, not paper P&L.

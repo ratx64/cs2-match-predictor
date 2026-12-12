@@ -28,6 +28,8 @@ from rich.table import Table
 from rich.text import Text
 
 from config import (
+    CLOSE_ODDS_ENABLED,
+    CLOSE_ODDS_INTERVAL_MINUTES,
     CONFIDENCE_THRESHOLD,
     PAPER_MIN_CONFIDENCE,
     PAPER_MIN_EDGE,
@@ -64,6 +66,7 @@ from model import predict_matches, predict_series, train_map_model, train_model
 from odds_provider import lookup_market_snapshot
 from telegram_notifier import send_telegram_message, telegram_is_configured
 from tracker import (
+    PredictionTracker,
     evaluate_paper_bet,
     get_accuracy,
     log_prediction,
@@ -1139,6 +1142,17 @@ class PredictionEngine:
             coalesce=True,
             misfire_grace_time=SCHEDULER_MISFIRE_GRACE_SECONDS,
         )
+        if CLOSE_ODDS_ENABLED:
+            interval = max(int(CLOSE_ODDS_INTERVAL_MINUTES or 15), 5)
+            scheduler.add_job(
+                self._scheduled_close_odds,
+                trigger="interval",
+                minutes=interval,
+                max_instances=1,
+                coalesce=True,
+                misfire_grace_time=interval * 60,
+                next_run_time=datetime.now(PREDICTION_TZ),
+            )
         if TELEGRAM_REPORTS_ENABLED:
             scheduler.add_job(
                 self._scheduled_daily_accuracy_report,
@@ -1326,6 +1340,17 @@ class PredictionEngine:
             rolling_days=30,
             target_date=_today_local_date(),
         )
+
+    async def _scheduled_close_odds(self) -> None:
+        stats = await asyncio.to_thread(self._snapshot_close_odds)
+        console.print(
+            f"[dim]Close-odds snapshot attempted={stats.get('attempted')} "
+            f"updated={stats.get('updated')}[/]"
+        )
+
+    def _snapshot_close_odds(self) -> dict[str, int]:
+        tracker = PredictionTracker(SQLITE_DB)
+        return tracker.snapshot_pending_closing_odds(lookup_market_snapshot)
 
     async def _startup_prediction_catchup(self) -> None:
         now = datetime.now(PREDICTION_TZ)
@@ -1531,11 +1556,12 @@ class PredictionEngine:
                     self._progress.advance(self._predict_task)
                 return None
 
+            match_start = _parse_match_start(context) or _parse_match_start(match)
             feature_frame = build_feature_frame([context])
             market_snapshot = lookup_market_snapshot(
                 context["team_a"]["name"],
                 context["team_b"]["name"],
-                start_time=_parse_match_start(context),
+                start_time=match_start,
             )
             market_implied_prob = (
                 float(market_snapshot["team_a_implied_prob"])
@@ -1707,6 +1733,9 @@ class PredictionEngine:
                 edge=prediction_payload.get("edge"),
                 should_bet=paper_ok,
                 paper_stake_units=PAPER_UNIT_STAKE if paper_ok else None,
+                match_start_ts_utc=(
+                    match_start.isoformat() if match_start is not None else None
+                ),
             )
 
             if show_progress and self._progress and self._predict_task is not None:

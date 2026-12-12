@@ -145,6 +145,8 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
     paper_focus = tracker.get_paper_pnl_summary(
         None, event_tier=PAPER_FOCUS_EVENT_TIER
     )
+    clv_all = tracker.get_clv_summary(should_bet_only=True)
+    clv_30 = tracker.get_clv_summary(should_bet_only=True, rolling_days=30)
 
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -189,6 +191,7 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
         "paper_pnl_by_tier": {
             str(k): v for k, v in paper_by_tier.items()
         },
+        "clv": {"paper_all": clv_all, "paper_30d": clv_30},
     }
 
     lines = [
@@ -263,6 +266,19 @@ def build_report_text(tracker: PredictionTracker) -> tuple[str, dict]:
                 f"  T{tier} n={s['n']} wr={s['win_rate']} "
                 f"pnl={s['units_pnl']:+.2f}u roi={s['roi']}{mark}"
             )
+    lines.append("")
+    if clv_all["n"]:
+        clv_line = (
+            f"Closer-line CLV (paper, diagnostic): n={clv_all['n']} "
+            f"mean={clv_all['mean_clv']:+.4f}"
+        )
+        if clv_30["n"]:
+            clv_line += (
+                f"  30d n={clv_30['n']} mean={clv_30['mean_clv']:+.4f}"
+            )
+        lines.append(clv_line)
+    else:
+        lines.append("Closer-line CLV (paper, diagnostic): n=0")
     lines.append("")
     target_n = 100
     focus_n = int(paper_focus.get("n") or 0)

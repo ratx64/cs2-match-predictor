@@ -5,10 +5,13 @@ import logging
 import math
 import re
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from config import (
+    CLOSE_ODDS_GRACE_MINUTES_AFTER,
+    CLOSE_ODDS_MAX_HOURS_BEFORE,
+    CLOSE_ODDS_MAX_LOOKUPS,
     CONFIDENCE_THRESHOLD,
     EVENT_TIER_KEYWORDS,
     PAPER_ALLOW_TIER1,
@@ -112,6 +115,51 @@ def evaluate_paper_bet(
     if float(edge) < edge_floor:
         return False, f"edge {float(edge):.3f} < {edge_floor:.3f}"
     return True, "ok"
+
+
+def _parse_iso_datetime(value: Any) -> datetime | None:
+    text = str(value or "").strip()
+    if not text:
+        return None
+    if text.endswith("Z"):
+        text = f"{text[:-1]}+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def predicted_side_decimal_odds(
+    pred_prob: float | None,
+    team_a_decimal_odds: float | None,
+    team_b_decimal_odds: float | None,
+) -> float | None:
+    """Odds on the model pick: team_a if pred_prob >= 0.5, else team_b."""
+    if pred_prob is None:
+        return None
+    side = team_a_decimal_odds if float(pred_prob) >= 0.5 else team_b_decimal_odds
+    try:
+        odds = float(side) if side is not None else None
+    except (TypeError, ValueError):
+        return None
+    if odds is None or odds <= 1.0:
+        return None
+    return odds
+
+
+def closing_line_value(taken_odds: float | None, closing_odds: float | None) -> float | None:
+    """(taken / close) - 1 on the same side. Paper P&L still uses taken odds."""
+    try:
+        taken = float(taken_odds) if taken_odds is not None else None
+        close = float(closing_odds) if closing_odds is not None else None
+    except (TypeError, ValueError):
+        return None
+    if taken is None or close is None or taken <= 1.0 or close <= 1.0:
+        return None
+    return (taken / close) - 1.0
 
 
 class PredictionTracker:
@@ -222,6 +270,10 @@ class PredictionTracker:
             ("paper_settled_at", "TEXT    NULL"),
             ("closing_decimal_odds", "REAL    NULL"),
             ("clv", "REAL    NULL"),
+            ("match_start_ts_utc", "TEXT    NULL"),
+            ("closing_captured_at", "TEXT    NULL"),
+            ("closing_team_a_decimal_odds", "REAL    NULL"),
+            ("closing_team_b_decimal_odds", "REAL    NULL"),
         ]
         for col_name, col_def in migrations:
             if col_name not in existing:
@@ -255,6 +307,7 @@ class PredictionTracker:
         edge: float | None = None,
         should_bet: bool | None = None,
         paper_stake_units: float | None = None,
+        match_start_ts_utc: str | None = None,
     ) -> int:
         recorded_at = (timestamp or _utcnow()).isoformat()
         tier = _classify_event_tier(event_name)
@@ -288,10 +341,11 @@ class PredictionTracker:
                     predicted_scoreline, predicted_scoreline_probability,
                     scoreline_distribution_json,
                     team_a_decimal_odds, team_b_decimal_odds, winner_decimal_odds,
-                    market_implied_winner, edge, should_bet, paper_stake_units
+                    market_implied_winner, edge, should_bet, paper_stake_units,
+                    match_start_ts_utc
                 ) VALUES (
                     ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?
                 )
                 """,
                 (
@@ -329,6 +383,7 @@ class PredictionTracker:
                     float(edge) if edge is not None else None,
                     1 if bet_flag else 0,
                     stake,
+                    str(match_start_ts_utc).strip() if match_start_ts_utc else None,
                 ),
             )
             conn.commit()
@@ -411,6 +466,257 @@ class PredictionTracker:
             paper_n,
         )
         return updated_rows
+
+    def record_closing_odds(
+        self,
+        prediction_id: int,
+        *,
+        team_a_decimal_odds: float | None,
+        team_b_decimal_odds: float | None,
+        captured_at: datetime | None = None,
+        match_start_ts_utc: str | None = None,
+    ) -> bool:
+        """Store closer-to-start odds. Does not change should_bet or paper P&L."""
+        captured = (captured_at or _utcnow()).astimezone(timezone.utc)
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT pred_prob, winner_decimal_odds, should_bet, paper_pnl_units
+                FROM predictions
+                WHERE id = ?
+                """,
+                (int(prediction_id),),
+            ).fetchone()
+            if row is None:
+                return False
+            close_side = predicted_side_decimal_odds(
+                row["pred_prob"],
+                team_a_decimal_odds,
+                team_b_decimal_odds,
+            )
+            clv = closing_line_value(row["winner_decimal_odds"], close_side)
+            conn.execute(
+                """
+                UPDATE predictions
+                SET closing_decimal_odds = ?,
+                    clv = ?,
+                    closing_captured_at = ?,
+                    closing_team_a_decimal_odds = ?,
+                    closing_team_b_decimal_odds = ?,
+                    match_start_ts_utc = COALESCE(?, match_start_ts_utc)
+                WHERE id = ?
+                """,
+                (
+                    close_side,
+                    clv,
+                    captured.isoformat(),
+                    float(team_a_decimal_odds)
+                    if team_a_decimal_odds is not None
+                    else None,
+                    float(team_b_decimal_odds)
+                    if team_b_decimal_odds is not None
+                    else None,
+                    str(match_start_ts_utc).strip() if match_start_ts_utc else None,
+                    int(prediction_id),
+                ),
+            )
+            conn.commit()
+        return close_side is not None
+
+    def record_match_start(
+        self, prediction_id: int, match_start_ts_utc: str | None
+    ) -> None:
+        start = str(match_start_ts_utc).strip() if match_start_ts_utc else None
+        if not start:
+            return
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE predictions
+                SET match_start_ts_utc = COALESCE(?, match_start_ts_utc)
+                WHERE id = ?
+                """,
+                (start, int(prediction_id)),
+            )
+            conn.commit()
+
+    def list_close_odds_candidates(
+        self,
+        *,
+        now: datetime | None = None,
+        max_hours_before: float | None = None,
+        grace_minutes_after: float | None = None,
+        limit: int | None = None,
+    ) -> list[sqlite3.Row]:
+        """Unresolved rows with a taken price, in the closer-odds window."""
+        now_utc = (now or _utcnow()).astimezone(timezone.utc)
+        hours_before = float(
+            CLOSE_ODDS_MAX_HOURS_BEFORE
+            if max_hours_before is None
+            else max_hours_before
+        )
+        grace = timedelta(
+            minutes=float(
+                CLOSE_ODDS_GRACE_MINUTES_AFTER
+                if grace_minutes_after is None
+                else grace_minutes_after
+            )
+        )
+        window_before = timedelta(hours=max(hours_before, 0.0))
+        cap = int(CLOSE_ODDS_MAX_LOOKUPS if limit is None else limit)
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, match_id, team_a, team_b, pred_prob, winner_decimal_odds,
+                       should_bet, match_start_ts_utc, match_date_local,
+                       closing_decimal_odds, closing_captured_at
+                FROM predictions
+                WHERE actual_winner IS NULL
+                  AND winner_decimal_odds IS NOT NULL
+                  AND winner_decimal_odds > 1.0
+                ORDER BY should_bet DESC, id DESC
+                LIMIT 200
+                """
+            ).fetchall()
+        selected: list[sqlite3.Row] = []
+        today = now_utc.date()
+        for row in rows:
+            start = _parse_iso_datetime(row["match_start_ts_utc"])
+            if start is not None:
+                if now_utc < (start - window_before) or now_utc > (start + grace):
+                    continue
+                prev_at = _parse_iso_datetime(row["closing_captured_at"])
+                if prev_at is not None:
+                    prev_lead = abs((start - prev_at).total_seconds())
+                    new_lead = abs((start - now_utc).total_seconds())
+                    if new_lead >= prev_lead:
+                        continue
+            else:
+                # One lookup to learn start for recent unresolved rows. Old
+                # leftovers without a start must not keep burning API credits.
+                if row["closing_captured_at"]:
+                    continue
+                match_date = str(row["match_date_local"] or "").strip()
+                try:
+                    local_day = date.fromisoformat(match_date) if match_date else None
+                except ValueError:
+                    local_day = None
+                if local_day is None or abs((local_day - today).days) > 1:
+                    continue
+            selected.append(row)
+            if len(selected) >= cap:
+                break
+        return selected
+
+    def snapshot_pending_closing_odds(
+        self,
+        lookup_fn,
+        *,
+        now: datetime | None = None,
+        max_hours_before: float | None = None,
+        grace_minutes_after: float | None = None,
+        limit: int | None = None,
+    ) -> dict[str, int]:
+        """Fetch closer odds for pending rows. lookup_fn(team_a, team_b, start_time)."""
+        now_utc = (now or _utcnow()).astimezone(timezone.utc)
+        hours_before = float(
+            CLOSE_ODDS_MAX_HOURS_BEFORE
+            if max_hours_before is None
+            else max_hours_before
+        )
+        grace = timedelta(
+            minutes=float(
+                CLOSE_ODDS_GRACE_MINUTES_AFTER
+                if grace_minutes_after is None
+                else grace_minutes_after
+            )
+        )
+        window_before = timedelta(hours=max(hours_before, 0.0))
+        candidates = self.list_close_odds_candidates(
+            now=now_utc,
+            max_hours_before=max_hours_before,
+            grace_minutes_after=grace_minutes_after,
+            limit=limit,
+        )
+        attempted = 0
+        updated = 0
+        for row in candidates:
+            attempted += 1
+            start = _parse_iso_datetime(row["match_start_ts_utc"])
+            try:
+                snapshot = lookup_fn(
+                    row["team_a"],
+                    row["team_b"],
+                    start_time=start,
+                )
+            except Exception as exc:  # noqa: BLE001
+                LOGGER.warning(
+                    "Close-odds lookup failed id=%s %s vs %s: %s",
+                    row["id"],
+                    row["team_a"],
+                    row["team_b"],
+                    exc,
+                )
+                continue
+            if not snapshot:
+                continue
+            event_start = snapshot.get("event_starts_at")
+            start_iso = None
+            if isinstance(event_start, datetime):
+                start_iso = event_start.astimezone(timezone.utc).isoformat()
+            elif event_start:
+                parsed = _parse_iso_datetime(event_start)
+                start_iso = parsed.isoformat() if parsed else None
+            if start_iso:
+                self.record_match_start(int(row["id"]), start_iso)
+                start = _parse_iso_datetime(start_iso) or start
+            if start is None:
+                continue
+            if now_utc < (start - window_before) or now_utc > (start + grace):
+                continue
+            odds_a = snapshot.get("team_a_decimal_odds")
+            odds_b = snapshot.get("team_b_decimal_odds")
+            if predicted_side_decimal_odds(row["pred_prob"], odds_a, odds_b) is None:
+                continue
+            wrote = self.record_closing_odds(
+                int(row["id"]),
+                team_a_decimal_odds=odds_a,
+                team_b_decimal_odds=odds_b,
+                captured_at=now_utc,
+                match_start_ts_utc=start_iso,
+            )
+            if wrote:
+                updated += 1
+        LOGGER.info(
+            "Close-odds snapshot attempted=%s updated=%s",
+            attempted,
+            updated,
+        )
+        return {"attempted": attempted, "updated": updated}
+
+    def get_clv_summary(
+        self,
+        *,
+        should_bet_only: bool = True,
+        rolling_days: int | None = None,
+    ) -> dict[str, Any]:
+        clauses = ["clv IS NOT NULL"]
+        params: list[Any] = []
+        if should_bet_only:
+            clauses.append("should_bet = 1")
+        if rolling_days is not None and rolling_days > 0:
+            cutoff = (_utcnow() - timedelta(days=int(rolling_days))).isoformat()
+            clauses.append("timestamp >= ?")
+            params.append(cutoff)
+        sql = f"SELECT clv FROM predictions WHERE {' AND '.join(clauses)}"
+        with self._connect() as conn:
+            values = [float(r[0]) for r in conn.execute(sql, params).fetchall()]
+        if not values:
+            return {"n": 0, "mean_clv": None}
+        return {
+            "n": len(values),
+            "mean_clv": round(sum(values) / len(values), 4),
+        }
 
     def backfill_paper_settlements(self) -> int:
         """Settle paper P&L for any resolved bettable rows missing paper_pnl_units."""
@@ -1024,6 +1330,7 @@ def log_prediction(
     edge: float | None = None,
     should_bet: bool | None = None,
     paper_stake_units: float | None = None,
+    match_start_ts_utc: str | None = None,
 ) -> int:
     return _TRACKER.log_prediction(
         match_id=match_id,
@@ -1049,6 +1356,7 @@ def log_prediction(
         edge=edge,
         should_bet=should_bet,
         paper_stake_units=paper_stake_units,
+        match_start_ts_utc=match_start_ts_utc,
     )
 
 
