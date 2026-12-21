@@ -1,1673 +1,4553 @@
 {
-  "ground zero": {
-    "team_name": "Ground Zero",
-    "rating": 1379.5676,
-    "form": -8.5756,
-    "matches": 210,
-    "wins": 63,
-    "losses": 147,
-    "last_match_date": "2025-10-07"
+  "ihc": {
+    "team_name": "IHC",
+    "rating": 1480.8576,
+    "form": 11.7825,
+    "matches": 399,
+    "wins": 182,
+    "losses": 217,
+    "last_match_date": "2025-10-06"
   },
-  "fury": {
-    "team_name": "FURY",
-    "rating": 1465.036,
-    "form": 14.865,
-    "matches": 91,
-    "wins": 35,
-    "losses": 56,
+  "atox": {
+    "team_name": "ATOX",
+    "rating": 1793.107,
+    "form": 9.652,
+    "matches": 273,
+    "wins": 161,
+    "losses": 112,
+    "last_match_date": "2025-02-27"
+  },
+  "b8": {
+    "team_name": "B8",
+    "rating": 1616.2884,
+    "form": -6.1718,
+    "matches": 1001,
+    "wins": 546,
+    "losses": 455,
     "last_match_date": "2025-10-14"
   },
-  "hotu": {
-    "team_name": "HOTU",
-    "rating": 1346.0904,
-    "form": -4.1922,
-    "matches": 280,
-    "wins": 161,
-    "losses": 119,
-    "last_match_date": "2025-10-07"
+  "ninjas in pyjamas": {
+    "team_name": "Ninjas in Pyjamas",
+    "rating": 1858.7818,
+    "form": -7.6839,
+    "matches": 1036,
+    "wins": 602,
+    "losses": 434,
+    "last_match_date": "2025-09-21"
   },
-  "cph wolves": {
-    "team_name": "CPH Wolves",
-    "rating": 1478.9357,
-    "form": -8.3654,
-    "matches": 343,
-    "wins": 147,
-    "losses": 196,
-    "last_match_date": "2025-10-07"
+  "the mongolz": {
+    "team_name": "The MongolZ",
+    "rating": 2083.8235,
+    "form": -4.2492,
+    "matches": 1057,
+    "wins": 658,
+    "losses": 399,
+    "last_match_date": "2025-10-16"
   },
-  "gun5": {
-    "team_name": "GUN5",
-    "rating": 1469.5537,
-    "form": -5.6991,
-    "matches": 455,
-    "wins": 231,
-    "losses": 224,
+  "sangal": {
+    "team_name": "Sangal",
+    "rating": 1878.8865,
+    "form": 4.2858,
+    "matches": 1085,
+    "wins": 497,
+    "losses": 588,
     "last_match_date": "2025-10-15"
   },
-  "tricked": {
-    "team_name": "Tricked",
-    "rating": 1298.2623,
-    "form": -13.5716,
-    "matches": 357,
-    "wins": 168,
-    "losses": 189,
-    "last_match_date": "2025-10-10"
+  "saw": {
+    "team_name": "SAW",
+    "rating": 1959.5578,
+    "form": -11.9454,
+    "matches": 672,
+    "wins": 378,
+    "losses": 294,
+    "last_match_date": "2025-10-04"
   },
-  "cybershoke": {
-    "team_name": "CYBERSHOKE",
-    "rating": 1512.3924,
-    "form": -6.6252,
-    "matches": 336,
-    "wins": 196,
-    "losses": 140,
-    "last_match_date": "2025-10-10"
+  "nemiga": {
+    "team_name": "Nemiga",
+    "rating": 1739.441,
+    "form": -6.1186,
+    "matches": 1183,
+    "wins": 581,
+    "losses": 602,
+    "last_match_date": "2025-10-11"
   },
-  "favbet": {
-    "team_name": "FAVBET",
-    "rating": 1659.6973,
-    "form": 4.9171,
-    "matches": 476,
-    "wins": 231,
-    "losses": 245,
+  "3dmax": {
+    "team_name": "3DMAX",
+    "rating": 1965.5118,
+    "form": 11.2192,
+    "matches": 1029,
+    "wins": 602,
+    "losses": 427,
+    "last_match_date": "2025-10-16"
+  },
+  "sashi": {
+    "team_name": "Sashi",
+    "rating": 1577.4468,
+    "form": -8.5611,
+    "matches": 1918,
+    "wins": 917,
+    "losses": 1001,
+    "last_match_date": "2025-10-11"
+  },
+  "parivision": {
+    "team_name": "PARIVISION",
+    "rating": 2134.2948,
+    "form": 4.958,
+    "matches": 1512,
+    "wins": 784,
+    "losses": 728,
+    "last_match_date": "2025-10-12"
+  },
+  "lynn vision": {
+    "team_name": "Lynn Vision",
+    "rating": 1818.3873,
+    "form": -8.2128,
+    "matches": 994,
+    "wins": 427,
+    "losses": 567,
+    "last_match_date": "2025-10-15"
+  },
+  "m80": {
+    "team_name": "M80",
+    "rating": 1807.7854,
+    "form": -3.2246,
+    "matches": 819,
+    "wins": 511,
+    "losses": 308,
+    "last_match_date": "2025-10-01"
+  },
+  "nrg": {
+    "team_name": "NRG",
+    "rating": 1678.4996,
+    "form": -14.6734,
+    "matches": 945,
+    "wins": 525,
+    "losses": 420,
+    "last_match_date": "2025-09-30"
+  },
+  "wildcard": {
+    "team_name": "Wildcard",
+    "rating": 1637.6875,
+    "form": 7.102,
+    "matches": 854,
+    "wins": 490,
+    "losses": 364,
+    "last_match_date": "2025-10-15"
+  },
+  "boss": {
+    "team_name": "BOSS",
+    "rating": 1630.1183,
+    "form": -5.0821,
+    "matches": 658,
+    "wins": 371,
+    "losses": 287,
+    "last_match_date": "2025-10-15"
+  },
+  "mibr": {
+    "team_name": "MIBR",
+    "rating": 1729.6092,
+    "form": -5.7716,
+    "matches": 819,
+    "wins": 399,
+    "losses": 420,
+    "last_match_date": "2025-10-15"
+  },
+  "red canids": {
+    "team_name": "RED Canids",
+    "rating": 1765.7274,
+    "form": -18.7914,
+    "matches": 1127,
+    "wins": 623,
+    "losses": 504,
+    "last_match_date": "2025-10-16"
+  },
+  "imperial": {
+    "team_name": "Imperial",
+    "rating": 1756.1537,
+    "form": -3.8598,
+    "matches": 931,
+    "wins": 630,
+    "losses": 301,
+    "last_match_date": "2025-10-15"
+  },
+  "sharks": {
+    "team_name": "Sharks",
+    "rating": 1510.2202,
+    "form": -14.2736,
+    "matches": 1267,
+    "wins": 791,
+    "losses": 476,
+    "last_match_date": "2025-10-09"
+  },
+  "bestia": {
+    "team_name": "BESTIA",
+    "rating": 1922.7222,
+    "form": 10.203,
+    "matches": 973,
+    "wins": 581,
+    "losses": 392,
+    "last_match_date": "2025-10-12"
+  },
+  "oddik": {
+    "team_name": "ODDIK",
+    "rating": 1738.8918,
+    "form": 3.2366,
+    "matches": 1281,
+    "wins": 665,
+    "losses": 616,
+    "last_match_date": "2025-10-15"
+  },
+  "fluxo": {
+    "team_name": "Fluxo",
+    "rating": 1660.9033,
+    "form": -3.7486,
+    "matches": 1134,
+    "wins": 630,
+    "losses": 504,
     "last_match_date": "2025-10-14"
   },
-  "ruby": {
-    "team_name": "RUBY",
-    "rating": 1689.9864,
-    "form": -13.4774,
-    "matches": 609,
-    "wins": 322,
-    "losses": 287,
+  "aurora": {
+    "team_name": "Aurora",
+    "rating": 1924.5217,
+    "form": -5.4869,
+    "matches": 1281,
+    "wins": 700,
+    "losses": 581,
     "last_match_date": "2025-10-16"
   },
   "johnny speeds": {
     "team_name": "Johnny Speeds",
-    "rating": 1487.7556,
-    "form": -4.3953,
-    "matches": 413,
-    "wins": 196,
+    "rating": 1588.4963,
+    "form": -4.2858,
+    "matches": 1225,
+    "wins": 616,
+    "losses": 609,
+    "last_match_date": "2025-10-15"
+  },
+  "ww": {
+    "team_name": "WW",
+    "rating": 1237.0106,
+    "form": -7.3953,
+    "matches": 28,
+    "wins": 0,
+    "losses": 28,
+    "last_match_date": "2024-11-12"
+  },
+  "cybershoke": {
+    "team_name": "cybershoke",
+    "rating": 1620.5632,
+    "form": -6.794,
+    "matches": 1715,
+    "wins": 840,
+    "losses": 875,
+    "last_match_date": "2025-10-10"
+  },
+  "monte gen": {
+    "team_name": "monte-gen",
+    "rating": 1573.6849,
+    "form": -7.3295,
+    "matches": 49,
+    "wins": 28,
+    "losses": 21,
+    "last_match_date": "2024-12-21"
+  },
+  "tyloo": {
+    "team_name": "tyloo",
+    "rating": 1800.3635,
+    "form": -4.3462,
+    "matches": 980,
+    "wins": 560,
+    "losses": 420,
+    "last_match_date": "2025-10-15"
+  },
+  "bromo": {
+    "team_name": "bromo",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-16"
+  },
+  "solid": {
+    "team_name": "solid",
+    "rating": 1469.1821,
+    "form": -12.0247,
+    "matches": 525,
+    "wins": 308,
     "losses": 217,
+    "last_match_date": "2025-05-15"
+  },
+  "tsm": {
+    "team_name": "tsm",
+    "rating": 1387.8341,
+    "form": -6.0655,
+    "matches": 77,
+    "wins": 21,
+    "losses": 56,
+    "last_match_date": "2024-12-12"
+  },
+  "9 pandas": {
+    "team_name": "9-pandas",
+    "rating": 1455.944,
+    "form": -6.2149,
+    "matches": 532,
+    "wins": 280,
+    "losses": 252,
+    "last_match_date": "2025-04-19"
+  },
+  "pain": {
+    "team_name": "pain",
+    "rating": 1895.1095,
+    "form": -15.2178,
+    "matches": 868,
+    "wins": 413,
+    "losses": 455,
+    "last_match_date": "2025-10-15"
+  },
+  "insanity": {
+    "team_name": "insanity",
+    "rating": 1303.8296,
+    "form": -8.64,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2024-10-26"
+  },
+  "party astronauts": {
+    "team_name": "party-astronauts",
+    "rating": 1278.9304,
+    "form": -7.9273,
+    "matches": 385,
+    "wins": 196,
+    "losses": 189,
+    "last_match_date": "2025-07-24"
+  },
+  "e xolos lazer": {
+    "team_name": "e-xolos-lazer",
+    "rating": 1596.9916,
+    "form": 8.7806,
+    "matches": 35,
+    "wins": 21,
+    "losses": 14,
+    "last_match_date": "2025-01-19"
+  },
+  "legacy": {
+    "team_name": "legacy",
+    "rating": 1700.9724,
+    "form": -5.1537,
+    "matches": 1148,
+    "wins": 595,
+    "losses": 553,
+    "last_match_date": "2025-10-16"
+  },
+  "nouns": {
+    "team_name": "nouns",
+    "rating": 1743.3964,
+    "form": -4.1435,
+    "matches": 532,
+    "wins": 273,
+    "losses": 259,
+    "last_match_date": "2025-05-11"
+  },
+  "jano": {
+    "team_name": "jano",
+    "rating": 1294.7712,
+    "form": -5.3666,
+    "matches": 196,
+    "wins": 49,
+    "losses": 147,
+    "last_match_date": "2025-05-22"
+  },
+  "fire flux": {
+    "team_name": "Fire Flux",
+    "rating": 1737.3336,
+    "form": 15.6566,
+    "matches": 1239,
+    "wins": 511,
+    "losses": 728,
+    "last_match_date": "2025-10-16"
+  },
+  "arcred": {
+    "team_name": "ARCRED",
+    "rating": 1571.4131,
+    "form": -12.0797,
+    "matches": 1113,
+    "wins": 483,
+    "losses": 630,
+    "last_match_date": "2025-10-16"
+  },
+  "heroic": {
+    "team_name": "HEROIC",
+    "rating": 1956.4378,
+    "form": 17.1691,
+    "matches": 959,
+    "wins": 518,
+    "losses": 441,
+    "last_match_date": "2025-10-16"
+  },
+  "rebels": {
+    "team_name": "Rebels",
+    "rating": 1453.7556,
+    "form": 12.8467,
+    "matches": 441,
+    "wins": 154,
+    "losses": 287,
+    "last_match_date": "2025-10-12"
+  },
+  "ence": {
+    "team_name": "ENCE",
+    "rating": 1715.6048,
+    "form": -3.4369,
+    "matches": 1512,
+    "wins": 882,
+    "losses": 630,
+    "last_match_date": "2025-10-02"
+  },
+  "9z": {
+    "team_name": "9z",
+    "rating": 1845.9304,
+    "form": 15.4455,
+    "matches": 889,
+    "wins": 518,
+    "losses": 371,
+    "last_match_date": "2025-10-16"
+  },
+  "the huns": {
+    "team_name": "The Huns",
+    "rating": 1827.3803,
+    "form": 6.9026,
+    "matches": 1134,
+    "wins": 644,
+    "losses": 490,
+    "last_match_date": "2025-10-15"
+  },
+  "fnatic": {
+    "team_name": "fnatic",
+    "rating": 2020.5437,
+    "form": -17.1691,
+    "matches": 1449,
+    "wins": 868,
+    "losses": 581,
+    "last_match_date": "2025-10-16"
+  },
+  "9ine": {
+    "team_name": "9INE",
+    "rating": 1963.4627,
+    "form": -14.4568,
+    "matches": 1862,
+    "wins": 987,
+    "losses": 875,
+    "last_match_date": "2025-10-12"
+  },
+  "insilio": {
+    "team_name": "Insilio",
+    "rating": 1523.8307,
+    "form": -13.1577,
+    "matches": 770,
+    "wins": 371,
+    "losses": 399,
+    "last_match_date": "2025-10-10"
+  },
+  "cph wolves": {
+    "team_name": "CPH Wolves",
+    "rating": 1567.6466,
+    "form": -8.4739,
+    "matches": 1358,
+    "wins": 644,
+    "losses": 714,
+    "last_match_date": "2025-10-07"
+  },
+  "l g": {
+    "team_name": "L&G",
+    "rating": 1550.6423,
+    "form": 7.3301,
+    "matches": 91,
+    "wins": 56,
+    "losses": 35,
+    "last_match_date": "2024-12-10"
+  },
+  "housebets": {
+    "team_name": "housebets",
+    "rating": 1116.7347,
+    "form": -1.554,
+    "matches": 280,
+    "wins": 105,
+    "losses": 175,
+    "last_match_date": "2025-07-17"
+  },
+  "kzg": {
+    "team_name": "kzg",
+    "rating": 1407.5856,
+    "form": -10.8564,
+    "matches": 217,
+    "wins": 105,
+    "losses": 112,
+    "last_match_date": "2025-10-06"
+  },
+  "clutch": {
+    "team_name": "clutch",
+    "rating": 1266.0755,
+    "form": -6.4068,
+    "matches": 28,
+    "wins": 0,
+    "losses": 28,
+    "last_match_date": "2024-11-07"
+  },
+  "mindfreak": {
+    "team_name": "mindfreak",
+    "rating": 1344.452,
+    "form": -4.7904,
+    "matches": 581,
+    "wins": 245,
+    "losses": 336,
+    "last_match_date": "2025-10-16"
+  },
+  "the art of war": {
+    "team_name": "the-art-of-war",
+    "rating": 1097.6463,
+    "form": -6.1653,
+    "matches": 70,
+    "wins": 0,
+    "losses": 70,
+    "last_match_date": "2025-09-05"
+  },
+  "hotu": {
+    "team_name": "hotu",
+    "rating": 1638.067,
+    "form": -3.3349,
+    "matches": 882,
+    "wins": 462,
+    "losses": 420,
+    "last_match_date": "2025-10-07"
+  },
+  "illuminar": {
+    "team_name": "illuminar",
+    "rating": 1377.4453,
+    "form": -8.7327,
+    "matches": 182,
+    "wins": 49,
+    "losses": 133,
+    "last_match_date": "2025-05-21"
+  },
+  "kono": {
+    "team_name": "kono",
+    "rating": 1638.1169,
+    "form": 12.0797,
+    "matches": 854,
+    "wins": 420,
+    "losses": 434,
+    "last_match_date": "2025-10-16"
+  },
+  "eclot": {
+    "team_name": "eclot",
+    "rating": 1682.9294,
+    "form": 13.1245,
+    "matches": 1883,
+    "wins": 1015,
+    "losses": 868,
+    "last_match_date": "2025-10-16"
+  },
+  "permitta": {
+    "team_name": "permitta",
+    "rating": 1326.2608,
+    "form": -10.4934,
+    "matches": 217,
+    "wins": 84,
+    "losses": 133,
+    "last_match_date": "2025-04-02"
+  },
+  "favbet": {
+    "team_name": "favbet",
+    "rating": 1756.9327,
+    "form": 4.2314,
+    "matches": 1456,
+    "wins": 700,
+    "losses": 756,
+    "last_match_date": "2025-10-14"
+  },
+  "preasy": {
+    "team_name": "preasy",
+    "rating": 1438.2684,
+    "form": -3.2058,
+    "matches": 301,
+    "wins": 112,
+    "losses": 189,
+    "last_match_date": "2025-06-14"
+  },
+  "let her cook": {
+    "team_name": "Let Her Cook",
+    "rating": 1413.2003,
+    "form": 9.9317,
+    "matches": 84,
+    "wins": 35,
+    "losses": 49,
     "last_match_date": "2025-10-15"
   },
   "nip impact": {
     "team_name": "NIP Impact",
-    "rating": 1435.6785,
-    "form": -12.4969,
-    "matches": 84,
-    "wins": 56,
-    "losses": 28,
+    "rating": 1438.0747,
+    "form": -10.441,
+    "matches": 357,
+    "wins": 126,
+    "losses": 231,
     "last_match_date": "2025-10-16"
-  },
-  "888aura": {
-    "team_name": "888aura",
-    "rating": 1612.8066,
-    "form": 15.5498,
-    "matches": 21,
-    "wins": 14,
-    "losses": 7,
-    "last_match_date": "2025-10-08"
-  },
-  "big equipa": {
-    "team_name": "BIG EQUIPA",
-    "rating": 1603.1316,
-    "form": 4.2144,
-    "matches": 56,
-    "wins": 42,
-    "losses": 14,
-    "last_match_date": "2025-10-12"
-  },
-  "nemesis impact": {
-    "team_name": "Nemesis Impact",
-    "rating": 1679.2702,
-    "form": 3.3582,
-    "matches": 28,
-    "wins": 28,
-    "losses": 0,
-    "last_match_date": "2025-10-09"
-  },
-  "mibr fe": {
-    "team_name": "MIBR fe",
-    "rating": 1539.5193,
-    "form": 6.9436,
-    "matches": 63,
-    "wins": 42,
-    "losses": 21,
-    "last_match_date": "2025-10-15"
   },
   "atrix": {
     "team_name": "Atrix",
-    "rating": 1719.2234,
-    "form": 5.4605,
-    "matches": 56,
-    "wins": 35,
-    "losses": 21,
+    "rating": 1605.3577,
+    "form": 4.7572,
+    "matches": 126,
+    "wins": 56,
+    "losses": 70,
     "last_match_date": "2025-10-09"
   },
-  "shimmer": {
-    "team_name": "Shimmer",
-    "rating": 1450.6803,
-    "form": 3.419,
-    "matches": 161,
-    "wins": 98,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
-  },
-  "black mold": {
-    "team_name": "Black Mold",
-    "rating": 1492.2583,
-    "form": -11.0751,
-    "matches": 49,
-    "wins": 21,
-    "losses": 28,
-    "last_match_date": "2025-10-02"
-  },
-  "flyquest red": {
-    "team_name": "FlyQuest RED",
-    "rating": 1323.4636,
-    "form": 7.5228,
-    "matches": 161,
-    "wins": 77,
-    "losses": 84,
-    "last_match_date": "2025-10-15"
-  },
-  "ghost": {
-    "team_name": "Ghost",
-    "rating": 1379.9524,
-    "form": -9.4488,
-    "matches": 84,
-    "wins": 35,
-    "losses": 49,
-    "last_match_date": "2025-10-15"
-  },
-  "am": {
-    "team_name": "AM",
-    "rating": 1271.2976,
-    "form": -13.2386,
-    "matches": 77,
-    "wins": 28,
-    "losses": 49,
-    "last_match_date": "2025-10-16"
-  },
-  "mana": {
-    "team_name": "MANA",
-    "rating": 1254.9997,
-    "form": -5.5023,
-    "matches": 119,
-    "wins": 35,
-    "losses": 84,
-    "last_match_date": "2025-10-15"
-  },
-  "wopa": {
-    "team_name": "WOPA",
-    "rating": 1794.7941,
-    "form": 3.1212,
+  "thekillaz fe": {
+    "team_name": "thekillaz fe",
+    "rating": 1348.3909,
+    "form": -9.3959,
     "matches": 140,
-    "wins": 84,
-    "losses": 56,
-    "last_match_date": "2025-10-16"
-  },
-  "wildcard academy": {
-    "team_name": "Wildcard Academy",
-    "rating": 1450.8088,
-    "form": 19.6747,
-    "matches": 70,
-    "wins": 21,
-    "losses": 49,
-    "last_match_date": "2025-10-16"
-  },
-  "nemiga": {
-    "team_name": "Nemiga",
-    "rating": 1586.8497,
-    "form": -7.9896,
-    "matches": 182,
-    "wins": 84,
-    "losses": 98,
-    "last_match_date": "2025-10-11"
-  },
-  "ence": {
-    "team_name": "ENCE",
-    "rating": 1421.2481,
-    "form": -3.8976,
-    "matches": 245,
-    "wins": 112,
-    "losses": 133,
-    "last_match_date": "2025-10-02"
-  },
-  "og": {
-    "team_name": "OG",
-    "rating": 1681.761,
-    "form": -14.9197,
-    "matches": 294,
-    "wins": 168,
-    "losses": 126,
-    "last_match_date": "2025-10-16"
-  },
-  "m80": {
-    "team_name": "M80",
-    "rating": 1466.0309,
-    "form": -3.767,
-    "matches": 70,
-    "wins": 28,
-    "losses": 42,
-    "last_match_date": "2025-10-01"
-  },
-  "venom": {
-    "team_name": "Venom",
-    "rating": 1307.5876,
-    "form": -2.8928,
-    "matches": 203,
-    "wins": 84,
-    "losses": 119,
-    "last_match_date": "2025-10-15"
-  },
-  "ninjas in pyjamas": {
-    "team_name": "Ninjas in Pyjamas",
-    "rating": 1615.9044,
-    "form": -7.5204,
-    "matches": 84,
-    "wins": 49,
-    "losses": 35,
-    "last_match_date": "2025-09-21"
-  },
-  "eternal fire": {
-    "team_name": "Eternal Fire",
-    "rating": 1379.5413,
-    "form": -4.0337,
-    "matches": 413,
-    "wins": 133,
-    "losses": 280,
-    "last_match_date": "2025-10-12"
-  },
-  "aab": {
-    "team_name": "AaB",
-    "rating": 1268.2971,
-    "form": -5.7829,
-    "matches": 161,
     "wins": 42,
-    "losses": 119,
-    "last_match_date": "2025-09-30"
-  },
-  "phantom": {
-    "team_name": "Phantom",
-    "rating": 1373.7767,
-    "form": -15.4735,
-    "matches": 98,
-    "wins": 49,
-    "losses": 49,
-    "last_match_date": "2025-10-09"
-  },
-  "skyfury": {
-    "team_name": "SKYFURY",
-    "rating": 1371.9991,
-    "form": -5.9307,
-    "matches": 14,
-    "wins": 0,
-    "losses": 14,
-    "last_match_date": "2025-09-10"
-  },
-  "nuclear tigeres": {
-    "team_name": "Nuclear TigeRES",
-    "rating": 1448.5974,
-    "form": -14.2457,
-    "matches": 161,
-    "wins": 63,
     "losses": 98,
-    "last_match_date": "2025-10-15"
-  },
-  "hesta": {
-    "team_name": "Hesta",
-    "rating": 1507.7506,
-    "form": -7.6904,
-    "matches": 42,
-    "wins": 21,
-    "losses": 21,
-    "last_match_date": "2025-09-14"
+    "last_match_date": "2025-10-08"
   },
   "aurora young blud": {
     "team_name": "Aurora Young Blud",
-    "rating": 1305.4244,
-    "form": -7.4458,
-    "matches": 56,
-    "wins": 14,
-    "losses": 42,
+    "rating": 1210.2269,
+    "form": -5.6344,
+    "matches": 322,
+    "wins": 126,
+    "losses": 196,
     "last_match_date": "2025-10-13"
   },
-  "insilio": {
-    "team_name": "Insilio",
-    "rating": 1425.2021,
-    "form": -13.4161,
+  "flyquest": {
+    "team_name": "FlyQuest",
+    "rating": 1629.3678,
+    "form": -7.7309,
+    "matches": 609,
+    "wins": 322,
+    "losses": 287,
+    "last_match_date": "2025-09-26"
+  },
+  "adepts": {
+    "team_name": "adepts",
+    "rating": 1323.1251,
+    "form": -5.35,
+    "matches": 35,
+    "wins": 7,
+    "losses": 28,
+    "last_match_date": "2024-12-22"
+  },
+  "viperio": {
+    "team_name": "viperio",
+    "rating": 1043.383,
+    "form": -2.6925,
+    "matches": 238,
+    "wins": 63,
+    "losses": 175,
+    "last_match_date": "2025-05-31"
+  },
+  "navi junior": {
+    "team_name": "navi-junior",
+    "rating": 2113.3277,
+    "form": 8.4069,
+    "matches": 749,
+    "wins": 504,
+    "losses": 245,
+    "last_match_date": "2025-06-22"
+  },
+  "imperial valkyries": {
+    "team_name": "imperial-valkyries",
+    "rating": 1155.9992,
+    "form": -7.8357,
+    "matches": 483,
+    "wins": 224,
+    "losses": 259,
+    "last_match_date": "2025-10-15"
+  },
+  "crescent fe": {
+    "team_name": "crescent-fe",
+    "rating": 1340.1444,
+    "form": -9.803,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2024-12-15"
+  },
+  "navi javelins": {
+    "team_name": "navi-javelins",
+    "rating": 1595.1752,
+    "form": -16.9507,
+    "matches": 49,
+    "wins": 35,
+    "losses": 14,
+    "last_match_date": "2024-11-24"
+  },
+  "astralis w": {
+    "team_name": "astralis-w",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-18"
+  },
+  "spirit fe": {
+    "team_name": "spirit-fe",
+    "rating": 1646.6166,
+    "form": 8.4745,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2024-10-27"
+  },
+  "ence athena": {
+    "team_name": "ence-athena",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-18"
+  },
+  "dream catchers fe": {
+    "team_name": "dream-catchers-fe",
+    "rating": 1659.8556,
+    "form": 9.803,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2024-10-19"
+  },
+  "permitta w": {
+    "team_name": "permitta-w",
+    "rating": 1560.7011,
+    "form": 8.605,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-01-18"
+  },
+  "big equipa": {
+    "team_name": "big-equipa",
+    "rating": 1525.9562,
+    "form": 4.61,
+    "matches": 182,
+    "wins": 98,
+    "losses": 84,
+    "last_match_date": "2025-10-12"
+  },
+  "hsg fe": {
+    "team_name": "hsg-fe",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2024-10-18"
+  },
+  "mibr fe": {
+    "team_name": "mibr-fe",
+    "rating": 1461.0746,
+    "form": 8.9361,
+    "matches": 210,
+    "wins": 126,
+    "losses": 84,
+    "last_match_date": "2025-10-15"
+  },
+  "insanity fe": {
+    "team_name": "insanity-fe",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-18"
+  },
+  "fluxo demons": {
+    "team_name": "fluxo-demons",
+    "rating": 1419.7874,
+    "form": -7.5941,
+    "matches": 49,
+    "wins": 14,
+    "losses": 35,
+    "last_match_date": "2024-12-01"
+  },
+  "furia fe": {
+    "team_name": "furia-fe",
+    "rating": 1664.0603,
+    "form": 2.8138,
+    "matches": 371,
+    "wins": 231,
+    "losses": 140,
+    "last_match_date": "2025-10-15"
+  },
+  "lotus fe": {
+    "team_name": "lotus-fe",
+    "rating": 1425.6206,
+    "form": 8.0943,
+    "matches": 140,
+    "wins": 63,
+    "losses": 77,
+    "last_match_date": "2025-10-15"
+  },
+  "imp pact fe": {
+    "team_name": "imp-pact-fe",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2024-10-18"
+  },
+  "flyquest red": {
+    "team_name": "flyquest-red",
+    "rating": 1245.0282,
+    "form": 7.756,
+    "matches": 364,
+    "wins": 147,
+    "losses": 217,
+    "last_match_date": "2025-10-15"
+  },
+  "aware fe": {
+    "team_name": "aware-fe",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-18"
+  },
+  "blue otter karma": {
+    "team_name": "blue-otter-karma",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-18"
+  },
+  "nouns fe": {
+    "team_name": "nouns-fe",
+    "rating": 1517.9234,
+    "form": 10.4599,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-04-11"
+  },
+  "gaimin gladiators": {
+    "team_name": "Gaimin Gladiators",
+    "rating": 1618.4104,
+    "form": -13.7337,
+    "matches": 448,
+    "wins": 238,
+    "losses": 210,
+    "last_match_date": "2025-10-16"
+  },
+  "infurity": {
+    "team_name": "INFURITY",
+    "rating": 1272.8373,
+    "form": -7.9447,
+    "matches": 42,
+    "wins": 14,
+    "losses": 28,
+    "last_match_date": "2025-06-01"
+  },
+  "nordix": {
+    "team_name": "Nordix",
+    "rating": 1480.4874,
+    "form": 13.3433,
+    "matches": 77,
+    "wins": 28,
+    "losses": 49,
+    "last_match_date": "2025-06-08"
+  },
+  "lg": {
+    "team_name": "lg",
+    "rating": 1504.7921,
+    "form": -18.0039,
+    "matches": 70,
+    "wins": 35,
+    "losses": 35,
+    "last_match_date": "2024-12-11"
+  },
+  "space": {
+    "team_name": "space",
+    "rating": 1410.9056,
+    "form": -11.5664,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-10-19"
+  },
+  "rush b": {
+    "team_name": "rush-b",
+    "rating": 1693.2536,
+    "form": -13.6065,
+    "matches": 602,
+    "wins": 343,
+    "losses": 259,
+    "last_match_date": "2025-06-09"
+  },
+  "rhyno": {
+    "team_name": "rhyno",
+    "rating": 1246.8764,
+    "form": -3.9736,
+    "matches": 154,
+    "wins": 35,
+    "losses": 119,
+    "last_match_date": "2025-09-04"
+  },
+  "nexus": {
+    "team_name": "nexus",
+    "rating": 1434.357,
+    "form": -17.3276,
+    "matches": 1722,
+    "wins": 987,
+    "losses": 735,
+    "last_match_date": "2025-10-15"
+  },
+  "500": {
+    "team_name": "500",
+    "rating": 1541.9839,
+    "form": 16.5129,
+    "matches": 1428,
+    "wins": 728,
+    "losses": 700,
+    "last_match_date": "2025-10-15"
+  },
+  "ecstatic": {
+    "team_name": "ECSTATIC",
+    "rating": 1824.4957,
+    "form": -11.3916,
+    "matches": 1442,
+    "wins": 910,
+    "losses": 532,
+    "last_match_date": "2025-10-13"
+  },
+  "heimo": {
+    "team_name": "heimo",
+    "rating": 1073.3243,
+    "form": -8.1254,
+    "matches": 133,
+    "wins": 35,
+    "losses": 98,
+    "last_match_date": "2025-03-06"
+  },
+  "gods reign": {
+    "team_name": "gods-reign",
+    "rating": 1417.2924,
+    "form": 10.9936,
+    "matches": 301,
+    "wins": 161,
+    "losses": 140,
+    "last_match_date": "2025-04-19"
+  },
+  "true rippers": {
+    "team_name": "true-rippers",
+    "rating": 1536.5911,
+    "form": 15.0533,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2024-11-17"
+  },
+  "ence academy": {
+    "team_name": "ence-academy",
+    "rating": 1166.6692,
+    "form": -8.1972,
+    "matches": 623,
+    "wins": 280,
+    "losses": 343,
+    "last_match_date": "2025-10-11"
+  },
+  "verdant": {
+    "team_name": "verdant",
+    "rating": 1529.9983,
+    "form": 12.5421,
+    "matches": 77,
+    "wins": 28,
+    "losses": 49,
+    "last_match_date": "2024-12-24"
+  },
+  "wopa": {
+    "team_name": "wopa",
+    "rating": 1707.6973,
+    "form": 3.8543,
+    "matches": 959,
+    "wins": 434,
+    "losses": 525,
+    "last_match_date": "2025-10-16"
+  },
+  "endpoint": {
+    "team_name": "endpoint",
+    "rating": 1324.8644,
+    "form": -7.4946,
+    "matches": 203,
+    "wins": 70,
+    "losses": 133,
+    "last_match_date": "2025-02-03"
+  },
+  "dms": {
+    "team_name": "dms",
+    "rating": 1553.5604,
+    "form": -15.9052,
+    "matches": 105,
+    "wins": 63,
+    "losses": 42,
+    "last_match_date": "2025-06-13"
+  },
+  "into the breach": {
+    "team_name": "into-the-breach",
+    "rating": 1485.3179,
+    "form": -15.1042,
+    "matches": 154,
+    "wins": 84,
+    "losses": 70,
+    "last_match_date": "2025-01-21"
+  },
+  "might": {
+    "team_name": "might",
+    "rating": 1248.0919,
+    "form": -7.2505,
+    "matches": 280,
+    "wins": 91,
+    "losses": 189,
+    "last_match_date": "2025-08-14"
+  },
+  "timbermen": {
+    "team_name": "timbermen",
+    "rating": 1747.0931,
+    "form": 7.2277,
+    "matches": 42,
+    "wins": 35,
+    "losses": 7,
+    "last_match_date": "2024-12-15"
+  },
+  "falcons": {
+    "team_name": "Falcons",
+    "rating": 2290.9621,
+    "form": -12.7804,
+    "matches": 903,
+    "wins": 581,
+    "losses": 322,
+    "last_match_date": "2025-10-12"
+  },
+  "og": {
+    "team_name": "OG",
+    "rating": 1861.587,
+    "form": -15.4455,
+    "matches": 1463,
+    "wins": 805,
+    "losses": 658,
+    "last_match_date": "2025-10-16"
+  },
+  "virtus pro": {
+    "team_name": "Virtus.pro",
+    "rating": 1922.4393,
+    "form": 13.1398,
+    "matches": 462,
+    "wins": 203,
+    "losses": 259,
+    "last_match_date": "2025-10-16"
+  },
+  "unity": {
+    "team_name": "UNiTY",
+    "rating": 1366.9903,
+    "form": -4.1696,
+    "matches": 805,
+    "wins": 301,
+    "losses": 504,
+    "last_match_date": "2025-10-16"
+  },
+  "anonymo": {
+    "team_name": "anonymo",
+    "rating": 1523.1386,
+    "form": -2.1798,
+    "matches": 273,
+    "wins": 91,
+    "losses": 182,
+    "last_match_date": "2025-10-08"
+  },
+  "genone": {
+    "team_name": "genone",
+    "rating": 1663.7724,
+    "form": -12.8436,
+    "matches": 1008,
+    "wins": 560,
+    "losses": 448,
+    "last_match_date": "2025-10-16"
+  },
+  "drillas": {
+    "team_name": "drillas",
+    "rating": 1498.596,
+    "form": -3.6257,
+    "matches": 49,
+    "wins": 21,
+    "losses": 28,
+    "last_match_date": "2024-11-12"
+  },
+  "gun5": {
+    "team_name": "GUN5",
+    "rating": 1569.4435,
+    "form": -5.7842,
+    "matches": 1694,
+    "wins": 910,
+    "losses": 784,
+    "last_match_date": "2025-10-15"
+  },
+  "cloud9": {
+    "team_name": "cloud9",
+    "rating": 1642.2017,
+    "form": -14.0771,
+    "matches": 84,
+    "wins": 42,
+    "losses": 42,
+    "last_match_date": "2024-12-02"
+  },
+  "alternate attax": {
+    "team_name": "alternate-attax",
+    "rating": 1404.7813,
+    "form": -13.3779,
     "matches": 98,
     "wins": 42,
     "losses": 56,
-    "last_match_date": "2025-10-10"
+    "last_match_date": "2025-05-25"
   },
-  "spirit academy": {
-    "team_name": "Spirit Academy",
-    "rating": 1528.3869,
-    "form": -2.2807,
-    "matches": 154,
-    "wins": 70,
-    "losses": 84,
-    "last_match_date": "2025-10-13"
+  "big": {
+    "team_name": "BIG",
+    "rating": 1478.476,
+    "form": -3.8958,
+    "matches": 1162,
+    "wins": 581,
+    "losses": 581,
+    "last_match_date": "2025-10-04"
+  },
+  "eternal fire": {
+    "team_name": "Eternal Fire",
+    "rating": 1529.5862,
+    "form": -4.5098,
+    "matches": 1232,
+    "wins": 637,
+    "losses": 595,
+    "last_match_date": "2025-10-12"
   },
   "monte": {
     "team_name": "Monte",
-    "rating": 1668.5976,
-    "form": -10.3892,
-    "matches": 371,
-    "wins": 210,
-    "losses": 161,
+    "rating": 1791.9181,
+    "form": -10.9504,
+    "matches": 1694,
+    "wins": 910,
+    "losses": 784,
     "last_match_date": "2025-10-15"
   },
-  "betera": {
-    "team_name": "Betera",
-    "rating": 1485.6228,
-    "form": -10.1003,
-    "matches": 497,
-    "wins": 266,
-    "losses": 231,
-    "last_match_date": "2025-10-15"
+  "passion ua": {
+    "team_name": "Passion UA",
+    "rating": 1944.6365,
+    "form": 3.0158,
+    "matches": 1428,
+    "wins": 812,
+    "losses": 616,
+    "last_match_date": "2025-09-30"
   },
-  "partizan": {
-    "team_name": "Partizan",
-    "rating": 1775.2999,
-    "form": 10.3892,
-    "matches": 420,
-    "wins": 231,
-    "losses": 189,
-    "last_match_date": "2025-10-15"
+  "sampi": {
+    "team_name": "sampi",
+    "rating": 1151.7158,
+    "form": -2.5291,
+    "matches": 63,
+    "wins": 7,
+    "losses": 56,
+    "last_match_date": "2024-12-07"
   },
-  "betclic": {
-    "team_name": "Betclic",
-    "rating": 1414.009,
-    "form": -5.3125,
-    "matches": 280,
-    "wins": 140,
-    "losses": 140,
-    "last_match_date": "2025-10-10"
-  },
-  "metizport": {
-    "team_name": "Metizport",
-    "rating": 1302.4946,
-    "form": -3.4944,
-    "matches": 98,
-    "wins": 28,
-    "losses": 70,
-    "last_match_date": "2025-10-04"
-  },
-  "sashi": {
-    "team_name": "Sashi",
-    "rating": 1476.4068,
-    "form": -8.5665,
-    "matches": 308,
-    "wins": 182,
-    "losses": 126,
+  "eyeballers": {
+    "team_name": "EYEBALLERS",
+    "rating": 1485.4729,
+    "form": -2.7615,
+    "matches": 1281,
+    "wins": 602,
+    "losses": 679,
     "last_match_date": "2025-10-11"
   },
-  "fluxo": {
-    "team_name": "Fluxo",
-    "rating": 1385.9076,
-    "form": -7.0282,
-    "matches": 210,
-    "wins": 70,
-    "losses": 140,
+  "lilmix": {
+    "team_name": "Lilmix",
+    "rating": 1053.5443,
+    "form": -3.2748,
+    "matches": 91,
+    "wins": 7,
+    "losses": 84,
+    "last_match_date": "2025-06-27"
+  },
+  "ex enterprise": {
+    "team_name": "ex-enterprise",
+    "rating": 1617.2397,
+    "form": 5.8375,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2024-10-26"
+  },
+  "hyperspirit": {
+    "team_name": "HyperSpirit",
+    "rating": 1291.0244,
+    "form": -11.0401,
+    "matches": 126,
+    "wins": 42,
+    "losses": 84,
+    "last_match_date": "2025-09-25"
+  },
+  "sinners": {
+    "team_name": "SINNERS",
+    "rating": 1792.0225,
+    "form": -15.1061,
+    "matches": 1701,
+    "wins": 1008,
+    "losses": 693,
     "last_match_date": "2025-10-14"
+  },
+  "wave": {
+    "team_name": "Wave",
+    "rating": 1518.6203,
+    "form": 13.0664,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-08-24"
+  },
+  "reveal": {
+    "team_name": "Reveal",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2024-10-27"
+  },
+  "oneday fe": {
+    "team_name": "oneday-fe",
+    "rating": 1410.9991,
+    "form": -3.2624,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-01-18"
+  },
+  "zero tenacity": {
+    "team_name": "Zero Tenacity",
+    "rating": 1612.0515,
+    "form": -4.6666,
+    "matches": 1694,
+    "wins": 749,
+    "losses": 945,
+    "last_match_date": "2025-10-16"
+  },
+  "shinden": {
+    "team_name": "ShindeN",
+    "rating": 1396.8289,
+    "form": -3.2366,
+    "matches": 1001,
+    "wins": 497,
+    "losses": 504,
+    "last_match_date": "2025-10-15"
+  },
+  "9z academy": {
+    "team_name": "9z Academy",
+    "rating": 1356.6408,
+    "form": -5.0611,
+    "matches": 105,
+    "wins": 56,
+    "losses": 49,
+    "last_match_date": "2025-01-09"
   },
   "players": {
     "team_name": "Players",
-    "rating": 1580.9459,
-    "form": 12.336,
+    "rating": 1544.6648,
+    "form": 12.9831,
+    "matches": 630,
+    "wins": 315,
+    "losses": 315,
+    "last_match_date": "2025-10-13"
+  },
+  "yawara": {
+    "team_name": "Yawara",
+    "rating": 1645.7705,
+    "form": 13.7337,
+    "matches": 875,
+    "wins": 371,
+    "losses": 504,
+    "last_match_date": "2025-10-16"
+  },
+  "amkal": {
+    "team_name": "AMKAL",
+    "rating": 1531.3132,
+    "form": 15.9425,
+    "matches": 1022,
+    "wins": 497,
+    "losses": 525,
+    "last_match_date": "2025-10-15"
+  },
+  "rare atom": {
+    "team_name": "Rare Atom",
+    "rating": 1688.6875,
+    "form": 14.4783,
+    "matches": 1057,
+    "wins": 574,
+    "losses": 483,
+    "last_match_date": "2025-10-16"
+  },
+  "astralis": {
+    "team_name": "Astralis",
+    "rating": 1876.4282,
+    "form": -12.799,
+    "matches": 924,
+    "wins": 483,
+    "losses": 441,
+    "last_match_date": "2025-10-06"
+  },
+  "natus vincere": {
+    "team_name": "Natus Vincere",
+    "rating": 2168.0028,
+    "form": 5.4869,
+    "matches": 770,
+    "wins": 448,
+    "losses": 322,
+    "last_match_date": "2025-10-16"
+  },
+  "mouz": {
+    "team_name": "MOUZ",
+    "rating": 2365.3673,
+    "form": 5.0455,
+    "matches": 966,
+    "wins": 672,
+    "losses": 294,
+    "last_match_date": "2025-10-12"
+  },
+  "faze": {
+    "team_name": "FaZe",
+    "rating": 1914.1962,
+    "form": -8.8305,
+    "matches": 1050,
+    "wins": 560,
+    "losses": 490,
+    "last_match_date": "2025-10-16"
+  },
+  "g2": {
+    "team_name": "G2",
+    "rating": 2017.8638,
+    "form": -10.9111,
+    "matches": 966,
+    "wins": 581,
+    "losses": 385,
+    "last_match_date": "2025-10-08"
+  },
+  "liquid": {
+    "team_name": "Liquid",
+    "rating": 1956.5199,
+    "form": 5.1537,
+    "matches": 882,
+    "wins": 427,
+    "losses": 455,
+    "last_match_date": "2025-10-16"
+  },
+  "spirit": {
+    "team_name": "Spirit",
+    "rating": 2224.2995,
+    "form": -16.7047,
+    "matches": 784,
+    "wins": 469,
+    "losses": 315,
+    "last_match_date": "2025-10-10"
+  },
+  "vitality": {
+    "team_name": "Vitality",
+    "rating": 2341.1321,
+    "form": 12.7804,
+    "matches": 896,
+    "wins": 644,
+    "losses": 252,
+    "last_match_date": "2025-10-12"
+  },
+  "spirit academy": {
+    "team_name": "Spirit Academy",
+    "rating": 1635.1883,
+    "form": -2.3372,
+    "matches": 1064,
+    "wins": 609,
+    "losses": 455,
+    "last_match_date": "2025-10-13"
+  },
+  "mibr academy": {
+    "team_name": "MIBR Academy",
+    "rating": 1325.7709,
+    "form": 13.108,
+    "matches": 427,
+    "wins": 126,
+    "losses": 301,
+    "last_match_date": "2025-10-12"
+  },
+  "bestia academy": {
+    "team_name": "BESTIA Academy",
+    "rating": 1231.2108,
+    "form": -4.913,
+    "matches": 28,
+    "wins": 0,
+    "losses": 28,
+    "last_match_date": "2024-11-20"
+  },
+  "metizport": {
+    "team_name": "Metizport",
+    "rating": 1422.4667,
+    "form": -3.3521,
+    "matches": 1057,
+    "wins": 532,
+    "losses": 525,
+    "last_match_date": "2025-10-04"
+  },
+  "lachampionsliga": {
+    "team_name": "lachampionsliga",
+    "rating": 1362.1047,
+    "form": 14.7913,
+    "matches": 126,
+    "wins": 28,
+    "losses": 98,
+    "last_match_date": "2025-09-08"
+  },
+  "koi": {
+    "team_name": "koi",
+    "rating": 1332.3815,
+    "form": -16.1658,
     "matches": 126,
     "wins": 63,
     "losses": 63,
-    "last_match_date": "2025-10-13"
+    "last_match_date": "2024-12-14"
   },
   "gamehunters": {
     "team_name": "GameHunters",
-    "rating": 1352.1939,
-    "form": -13.4446,
-    "matches": 140,
-    "wins": 56,
-    "losses": 84,
+    "rating": 1319.8418,
+    "form": -13.6195,
+    "matches": 980,
+    "wins": 434,
+    "losses": 546,
     "last_match_date": "2025-10-13"
   },
-  "jersa": {
-    "team_name": "JERSA",
-    "rating": 1113.666,
-    "form": -5.4354,
-    "matches": 70,
+  "1win": {
+    "team_name": "1win",
+    "rating": 1662.5015,
+    "form": 4.1696,
+    "matches": 952,
+    "wins": 476,
+    "losses": 476,
+    "last_match_date": "2025-10-16"
+  },
+  "quazar": {
+    "team_name": "QUAZAR",
+    "rating": 1305.0371,
+    "form": -12.5921,
+    "matches": 63,
+    "wins": 21,
+    "losses": 42,
+    "last_match_date": "2025-09-08"
+  },
+  "leon": {
+    "team_name": "leon",
+    "rating": 1351.2702,
+    "form": -8.4064,
+    "matches": 42,
     "wins": 14,
-    "losses": 56,
-    "last_match_date": "2025-10-08"
+    "losses": 28,
+    "last_match_date": "2025-03-17"
   },
-  "sharks": {
-    "team_name": "Sharks",
-    "rating": 1437.2894,
-    "form": -12.3036,
-    "matches": 217,
-    "wins": 126,
-    "losses": 91,
-    "last_match_date": "2025-10-09"
+  "sensei": {
+    "team_name": "sensei",
+    "rating": 1468.3861,
+    "form": -14.9434,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2024-11-06"
   },
-  "crashers": {
-    "team_name": "Crashers",
-    "rating": 1456.8657,
-    "form": -4.1087,
-    "matches": 182,
-    "wins": 63,
-    "losses": 119,
-    "last_match_date": "2025-10-15"
-  },
-  "galorys": {
-    "team_name": "Galorys",
-    "rating": 1332.6364,
-    "form": -4.6968,
-    "matches": 154,
-    "wins": 56,
-    "losses": 98,
-    "last_match_date": "2025-10-07"
+  "vikings kr": {
+    "team_name": "vikings-kr",
+    "rating": 1597.5275,
+    "form": 5.3822,
+    "matches": 56,
+    "wins": 35,
+    "losses": 21,
+    "last_match_date": "2024-12-20"
   },
   "dusty roots": {
-    "team_name": "Dusty Roots",
-    "rating": 1640.0839,
-    "form": 5.6242,
-    "matches": 189,
-    "wins": 84,
-    "losses": 105,
+    "team_name": "dusty-roots",
+    "rating": 1687.2063,
+    "form": 4.6165,
+    "matches": 749,
+    "wins": 357,
+    "losses": 392,
     "last_match_date": "2025-10-15"
   },
-  "tropa do kingui": {
-    "team_name": "Tropa do KinGui",
-    "rating": 1377.8311,
-    "form": -7.41,
-    "matches": 98,
+  "pain academy": {
+    "team_name": "paiN Academy",
+    "rating": 1351.5092,
+    "form": -2.6801,
+    "matches": 168,
+    "wins": 42,
+    "losses": 126,
+    "last_match_date": "2025-07-27"
+  },
+  "fluffy gangsters": {
+    "team_name": "fluffy-gangsters",
+    "rating": 1244.9896,
+    "form": -7.4095,
+    "matches": 168,
     "wins": 49,
-    "losses": 49,
-    "last_match_date": "2025-10-09"
+    "losses": 119,
+    "last_match_date": "2025-02-11"
   },
-  "underdogs": {
-    "team_name": "UnderDogs",
-    "rating": 1318.0984,
-    "form": -8.6716,
-    "matches": 119,
-    "wins": 35,
-    "losses": 84,
+  "masonic": {
+    "team_name": "masonic",
+    "rating": 1250.2412,
+    "form": 14.6654,
+    "matches": 329,
+    "wins": 126,
+    "losses": 203,
+    "last_match_date": "2025-10-16"
+  },
+  "bounty hunters": {
+    "team_name": "bounty-hunters",
+    "rating": 1647.2254,
+    "form": 18.7914,
+    "matches": 1050,
+    "wins": 455,
+    "losses": 595,
+    "last_match_date": "2025-10-16"
+  },
+  "shimmer": {
+    "team_name": "Shimmer",
+    "rating": 1387.2218,
+    "form": 3.2816,
+    "matches": 280,
+    "wins": 168,
+    "losses": 112,
     "last_match_date": "2025-10-15"
   },
-  "wanted goons": {
-    "team_name": "Wanted Goons",
-    "rating": 1396.4475,
-    "form": -6.7408,
-    "matches": 70,
-    "wins": 35,
-    "losses": 35,
-    "last_match_date": "2025-10-05"
-  },
-  "arrival seven": {
-    "team_name": "Arrival Seven",
-    "rating": 1272.0247,
-    "form": -6.8785,
-    "matches": 42,
+  "arrow": {
+    "team_name": "Arrow",
+    "rating": 1404.839,
+    "form": 16.5659,
+    "matches": 35,
     "wins": 7,
-    "losses": 35,
-    "last_match_date": "2025-10-03"
+    "losses": 28,
+    "last_match_date": "2025-05-24"
   },
-  "boss": {
-    "team_name": "BOSS",
-    "rating": 1663.575,
-    "form": -5.7701,
+  "xperion nxt": {
+    "team_name": "XPERION NXT",
+    "rating": 1402.5985,
+    "form": -16.5659,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-05-24"
+  },
+  "newballs": {
+    "team_name": "newballs",
+    "rating": 1365.6537,
+    "form": -17.6555,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-11-03"
+  },
+  "nitro": {
+    "team_name": "nitro",
+    "rating": 1458.1844,
+    "form": -10.1209,
     "matches": 161,
-    "wins": 98,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
+    "wins": 70,
+    "losses": 91,
+    "last_match_date": "2025-05-23"
   },
-  "take flyte": {
-    "team_name": "Take Flyte",
-    "rating": 1476.72,
-    "form": 12.6257,
-    "matches": 77,
+  "kappa bar": {
+    "team_name": "kappa-bar",
+    "rating": 1322.7577,
+    "form": -9.375,
+    "matches": 42,
+    "wins": 14,
+    "losses": 28,
+    "last_match_date": "2025-06-28"
+  },
+  "joga de terno": {
+    "team_name": "joga-de-terno",
+    "rating": 1378.7701,
+    "form": -7.0188,
+    "matches": 42,
+    "wins": 14,
+    "losses": 28,
+    "last_match_date": "2024-11-26"
+  },
+  "gr": {
+    "team_name": "gr",
+    "rating": 1692.6486,
+    "form": 6.0112,
+    "matches": 42,
     "wins": 35,
-    "losses": 42,
-    "last_match_date": "2025-10-15"
+    "losses": 7,
+    "last_match_date": "2024-11-21"
   },
-  "incontrol": {
-    "team_name": "InControl",
-    "rating": 1422.8897,
-    "form": -12.6257,
+  "betboom": {
+    "team_name": "BetBoom",
+    "rating": 2081.8122,
+    "form": 6.1745,
+    "matches": 1330,
+    "wins": 798,
+    "losses": 532,
+    "last_match_date": "2025-10-13"
+  },
+  "dewa united": {
+    "team_name": "dewa-united",
+    "rating": 1467.1097,
+    "form": -12.5179,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2024-11-07"
+  },
+  "alliance": {
+    "team_name": "Alliance",
+    "rating": 1886.4686,
+    "form": 4.6666,
+    "matches": 1337,
+    "wins": 728,
+    "losses": 609,
+    "last_match_date": "2025-10-16"
+  },
+  "chinggis warriors": {
+    "team_name": "chinggis-warriors",
+    "rating": 1480.3511,
+    "form": -9.536,
+    "matches": 1127,
+    "wins": 574,
+    "losses": 553,
+    "last_match_date": "2025-10-08"
+  },
+  "hype": {
+    "team_name": "hype",
+    "rating": 1421.6661,
+    "form": -10.2071,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-11-08"
+  },
+  "red canids academy": {
+    "team_name": "RED Canids Academy",
+    "rating": 1277.9764,
+    "form": -7.3682,
+    "matches": 63,
+    "wins": 28,
+    "losses": 35,
+    "last_match_date": "2025-08-28"
+  },
+  "allinners": {
+    "team_name": "ALLINNERS",
+    "rating": 1400.4338,
+    "form": -0.6434,
     "matches": 105,
     "wins": 49,
     "losses": 56,
     "last_match_date": "2025-10-15"
   },
-  "nocturnal": {
-    "team_name": "Nocturnal",
-    "rating": 1118.6101,
-    "form": -3.419,
-    "matches": 112,
-    "wins": 21,
-    "losses": 91,
-    "last_match_date": "2025-10-15"
-  },
-  "sparta": {
-    "team_name": "SPARTA",
-    "rating": 1514.2636,
-    "form": -16.1292,
-    "matches": 385,
-    "wins": 161,
-    "losses": 224,
-    "last_match_date": "2025-10-16"
-  },
-  "arcred": {
-    "team_name": "ARCRED",
-    "rating": 1488.0039,
-    "form": -11.5234,
-    "matches": 441,
-    "wins": 175,
-    "losses": 266,
-    "last_match_date": "2025-10-16"
-  },
-  "mindfreak": {
-    "team_name": "Mindfreak",
-    "rating": 1353.8245,
-    "form": -6.0096,
-    "matches": 161,
-    "wins": 77,
-    "losses": 84,
-    "last_match_date": "2025-10-16"
-  },
-  "the huns": {
-    "team_name": "The Huns",
-    "rating": 1704.8262,
-    "form": 9.6288,
-    "matches": 203,
-    "wins": 140,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
-  },
-  "boring players": {
-    "team_name": "BORING PLAYERS",
-    "rating": 1388.0379,
-    "form": -5.6243,
-    "matches": 35,
+  "ak bars": {
+    "team_name": "AK BARS",
+    "rating": 1452.1897,
+    "form": -6.915,
+    "matches": 21,
     "wins": 7,
-    "losses": 28,
-    "last_match_date": "2025-10-06"
+    "losses": 14,
+    "last_match_date": "2025-08-31"
   },
-  "nomads": {
-    "team_name": "NomadS",
-    "rating": 1438.9993,
-    "form": -4.3245,
-    "matches": 112,
-    "wins": 35,
-    "losses": 77,
-    "last_match_date": "2025-10-07"
+  "astralis talent": {
+    "team_name": "astralis-talent",
+    "rating": 1270.6838,
+    "form": -5.6144,
+    "matches": 273,
+    "wins": 98,
+    "losses": 175,
+    "last_match_date": "2025-04-26"
   },
-  "just swing": {
-    "team_name": "Just Swing",
-    "rating": 1597.0208,
-    "form": -14.5909,
-    "matches": 91,
-    "wins": 42,
-    "losses": 49,
-    "last_match_date": "2025-10-09"
-  },
-  "legion": {
-    "team_name": "Legion",
-    "rating": 1281.2314,
-    "form": -6.4303,
-    "matches": 63,
-    "wins": 14,
-    "losses": 49,
-    "last_match_date": "2025-10-07"
-  },
-  "ihc": {
-    "team_name": "IHC",
-    "rating": 1600.9075,
-    "form": 7.6957,
-    "matches": 28,
+  "alter ego": {
+    "team_name": "Alter Ego",
+    "rating": 1535.4981,
+    "form": -4.3772,
+    "matches": 70,
     "wins": 21,
-    "losses": 7,
-    "last_match_date": "2025-10-06"
+    "losses": 49,
+    "last_match_date": "2025-09-16"
+  },
+  "furia": {
+    "team_name": "FURIA",
+    "rating": 2375.8113,
+    "form": 4.2492,
+    "matches": 1085,
+    "wins": 609,
+    "losses": 476,
+    "last_match_date": "2025-10-16"
+  },
+  "bc game": {
+    "team_name": "BC.Game",
+    "rating": 1767.2423,
+    "form": 4.558,
+    "matches": 644,
+    "wins": 287,
+    "losses": 357,
+    "last_match_date": "2025-10-11"
+  },
+  "talon": {
+    "team_name": "talon",
+    "rating": 1491.3458,
+    "form": 13.9531,
+    "matches": 35,
+    "wins": 14,
+    "losses": 21,
+    "last_match_date": "2025-02-25"
   },
   "kr": {
     "team_name": "KR\u00dc",
-    "rating": 1353.0216,
-    "form": -7.6788,
-    "matches": 182,
-    "wins": 91,
-    "losses": 91,
+    "rating": 1351.6599,
+    "form": -8.618,
+    "matches": 833,
+    "wins": 413,
+    "losses": 420,
     "last_match_date": "2025-10-14"
   },
-  "magicos": {
-    "team_name": "MAGICOS",
-    "rating": 1274.7664,
-    "form": -4.8827,
+  "complexity": {
+    "team_name": "complexity",
+    "rating": 1689.0713,
+    "form": -13.66,
+    "matches": 343,
+    "wins": 189,
+    "losses": 154,
+    "last_match_date": "2025-08-08"
+  },
+  "case": {
+    "team_name": "case",
+    "rating": 1306.6667,
+    "form": -13.8677,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2024-11-13"
+  },
+  "norway": {
+    "team_name": "norway",
+    "rating": 1417.0144,
+    "form": -4.8145,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2024-11-15"
+  },
+  "turkey": {
+    "team_name": "turkey",
+    "rating": 1706.0064,
+    "form": 4.8145,
+    "matches": 28,
+    "wins": 28,
+    "losses": 0,
+    "last_match_date": "2024-11-15"
+  },
+  "slovakia": {
+    "team_name": "slovakia",
+    "rating": 1560.5017,
+    "form": -10.2619,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-07-11"
+  },
+  "czech republic": {
+    "team_name": "czech-republic",
+    "rating": 1459.5818,
+    "form": -5.3881,
+    "matches": 28,
+    "wins": 7,
+    "losses": 21,
+    "last_match_date": "2025-07-09"
+  },
+  "serbia": {
+    "team_name": "serbia",
+    "rating": 1592.096,
+    "form": 12.1166,
+    "matches": 42,
+    "wins": 28,
+    "losses": 14,
+    "last_match_date": "2024-11-17"
+  },
+  "kosovo": {
+    "team_name": "kosovo",
+    "rating": 1715.3382,
+    "form": 5.3881,
+    "matches": 28,
+    "wins": 28,
+    "losses": 0,
+    "last_match_date": "2025-07-09"
+  },
+  "latvia": {
+    "team_name": "latvia",
+    "rating": 1467.4692,
+    "form": -12.5316,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2024-11-15"
+  },
+  "kitsune": {
+    "team_name": "Kitsune",
+    "rating": 1321.387,
+    "form": -5.101,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-08-31"
+  },
+  "bcgame": {
+    "team_name": "bcgame",
+    "rating": 1652.6282,
+    "form": -16.4359,
+    "matches": 497,
+    "wins": 280,
+    "losses": 217,
+    "last_match_date": "2025-10-11"
+  },
+  "hungary": {
+    "team_name": "hungary",
+    "rating": 1365.314,
+    "form": -9.7418,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2024-11-15"
+  },
+  "tunisia": {
+    "team_name": "tunisia",
+    "rating": 1596.6273,
+    "form": 12.5316,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2024-11-15"
+  },
+  "gamerlegion": {
+    "team_name": "GamerLegion",
+    "rating": 1928.7535,
+    "form": 12.0753,
+    "matches": 938,
+    "wins": 490,
+    "losses": 448,
+    "last_match_date": "2025-10-14"
+  },
+  "dusty": {
+    "team_name": "DUSTY",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2024-11-16"
+  },
+  "r": {
+    "team_name": "\u00de\u00f3r",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-11-16"
+  },
+  "carnival": {
+    "team_name": "carnival",
+    "rating": 1490.0825,
+    "form": -15.0533,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2024-11-17"
+  },
+  "kazakhstan": {
+    "team_name": "kazakhstan",
+    "rating": 1371.7053,
+    "form": -16.7927,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-11-16"
+  },
+  "bad news chickens": {
+    "team_name": "bad-news-chickens",
+    "rating": 1529.5151,
+    "form": -10.903,
+    "matches": 77,
+    "wins": 42,
+    "losses": 35,
+    "last_match_date": "2025-01-30"
+  },
+  "tropa do taco": {
+    "team_name": "tropa-do-taco",
+    "rating": 1799.9473,
+    "form": 7.2375,
+    "matches": 56,
+    "wins": 49,
+    "losses": 7,
+    "last_match_date": "2025-01-19"
+  },
+  "patins da ferrari": {
+    "team_name": "patins-da-ferrari",
+    "rating": 1508.2701,
+    "form": -6.7215,
     "matches": 84,
     "wins": 28,
     "losses": 56,
+    "last_match_date": "2025-01-31"
+  },
+  "velox": {
+    "team_name": "velox",
+    "rating": 1259.2807,
+    "form": -10.7768,
+    "matches": 119,
+    "wins": 35,
+    "losses": 84,
+    "last_match_date": "2025-04-24"
+  },
+  "catevil": {
+    "team_name": "catevil",
+    "rating": 1473.2461,
+    "form": -8.2237,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2024-12-06"
+  },
+  "2070": {
+    "team_name": "2070",
+    "rating": 1420.3458,
+    "form": -6.4907,
+    "matches": 175,
+    "wins": 42,
+    "losses": 133,
+    "last_match_date": "2025-05-15"
+  },
+  "just swing": {
+    "team_name": "Just Swing",
+    "rating": 1554.2966,
+    "form": -14.1448,
+    "matches": 525,
+    "wins": 245,
+    "losses": 280,
+    "last_match_date": "2025-10-09"
+  },
+  "virtuspro": {
+    "team_name": "virtuspro",
+    "rating": 1878.5412,
+    "form": -11.2192,
+    "matches": 343,
+    "wins": 161,
+    "losses": 182,
+    "last_match_date": "2025-10-16"
+  },
+  "betclic": {
+    "team_name": "Betclic",
+    "rating": 1561.4165,
+    "form": -2.2197,
+    "matches": 1232,
+    "wins": 602,
+    "losses": 630,
     "last_match_date": "2025-10-10"
   },
-  "3dmax academy": {
-    "team_name": "3DMAX Academy",
+  "bebold": {
+    "team_name": "bebold",
+    "rating": 1215.3011,
+    "form": -10.0974,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2024-12-20"
+  },
+  "brute": {
+    "team_name": "BRUTE",
+    "rating": 1349.0441,
+    "form": -4.4251,
+    "matches": 252,
+    "wins": 56,
+    "losses": 196,
+    "last_match_date": "2025-10-11"
+  },
+  "akimbo": {
+    "team_name": "akimbo",
+    "rating": 1433.7497,
+    "form": -14.2999,
+    "matches": 434,
+    "wins": 168,
+    "losses": 266,
+    "last_match_date": "2025-09-12"
+  },
+  "revenge nation": {
+    "team_name": "revenge-nation",
+    "rating": 1411.7357,
+    "form": -11.4608,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-11-23"
+  },
+  "tnl": {
+    "team_name": "tnl",
+    "rating": 1688.6979,
+    "form": -14.0409,
+    "matches": 707,
+    "wins": 462,
+    "losses": 245,
+    "last_match_date": "2025-09-21"
+  },
+  "kubix": {
+    "team_name": "kubix",
+    "rating": 1792.3935,
+    "form": 8.5113,
+    "matches": 273,
+    "wins": 161,
+    "losses": 112,
+    "last_match_date": "2025-06-08"
+  },
+  "partizan": {
+    "team_name": "Partizan",
+    "rating": 1885.2473,
+    "form": 10.9504,
+    "matches": 1750,
+    "wins": 882,
+    "losses": 868,
+    "last_match_date": "2025-10-15"
+  },
+  "lazer cats": {
+    "team_name": "Lazer Cats",
+    "rating": 1328.793,
+    "form": -7.734,
+    "matches": 182,
+    "wins": 49,
+    "losses": 133,
+    "last_match_date": "2025-09-09"
+  },
+  "nuclear tigeres": {
+    "team_name": "Nuclear TigeRES",
+    "rating": 1496.0665,
+    "form": -16.3719,
+    "matches": 371,
+    "wins": 175,
+    "losses": 196,
+    "last_match_date": "2025-10-15"
+  },
+  "forze reload": {
+    "team_name": "FORZE Reload",
+    "rating": 1346.9321,
+    "form": -3.6123,
+    "matches": 980,
+    "wins": 427,
+    "losses": 553,
+    "last_match_date": "2025-10-10"
+  },
+  "nomads": {
+    "team_name": "NomadS",
+    "rating": 1457.3896,
+    "form": -2.3887,
+    "matches": 679,
+    "wins": 266,
+    "losses": 413,
+    "last_match_date": "2025-10-07"
+  },
+  "sggt": {
+    "team_name": "sggt",
+    "rating": 1308.1864,
+    "form": -4.9728,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2024-12-05"
+  },
+  "take flyte": {
+    "team_name": "Take Flyte",
+    "rating": 1417.2013,
+    "form": 12.1505,
+    "matches": 245,
+    "wins": 77,
+    "losses": 168,
+    "last_match_date": "2025-10-15"
+  },
+  "fluffy aimers": {
+    "team_name": "fluffy-aimers",
+    "rating": 1403.5388,
+    "form": -12.9307,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2024-12-14"
+  },
+  "undone": {
+    "team_name": "undone",
+    "rating": 1699.3972,
+    "form": 2.19,
+    "matches": 42,
+    "wins": 35,
+    "losses": 7,
+    "last_match_date": "2024-12-14"
+  },
+  "nii kerge": {
+    "team_name": "Nii Kerge",
+    "rating": 1481.3797,
+    "form": -13.0664,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-04-27"
+  },
+  "m1z": {
+    "team_name": "M1Z",
+    "rating": 1499.1604,
+    "form": 19.8422,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-07-20"
+  },
+  "dash": {
+    "team_name": "dash",
+    "rating": 1439.9967,
+    "form": -7.9143,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2024-12-09"
+  },
+  "wanted goons": {
+    "team_name": "Wanted Goons",
+    "rating": 1317.5916,
+    "form": -6.748,
+    "matches": 259,
+    "wins": 91,
+    "losses": 168,
+    "last_match_date": "2025-10-05"
+  },
+  "jijiehao": {
+    "team_name": "jijiehao",
+    "rating": 1658.8602,
+    "form": -6.9367,
+    "matches": 868,
+    "wins": 462,
+    "losses": 406,
+    "last_match_date": "2025-10-09"
+  },
+  "incontrol": {
+    "team_name": "incontrol",
+    "rating": 1352.1641,
+    "form": -12.1505,
+    "matches": 546,
+    "wins": 238,
+    "losses": 308,
+    "last_match_date": "2025-10-15"
+  },
+  "betera": {
+    "team_name": "Betera",
+    "rating": 1574.8105,
+    "form": -11.7688,
+    "matches": 1162,
+    "wins": 595,
+    "losses": 567,
+    "last_match_date": "2025-10-15"
+  },
+  "lag": {
+    "team_name": "LAG",
+    "rating": 1527.1953,
+    "form": 3.3988,
+    "matches": 434,
+    "wins": 203,
+    "losses": 231,
+    "last_match_date": "2025-10-13"
+  },
+  "alter iron": {
+    "team_name": "alter-iron",
+    "rating": 1501.6519,
+    "form": -16.4926,
+    "matches": 105,
+    "wins": 70,
+    "losses": 35,
+    "last_match_date": "2025-02-09"
+  },
+  "victores sumus": {
+    "team_name": "victores-sumus",
+    "rating": 1142.3946,
+    "form": -4.6035,
+    "matches": 119,
+    "wins": 21,
+    "losses": 98,
+    "last_match_date": "2025-08-24"
+  },
+  "aimclub": {
+    "team_name": "aimclub",
+    "rating": 1448.4785,
+    "form": -9.214,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-08-29"
+  },
+  "fake do biru": {
+    "team_name": "Fake do Biru",
+    "rating": 1365.0087,
+    "form": 10.8095,
+    "matches": 63,
+    "wins": 21,
+    "losses": 42,
+    "last_match_date": "2025-10-15"
+  },
+  "k27": {
+    "team_name": "K27",
+    "rating": 1534.2706,
+    "form": -7.1385,
+    "matches": 581,
+    "wins": 280,
+    "losses": 301,
+    "last_match_date": "2025-10-01"
+  },
+  "megoshort": {
+    "team_name": "megoshort",
+    "rating": 1167.6667,
+    "form": -8.1607,
+    "matches": 63,
+    "wins": 14,
+    "losses": 49,
+    "last_match_date": "2025-09-06"
+  },
+  "los kogutos": {
+    "team_name": "los-kogutos",
+    "rating": 1253.5889,
+    "form": -14.0307,
+    "matches": 49,
+    "wins": 14,
+    "losses": 35,
+    "last_match_date": "2025-07-10"
+  },
+  "eruption": {
+    "team_name": "Eruption",
+    "rating": 1394.1949,
+    "form": -12.5498,
+    "matches": 532,
+    "wins": 287,
+    "losses": 245,
+    "last_match_date": "2025-10-07"
+  },
+  "cs2news": {
+    "team_name": "cs2news",
+    "rating": 1447.1052,
+    "form": -7.0628,
+    "matches": 35,
+    "wins": 14,
+    "losses": 21,
+    "last_match_date": "2025-02-12"
+  },
+  "badguys": {
+    "team_name": "badguys",
+    "rating": 1435.9507,
+    "form": -8.4201,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-01-09"
+  },
+  "gateron": {
+    "team_name": "GATERON",
+    "rating": 1263.3567,
+    "form": -12.1766,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-05-12"
+  },
+  "semperfi": {
+    "team_name": "SemperFi",
+    "rating": 1985.9892,
+    "form": 0.9755,
+    "matches": 665,
+    "wins": 483,
+    "losses": 182,
+    "last_match_date": "2025-10-15"
+  },
+  "oni": {
+    "team_name": "oni",
+    "rating": 1445.3458,
+    "form": -7.244,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-01-14"
+  },
+  "mythic": {
+    "team_name": "mythic",
+    "rating": 1220.5015,
+    "form": -3.3077,
+    "matches": 217,
+    "wins": 77,
+    "losses": 140,
+    "last_match_date": "2025-10-09"
+  },
+  "aether": {
+    "team_name": "Aether",
+    "rating": 1677.3476,
+    "form": 8.5016,
+    "matches": 252,
+    "wins": 105,
+    "losses": 147,
+    "last_match_date": "2025-09-17"
+  },
+  "gtz": {
+    "team_name": "gtz",
+    "rating": 1532.3256,
+    "form": 12.1319,
+    "matches": 287,
+    "wins": 105,
+    "losses": 182,
+    "last_match_date": "2025-04-18"
+  },
+  "xo": {
+    "team_name": "xo",
+    "rating": 1682.2346,
+    "form": 5.8965,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-01-19"
+  },
+  "revel": {
+    "team_name": "Revel",
+    "rating": 1228.4659,
+    "form": -9.5716,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-03-01"
+  },
+  "esc": {
+    "team_name": "ESC",
+    "rating": 1928.1182,
+    "form": 5.8126,
+    "matches": 1127,
+    "wins": 679,
+    "losses": 448,
+    "last_match_date": "2025-10-15"
+  },
+  "harizma": {
+    "team_name": "harizma",
+    "rating": 1728.2499,
+    "form": 6.3424,
+    "matches": 224,
+    "wins": 119,
+    "losses": 105,
+    "last_match_date": "2025-04-02"
+  },
+  "the": {
+    "team_name": "THE",
+    "rating": 1556.3658,
+    "form": -7.7585,
+    "matches": 287,
+    "wins": 147,
+    "losses": 140,
+    "last_match_date": "2025-09-29"
+  },
+  "the qube": {
+    "team_name": "The QUBE",
+    "rating": 1448.4603,
+    "form": -8.818,
+    "matches": 392,
+    "wins": 168,
+    "losses": 224,
+    "last_match_date": "2025-10-01"
+  },
+  "fengda": {
+    "team_name": "FengDa",
+    "rating": 1679.6165,
+    "form": -14.4783,
+    "matches": 532,
+    "wins": 224,
+    "losses": 308,
+    "last_match_date": "2025-10-16"
+  },
+  "rooster": {
+    "team_name": "Rooster",
+    "rating": 1613.9205,
+    "form": 4.7904,
+    "matches": 651,
+    "wins": 350,
+    "losses": 301,
+    "last_match_date": "2025-10-16"
+  },
+  "havu": {
+    "team_name": "havu",
+    "rating": 1377.3308,
+    "form": -15.7556,
+    "matches": 126,
+    "wins": 63,
+    "losses": 63,
+    "last_match_date": "2025-09-29"
+  },
+  "uno mille": {
+    "team_name": "uno-mille",
+    "rating": 1213.7575,
+    "form": -4.6514,
+    "matches": 231,
+    "wins": 91,
+    "losses": 140,
+    "last_match_date": "2025-05-06"
+  },
+  "mantra": {
+    "team_name": "mantra",
+    "rating": 1385.2315,
+    "form": -14.0017,
+    "matches": 154,
+    "wins": 70,
+    "losses": 84,
+    "last_match_date": "2025-05-01"
+  },
+  "72c": {
+    "team_name": "72c",
+    "rating": 1239.7282,
+    "form": -9.077,
+    "matches": 189,
+    "wins": 70,
+    "losses": 119,
+    "last_match_date": "2025-06-08"
+  },
+  "bad news capybaras": {
+    "team_name": "bad-news-capybaras",
+    "rating": 1506.9869,
+    "form": -9.8214,
+    "matches": 252,
+    "wins": 112,
+    "losses": 140,
+    "last_match_date": "2025-04-22"
+  },
+  "regain": {
+    "team_name": "regain",
+    "rating": 1445.6741,
+    "form": -7.102,
+    "matches": 217,
+    "wins": 91,
+    "losses": 126,
+    "last_match_date": "2025-10-15"
+  },
+  "leo": {
+    "team_name": "Leo",
+    "rating": 1359.2149,
+    "form": -5.8746,
+    "matches": 917,
+    "wins": 476,
+    "losses": 441,
+    "last_match_date": "2025-10-14"
+  },
+  "chicken coop": {
+    "team_name": "chicken-coop",
+    "rating": 1336.7435,
+    "form": -5.0185,
+    "matches": 364,
+    "wins": 119,
+    "losses": 245,
+    "last_match_date": "2025-09-06"
+  },
+  "aetheris": {
+    "team_name": "aetheris",
+    "rating": 1452.0187,
+    "form": -13.5369,
+    "matches": 84,
+    "wins": 35,
+    "losses": 49,
+    "last_match_date": "2025-03-07"
+  },
+  "getting info": {
+    "team_name": "getting-info",
+    "rating": 1888.3432,
+    "form": 5.0821,
+    "matches": 728,
+    "wins": 392,
+    "losses": 336,
+    "last_match_date": "2025-10-15"
+  },
+  "iberian soul": {
+    "team_name": "iberian-soul",
+    "rating": 2090.1108,
+    "form": 8.4163,
+    "matches": 609,
+    "wins": 371,
+    "losses": 238,
+    "last_match_date": "2025-08-17"
+  },
+  "chimera": {
+    "team_name": "chimera",
+    "rating": 1395.5969,
+    "form": -10.9556,
+    "matches": 182,
+    "wins": 56,
+    "losses": 126,
+    "last_match_date": "2025-05-06"
+  },
+  "mcs": {
+    "team_name": "mcs",
+    "rating": 1380.7737,
+    "form": -10.9534,
+    "matches": 63,
+    "wins": 21,
+    "losses": 42,
+    "last_match_date": "2025-03-07"
+  },
+  "chill guys": {
+    "team_name": "chill-guys",
+    "rating": 1470.0767,
+    "form": -5.6935,
+    "matches": 119,
+    "wins": 63,
+    "losses": 56,
+    "last_match_date": "2025-03-08"
+  },
+  "marsborne": {
+    "team_name": "marsborne",
+    "rating": 1902.364,
+    "form": 2.309,
+    "matches": 980,
+    "wins": 539,
+    "losses": 441,
+    "last_match_date": "2025-10-14"
+  },
+  "gameagents": {
+    "team_name": "gameagents",
+    "rating": 1474.1909,
+    "form": -9.133,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-02-26"
+  },
+  "vagrants": {
+    "team_name": "vagrants",
+    "rating": 1419.1624,
+    "form": 7.7692,
+    "matches": 280,
+    "wins": 126,
+    "losses": 154,
+    "last_match_date": "2025-06-05"
+  },
+  "ghost": {
+    "team_name": "Ghost",
+    "rating": 1261.2424,
+    "form": -8.0943,
+    "matches": 161,
+    "wins": 49,
+    "losses": 112,
+    "last_match_date": "2025-10-15"
+  },
+  "eco warriors": {
+    "team_name": "eco-warriors",
+    "rating": 1463.1358,
+    "form": -7.7778,
+    "matches": 91,
+    "wins": 28,
+    "losses": 63,
+    "last_match_date": "2025-06-15"
+  },
+  "adalyamigos": {
+    "team_name": "adalyamigos",
+    "rating": 1418.0995,
+    "form": -4.9008,
+    "matches": 63,
+    "wins": 21,
+    "losses": 42,
+    "last_match_date": "2025-03-11"
+  },
+  "elevate": {
+    "team_name": "elevate",
+    "rating": 1602.7724,
+    "form": 3.3072,
+    "matches": 182,
+    "wins": 91,
+    "losses": 91,
+    "last_match_date": "2025-07-25"
+  },
+  "vantage": {
+    "team_name": "Vantage",
+    "rating": 1402.308,
+    "form": -8.1156,
+    "matches": 154,
+    "wins": 77,
+    "losses": 77,
+    "last_match_date": "2025-10-04"
+  },
+  "swingers": {
+    "team_name": "swingers",
+    "rating": 1489.4284,
+    "form": -7.0377,
+    "matches": 315,
+    "wins": 140,
+    "losses": 175,
+    "last_match_date": "2025-05-23"
+  },
+  "galorys": {
+    "team_name": "Galorys",
+    "rating": 1392.2632,
+    "form": -5.1335,
+    "matches": 392,
+    "wins": 168,
+    "losses": 224,
+    "last_match_date": "2025-10-07"
+  },
+  "alaska": {
+    "team_name": "alaska",
+    "rating": 1273.3716,
+    "form": 22.2656,
+    "matches": 91,
+    "wins": 21,
+    "losses": 70,
+    "last_match_date": "2025-04-12"
+  },
+  "tsunami": {
+    "team_name": "tsunami",
+    "rating": 1239.8289,
+    "form": -12.5218,
+    "matches": 98,
+    "wins": 35,
+    "losses": 63,
+    "last_match_date": "2025-07-18"
+  },
+  "underground": {
+    "team_name": "Underground",
+    "rating": 1300.2192,
+    "form": -4.3664,
+    "matches": 189,
+    "wins": 70,
+    "losses": 119,
+    "last_match_date": "2025-09-27"
+  },
+  "dxa": {
+    "team_name": "DXA",
+    "rating": 1315.3074,
+    "form": -4.0119,
+    "matches": 49,
+    "wins": 14,
+    "losses": 35,
+    "last_match_date": "2025-07-11"
+  },
+  "fated rise": {
+    "team_name": "fated-rise",
+    "rating": 1549.4661,
+    "form": -15.0222,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-02-10"
+  },
+  "ur": {
+    "team_name": "ur",
+    "rating": 1594.9841,
+    "form": -4.946,
+    "matches": 126,
+    "wins": 63,
+    "losses": 63,
+    "last_match_date": "2025-09-17"
+  },
+  "hesta": {
+    "team_name": "Hesta",
+    "rating": 1446.6655,
+    "form": -4.8379,
+    "matches": 343,
+    "wins": 112,
+    "losses": 231,
+    "last_match_date": "2025-09-14"
+  },
+  "exceritus": {
+    "team_name": "exceritus",
+    "rating": 1575.9484,
+    "form": -6.3647,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-02-13"
+  },
+  "baks": {
+    "team_name": "BAKS",
+    "rating": 1444.533,
+    "form": -8.5384,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-06-02"
+  },
+  "ruby": {
+    "team_name": "RUBY",
+    "rating": 1758.5797,
+    "form": -15.6566,
+    "matches": 1400,
+    "wins": 742,
+    "losses": 658,
+    "last_match_date": "2025-10-16"
+  },
+  "familia maquininha": {
+    "team_name": "familia-maquininha",
+    "rating": 1416.0918,
+    "form": -10.9089,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-02-16"
+  },
+  "phantom": {
+    "team_name": "Phantom",
+    "rating": 1480.8731,
+    "form": -17.1274,
+    "matches": 196,
+    "wins": 84,
+    "losses": 112,
+    "last_match_date": "2025-10-09"
+  },
+  "justice for tomorrow": {
+    "team_name": "justice-for-tomorrow",
+    "rating": 1197.6433,
+    "form": -12.3243,
+    "matches": 77,
+    "wins": 21,
+    "losses": 56,
+    "last_match_date": "2025-04-02"
+  },
+  "floripa stars": {
+    "team_name": "floripa-stars",
+    "rating": 1540.3514,
+    "form": 15.1682,
+    "matches": 182,
+    "wins": 84,
+    "losses": 98,
+    "last_match_date": "2025-04-09"
+  },
+  "adventurers": {
+    "team_name": "adventurers",
+    "rating": 1452.7378,
+    "form": -9.6263,
+    "matches": 84,
+    "wins": 42,
+    "losses": 42,
+    "last_match_date": "2025-04-04"
+  },
+  "tricked": {
+    "team_name": "Tricked",
+    "rating": 1369.3378,
+    "form": -13.0089,
+    "matches": 896,
+    "wins": 413,
+    "losses": 483,
+    "last_match_date": "2025-10-10"
+  },
+  "basement boys": {
+    "team_name": "BASEMENT BOYS",
+    "rating": 1626.196,
+    "form": -10.1586,
+    "matches": 154,
+    "wins": 63,
+    "losses": 91,
+    "last_match_date": "2025-09-28"
+  },
+  "inner circle": {
+    "team_name": "Inner Circle",
+    "rating": 1871.354,
+    "form": -4.958,
+    "matches": 427,
+    "wins": 231,
+    "losses": 196,
+    "last_match_date": "2025-10-12"
+  },
+  "al ittihad": {
+    "team_name": "Al-Ittihad",
+    "rating": 1341.2496,
+    "form": -4.1476,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-02-26"
+  },
+  "change the game": {
+    "team_name": "Change The Game",
+    "rating": 1338.8236,
+    "form": -10.9937,
+    "matches": 112,
+    "wins": 28,
+    "losses": 84,
+    "last_match_date": "2025-10-03"
+  },
+  "super evil gang": {
+    "team_name": "super-evil-gang",
+    "rating": 1367.8352,
+    "form": -11.0998,
+    "matches": 189,
+    "wins": 77,
+    "losses": 112,
+    "last_match_date": "2025-06-09"
+  },
+  "brave bears": {
+    "team_name": "Brave Bears",
+    "rating": 1196.3431,
+    "form": -3.2063,
+    "matches": 35,
+    "wins": 0,
+    "losses": 35,
+    "last_match_date": "2025-04-11"
+  },
+  "shika": {
+    "team_name": "shika",
+    "rating": 1379.8739,
+    "form": -0.8309,
+    "matches": 63,
+    "wins": 21,
+    "losses": 42,
+    "last_match_date": "2025-05-17"
+  },
+  "big w": {
+    "team_name": "big-w",
+    "rating": 1371.5166,
+    "form": -16.8194,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-02-28"
+  },
+  "amped": {
+    "team_name": "Amped",
+    "rating": 1413.9647,
+    "form": -11.178,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-03-01"
+  },
+  "bluejays": {
+    "team_name": "bluejays",
+    "rating": 1929.756,
+    "form": 9.9859,
+    "matches": 476,
+    "wins": 280,
+    "losses": 196,
+    "last_match_date": "2025-09-02"
+  },
+  "bad news eagles": {
+    "team_name": "bad-news-eagles",
+    "rating": 1462.5637,
+    "form": -7.0109,
+    "matches": 42,
+    "wins": 14,
+    "losses": 28,
+    "last_match_date": "2025-06-01"
+  },
+  "fisher college": {
+    "team_name": "fisher-college",
+    "rating": 1214.3899,
+    "form": -1.8232,
+    "matches": 231,
+    "wins": 77,
+    "losses": 154,
+    "last_match_date": "2025-09-13"
+  },
+  "immigrants peek": {
+    "team_name": "immigrants-peek",
+    "rating": 1431.2794,
+    "form": -12.9163,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-03-08"
+  },
+  "marca registrada": {
+    "team_name": "marca-registrada",
+    "rating": 1327.4429,
+    "form": -5.6541,
+    "matches": 119,
+    "wins": 42,
+    "losses": 77,
+    "last_match_date": "2025-08-14"
+  },
+  "nutorious": {
+    "team_name": "NuTorious",
+    "rating": 1253.7485,
+    "form": -5.7644,
+    "matches": 105,
+    "wins": 28,
+    "losses": 77,
+    "last_match_date": "2025-10-08"
+  },
+  "seoul": {
+    "team_name": "seoul",
+    "rating": 1267.2918,
+    "form": -13.5554,
+    "matches": 28,
+    "wins": 7,
+    "losses": 21,
+    "last_match_date": "2025-07-11"
+  },
+  "only one word": {
+    "team_name": "only-one-word",
+    "rating": 1296.513,
+    "form": -14.6625,
+    "matches": 154,
+    "wins": 56,
+    "losses": 98,
+    "last_match_date": "2025-05-02"
+  },
+  "dogevil": {
+    "team_name": "dogevil",
+    "rating": 1523.4052,
+    "form": -10.9205,
+    "matches": 77,
+    "wins": 42,
+    "losses": 35,
+    "last_match_date": "2025-05-17"
+  },
+  "tropa do kingui": {
+    "team_name": "Tropa do KinGui",
+    "rating": 1336.1339,
+    "form": -5.7283,
+    "matches": 203,
+    "wins": 91,
+    "losses": 112,
+    "last_match_date": "2025-10-09"
+  },
+  "w7m": {
+    "team_name": "w7m",
+    "rating": 1522.5248,
+    "form": -6.5488,
+    "matches": 84,
+    "wins": 35,
+    "losses": 49,
+    "last_match_date": "2025-05-25"
+  },
+  "2game": {
+    "team_name": "2game",
+    "rating": 1592.1357,
+    "form": 5.5851,
+    "matches": 371,
+    "wins": 189,
+    "losses": 182,
+    "last_match_date": "2025-10-09"
+  },
+  "wildcard academy": {
+    "team_name": "Wildcard Academy",
+    "rating": 1470.3341,
+    "form": 18.4828,
+    "matches": 420,
+    "wins": 231,
+    "losses": 189,
+    "last_match_date": "2025-10-16"
+  },
+  "prasso": {
+    "team_name": "prasso",
+    "rating": 1465.5863,
+    "form": -8.3748,
+    "matches": 42,
+    "wins": 14,
+    "losses": 28,
+    "last_match_date": "2025-03-29"
+  },
+  "roler coaster": {
+    "team_name": "roler-coaster",
+    "rating": 1516.9174,
+    "form": -7.3745,
+    "matches": 70,
+    "wins": 28,
+    "losses": 42,
+    "last_match_date": "2025-06-20"
+  },
+  "flamengo": {
+    "team_name": "flamengo",
+    "rating": 1739.1632,
+    "form": -9.4793,
+    "matches": 336,
+    "wins": 196,
+    "losses": 140,
+    "last_match_date": "2025-08-27"
+  },
+  "amrica": {
+    "team_name": "amrica",
+    "rating": 1593.1222,
+    "form": 9.4401,
+    "matches": 98,
+    "wins": 42,
+    "losses": 56,
+    "last_match_date": "2025-05-31"
+  },
+  "wildlotus": {
+    "team_name": "wildlotus",
+    "rating": 1602.5484,
+    "form": 12.8775,
+    "matches": 196,
+    "wins": 105,
+    "losses": 91,
+    "last_match_date": "2025-10-06"
+  },
+  "garden garage": {
+    "team_name": "garden-garage",
+    "rating": 1609.599,
+    "form": 4.0436,
+    "matches": 28,
+    "wins": 21,
+    "losses": 7,
+    "last_match_date": "2025-03-24"
+  },
+  "sparta": {
+    "team_name": "SPARTA",
+    "rating": 1568.8602,
+    "form": -15.7867,
+    "matches": 770,
+    "wins": 294,
+    "losses": 476,
+    "last_match_date": "2025-10-16"
+  },
+  "benched": {
+    "team_name": "benched",
+    "rating": 1477.8134,
+    "form": -6.7207,
+    "matches": 49,
+    "wins": 21,
+    "losses": 28,
+    "last_match_date": "2025-05-29"
+  },
+  "mercenaires": {
+    "team_name": "mercenaires",
+    "rating": 1291.8707,
+    "form": -6.9916,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-04-04"
+  },
+  "anything else": {
+    "team_name": "anything else",
+    "rating": 1408.7287,
+    "form": -1.535,
+    "matches": 112,
+    "wins": 56,
+    "losses": 56,
+    "last_match_date": "2025-10-13"
+  },
+  "xi": {
+    "team_name": "XI",
+    "rating": 1123.4006,
+    "form": -13.1002,
+    "matches": 154,
+    "wins": 35,
+    "losses": 119,
+    "last_match_date": "2025-09-28"
+  },
+  "nevermore": {
+    "team_name": "nevermore",
+    "rating": 1516.0131,
+    "form": -14.4665,
+    "matches": 35,
+    "wins": 21,
+    "losses": 14,
+    "last_match_date": "2025-04-01"
+  },
+  "virtual cottage": {
+    "team_name": "virtual-cottage",
+    "rating": 1563.9393,
+    "form": 8.4064,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-03-17"
+  },
+  "spray jutsu": {
+    "team_name": "spray-jutsu",
+    "rating": 1442.2554,
+    "form": -7.6316,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-03-18"
+  },
+  "bounty hunters fe": {
+    "team_name": "bounty-hunters-fe",
+    "rating": 1509.5932,
+    "form": 13.4005,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-04-11"
+  },
+  "mega juners": {
+    "team_name": "mega-juners",
+    "rating": 1400.975,
+    "form": -10.4599,
+    "matches": 28,
+    "wins": 7,
+    "losses": 21,
+    "last_match_date": "2025-04-11"
+  },
+  "supernova comets": {
+    "team_name": "supernova-comets",
+    "rating": 1214.9915,
+    "form": -7.0741,
+    "matches": 126,
+    "wins": 42,
+    "losses": 84,
+    "last_match_date": "2025-08-08"
+  },
+  "skyfury": {
+    "team_name": "SKYFURY",
+    "rating": 1384.4926,
+    "form": -6.2151,
+    "matches": 161,
+    "wins": 84,
+    "losses": 77,
+    "last_match_date": "2025-09-10"
+  },
+  "ninja": {
+    "team_name": "ninja",
+    "rating": 1434.1,
+    "form": -4.5646,
+    "matches": 98,
+    "wins": 42,
+    "losses": 56,
+    "last_match_date": "2025-05-08"
+  },
+  "ex talon": {
+    "team_name": "ex-talon",
+    "rating": 1495.1993,
+    "form": 15.3713,
+    "matches": 105,
+    "wins": 49,
+    "losses": 56,
+    "last_match_date": "2025-08-12"
+  },
+  "ghoulsw": {
+    "team_name": "GhoulsW",
+    "rating": 1609.4242,
+    "form": 5.2414,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-03-24"
+  },
+  "worms": {
+    "team_name": "Worms",
+    "rating": 1484.4558,
+    "form": 8.4244,
+    "matches": 91,
+    "wins": 42,
+    "losses": 49,
+    "last_match_date": "2025-04-09"
+  },
+  "lfo 4": {
+    "team_name": "lfo-4",
+    "rating": 1509.847,
+    "form": -6.5929,
+    "matches": 112,
+    "wins": 63,
+    "losses": 49,
+    "last_match_date": "2025-05-07"
+  },
+  "aka hero kajo": {
+    "team_name": "AKA HERO KAJO",
+    "rating": 1208.418,
+    "form": -2.4576,
+    "matches": 70,
+    "wins": 14,
+    "losses": 56,
+    "last_match_date": "2025-10-09"
+  },
+  "black mold": {
+    "team_name": "Black Mold",
+    "rating": 1389.362,
+    "form": -12.9648,
+    "matches": 84,
+    "wins": 28,
+    "losses": 56,
+    "last_match_date": "2025-10-02"
+  },
+  "steel helmet": {
+    "team_name": "Steel Helmet",
+    "rating": 1326.5087,
+    "form": -4.5457,
+    "matches": 42,
+    "wins": 7,
+    "losses": 35,
+    "last_match_date": "2025-05-13"
+  },
+  "flshbck": {
+    "team_name": "flshbck",
+    "rating": 1471.3104,
+    "form": 10.1396,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-04-20"
+  },
+  "novaq": {
+    "team_name": "NOVAQ",
+    "rating": 1543.536,
+    "form": 10.441,
+    "matches": 420,
+    "wins": 175,
+    "losses": 245,
+    "last_match_date": "2025-10-16"
+  },
+  "scarx": {
+    "team_name": "ScarX",
+    "rating": 1267.9054,
+    "form": -12.2668,
+    "matches": 91,
+    "wins": 28,
+    "losses": 63,
+    "last_match_date": "2025-10-06"
+  },
+  "martians": {
+    "team_name": "Martians",
+    "rating": 1553.9642,
+    "form": 11.1469,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-03-29"
+  },
+  "burn": {
+    "team_name": "BURN",
+    "rating": 1477.2537,
+    "form": -9.3353,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-07-09"
+  },
+  "x7": {
+    "team_name": "X7",
+    "rating": 1578.8028,
+    "form": 7.4286,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-10-02"
+  },
+  "lumen fe": {
+    "team_name": "lumen-fe",
+    "rating": 1576.561,
+    "form": 6.4974,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-04-11"
+  },
+  "vp prodigy": {
+    "team_name": "VP.Prodigy",
+    "rating": 1484.0085,
+    "form": 11.2517,
+    "matches": 105,
+    "wins": 56,
+    "losses": 49,
+    "last_match_date": "2025-10-07"
+  },
+  "vpprodigy": {
+    "team_name": "vpprodigy",
+    "rating": 1345.4266,
+    "form": -9.6323,
+    "matches": 112,
+    "wins": 42,
+    "losses": 70,
+    "last_match_date": "2025-10-07"
+  },
+  "young ninjas": {
+    "team_name": "young-ninjas",
+    "rating": 1368.3599,
+    "form": -12.7855,
+    "matches": 301,
+    "wins": 147,
+    "losses": 154,
+    "last_match_date": "2025-09-09"
+  },
+  "nomercy fe": {
+    "team_name": "nomercy-fe",
+    "rating": 1359.5633,
+    "form": -7.2401,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-04-11"
+  },
+  "quem sao elas": {
+    "team_name": "quem-sao-elas",
+    "rating": 1424.521,
+    "form": 10.3201,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-08-17"
+  },
+  "messitas": {
+    "team_name": "messitas",
+    "rating": 1389.6028,
+    "form": 18.1333,
+    "matches": 35,
+    "wins": 7,
+    "losses": 28,
+    "last_match_date": "2025-08-17"
+  },
+  "nyx empyre": {
+    "team_name": "nyx-empyre",
+    "rating": 1290.2443,
+    "form": -6.3797,
+    "matches": 21,
+    "wins": 0,
+    "losses": 21,
+    "last_match_date": "2025-08-20"
+  },
+  "loboarmy": {
+    "team_name": "loboarmy",
+    "rating": 1375.9756,
+    "form": -7.5402,
+    "matches": 49,
+    "wins": 14,
+    "losses": 35,
+    "last_match_date": "2025-04-20"
+  },
+  "o plano": {
+    "team_name": "o-plano",
+    "rating": 1564.4145,
+    "form": 3.2063,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-04-11"
+  },
+  "depo": {
+    "team_name": "DEPO",
+    "rating": 1518.0151,
+    "form": -9.4925,
+    "matches": 91,
+    "wins": 28,
+    "losses": 63,
+    "last_match_date": "2025-10-09"
+  },
+  "akuma": {
+    "team_name": "akuma",
+    "rating": 1378.6505,
+    "form": -15.8237,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-04-11"
+  },
+  "prototype blaze": {
+    "team_name": "prototype-blaze",
+    "rating": 1655.318,
+    "form": 6.6181,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-04-12"
+  },
+  "8sins": {
+    "team_name": "8sins",
+    "rating": 1128.6464,
+    "form": -11.2399,
+    "matches": 112,
+    "wins": 21,
+    "losses": 91,
+    "last_match_date": "2025-08-13"
+  },
+  "daaku": {
+    "team_name": "daaku",
+    "rating": 1498.6348,
+    "form": -9.9045,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-04-24"
+  },
+  "reverse sweep": {
+    "team_name": "Reverse Sweep",
+    "rating": 1505.5546,
+    "form": 10.1169,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-04-25"
+  },
+  "xdm": {
+    "team_name": "XDM",
+    "rating": 1412.1978,
+    "form": -4.3029,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-07-05"
+  },
+  "exusiai": {
+    "team_name": "Exusiai",
+    "rating": 1342.8016,
+    "form": -14.1591,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-04-25"
+  },
+  "st4rboys": {
+    "team_name": "st4rboys",
+    "rating": 1372.1023,
+    "form": -16.7367,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-04-20"
+  },
+  "1adl": {
+    "team_name": "1ADL",
+    "rating": 1421.6268,
+    "form": -19.9372,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-05-21"
+  },
+  "777": {
+    "team_name": "777",
+    "rating": 1443.7225,
+    "form": -13.3433,
+    "matches": 42,
+    "wins": 21,
+    "losses": 21,
+    "last_match_date": "2025-06-08"
+  },
+  "hypewrld": {
+    "team_name": "hypewrld",
+    "rating": 1481.1266,
+    "form": -13.0567,
+    "matches": 49,
+    "wins": 28,
+    "losses": 21,
+    "last_match_date": "2025-07-20"
+  },
+  "cyber empire": {
+    "team_name": "Cyber Empire",
+    "rating": 1371.9991,
+    "form": -5.9307,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-05-04"
+  },
+  "northern lights": {
+    "team_name": "Northern Lights",
+    "rating": 1493.891,
+    "form": -14.298,
+    "matches": 91,
+    "wins": 49,
+    "losses": 42,
+    "last_match_date": "2025-10-01"
+  },
+  "prestige": {
+    "team_name": "Prestige",
+    "rating": 1145.8178,
+    "form": -3.951,
+    "matches": 224,
+    "wins": 84,
+    "losses": 140,
+    "last_match_date": "2025-09-30"
+  },
+  "genesis": {
+    "team_name": "GENESIS",
+    "rating": 1446.8796,
+    "form": -20.1661,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-05-02"
+  },
+  "delta": {
+    "team_name": "delta",
+    "rating": 1242.461,
+    "form": -5.1787,
+    "matches": 84,
+    "wins": 7,
+    "losses": 77,
+    "last_match_date": "2025-05-26"
+  },
+  "rage": {
+    "team_name": "rage",
+    "rating": 1476.6008,
+    "form": 7.3011,
+    "matches": 56,
+    "wins": 21,
+    "losses": 35,
+    "last_match_date": "2025-05-23"
+  },
+  "sabre": {
+    "team_name": "sabre",
+    "rating": 1247.4212,
+    "form": -13.4889,
+    "matches": 77,
+    "wins": 21,
+    "losses": 56,
+    "last_match_date": "2025-05-24"
+  },
+  "astrum": {
+    "team_name": "astrum",
+    "rating": 1600.6519,
+    "form": -14.7012,
+    "matches": 329,
+    "wins": 189,
+    "losses": 140,
+    "last_match_date": "2025-06-22"
+  },
+  "e9": {
+    "team_name": "E9",
+    "rating": 1326.553,
+    "form": -11.4055,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-05-12"
+  },
+  "g2 ares": {
+    "team_name": "g2-ares",
+    "rating": 1397.6186,
+    "form": -3.8543,
+    "matches": 350,
+    "wins": 175,
+    "losses": 175,
+    "last_match_date": "2025-10-16"
+  },
+  "volt": {
+    "team_name": "volt",
+    "rating": 1474.994,
+    "form": -17.8863,
+    "matches": 175,
+    "wins": 91,
+    "losses": 84,
+    "last_match_date": "2025-08-12"
+  },
+  "magicos": {
+    "team_name": "MAGICOS",
+    "rating": 1191.8144,
+    "form": -3.2719,
+    "matches": 273,
+    "wins": 63,
+    "losses": 210,
+    "last_match_date": "2025-10-10"
+  },
+  "oddik academy": {
+    "team_name": "ODDIK Academy",
+    "rating": 1454.5126,
+    "form": -9.2994,
+    "matches": 49,
+    "wins": 21,
+    "losses": 28,
+    "last_match_date": "2025-10-02"
+  },
+  "mousquetaires": {
+    "team_name": "Mousquetaires",
+    "rating": 1555.6284,
+    "form": -11.347,
+    "matches": 357,
+    "wins": 133,
+    "losses": 224,
+    "last_match_date": "2025-10-15"
+  },
+  "heroic academy": {
+    "team_name": "heroic-academy",
+    "rating": 1242.8068,
+    "form": -16.4136,
+    "matches": 133,
+    "wins": 35,
+    "losses": 98,
+    "last_match_date": "2025-09-01"
+  },
+  "ex permitta": {
+    "team_name": "ex-permitta",
+    "rating": 1476.1018,
+    "form": 13.3779,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-05-25"
+  },
+  "ex astralis talent": {
+    "team_name": "ex-astralis-talent",
+    "rating": 1392.8334,
+    "form": -4.8019,
+    "matches": 77,
+    "wins": 35,
+    "losses": 42,
+    "last_match_date": "2025-06-27"
+  },
+  "m1": {
+    "team_name": "m1",
+    "rating": 1670.9879,
+    "form": -4.4098,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-06-04"
+  },
+  "bushido wildcats": {
+    "team_name": "Bushido Wildcats",
+    "rating": 1311.7214,
+    "form": -2.3312,
+    "matches": 182,
+    "wins": 77,
+    "losses": 105,
+    "last_match_date": "2025-09-07"
+  },
+  "ursa": {
+    "team_name": "Ursa",
+    "rating": 1503.5711,
+    "form": -15.3304,
+    "matches": 49,
+    "wins": 21,
+    "losses": 28,
+    "last_match_date": "2025-09-11"
+  },
+  "xp academy": {
+    "team_name": "XP Academy",
+    "rating": 1602.7897,
+    "form": 24.3557,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-06-02"
+  },
+  "perplexity": {
+    "team_name": "perplexity",
+    "rating": 1533.8707,
+    "form": 4.5977,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-05-30"
+  },
+  "linx legacy": {
+    "team_name": "Linx Legacy",
+    "rating": 1570.7257,
+    "form": 9.2542,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-06-05"
+  },
+  "tpudcatb tpu": {
+    "team_name": "TPuDCATb TPu",
+    "rating": 1640.9366,
+    "form": -13.1245,
+    "matches": 784,
+    "wins": 490,
+    "losses": 294,
+    "last_match_date": "2025-10-16"
+  },
+  "cs2news ladies": {
+    "team_name": "cs2news-ladies",
+    "rating": 1377.3946,
+    "form": -5.1103,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-06-14"
+  },
+  "spray and slay": {
+    "team_name": "spray-and-slay",
+    "rating": 1513.4736,
+    "form": -20.1424,
+    "matches": 21,
+    "wins": 14,
+    "losses": 7,
+    "last_match_date": "2025-06-14"
+  },
+  "marius": {
+    "team_name": "marius",
+    "rating": 1490.3291,
+    "form": -13.3527,
+    "matches": 91,
+    "wins": 49,
+    "losses": 42,
+    "last_match_date": "2025-07-15"
+  },
+  "lp": {
+    "team_name": "LP",
+    "rating": 1410.7542,
+    "form": -4.6165,
+    "matches": 357,
+    "wins": 168,
+    "losses": 189,
+    "last_match_date": "2025-10-15"
+  },
+  "zerance": {
+    "team_name": "zerance",
+    "rating": 1662.926,
+    "form": 9.7104,
+    "matches": 28,
+    "wins": 21,
+    "losses": 7,
+    "last_match_date": "2025-07-12"
+  },
+  "sangal academy": {
+    "team_name": "Sangal Academy",
+    "rating": 1356.7112,
+    "form": -10.8019,
+    "matches": 49,
+    "wins": 14,
+    "losses": 35,
+    "last_match_date": "2025-08-28"
+  },
+  "ex sabre": {
+    "team_name": "ex-sabre",
+    "rating": 1317.6234,
+    "form": -6.311,
+    "matches": 56,
+    "wins": 14,
+    "losses": 42,
+    "last_match_date": "2025-07-27"
+  },
+  "jersa": {
+    "team_name": "JERSA",
+    "rating": 1097.0375,
+    "form": -5.8894,
+    "matches": 217,
+    "wins": 84,
+    "losses": 133,
+    "last_match_date": "2025-10-08"
+  },
+  "algo": {
+    "team_name": "ALGO",
+    "rating": 1277.1344,
+    "form": -4.8693,
+    "matches": 140,
+    "wins": 42,
+    "losses": 98,
+    "last_match_date": "2025-10-16"
+  },
+  "rustec": {
+    "team_name": "RUSTEC",
+    "rating": 1423.3026,
+    "form": -12.2816,
+    "matches": 119,
+    "wins": 49,
+    "losses": 70,
+    "last_match_date": "2025-09-19"
+  },
+  "keyd stars": {
+    "team_name": "Keyd Stars",
+    "rating": 1685.9454,
+    "form": -15.6567,
+    "matches": 434,
+    "wins": 238,
+    "losses": 196,
+    "last_match_date": "2025-10-15"
+  },
+  "ks": {
+    "team_name": "ks",
+    "rating": 1498.8195,
+    "form": 13.8371,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-09-27"
+  },
+  "kronjyllands": {
+    "team_name": "kronjyllands",
+    "rating": 1574.892,
+    "form": 9.7755,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-06-25"
+  },
+  "b rendienst": {
+    "team_name": "B\u00e4rendienst",
+    "rating": 1486.2959,
+    "form": -1.9152,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-06-28"
+  },
+  "fish123": {
+    "team_name": "fish123",
+    "rating": 1577.5521,
+    "form": -18.4828,
+    "matches": 343,
+    "wins": 203,
+    "losses": 140,
+    "last_match_date": "2025-10-16"
+  },
+  "mana": {
+    "team_name": "MANA",
+    "rating": 1276.5113,
+    "form": -7.2542,
+    "matches": 308,
+    "wins": 105,
+    "losses": 203,
+    "last_match_date": "2025-10-15"
+  },
+  "big academy": {
+    "team_name": "BIG Academy",
+    "rating": 1202.3979,
+    "form": -9.0011,
+    "matches": 259,
+    "wins": 84,
+    "losses": 175,
+    "last_match_date": "2025-10-11"
+  },
+  "aab": {
+    "team_name": "AaB",
+    "rating": 1326.5037,
+    "form": -6.4137,
+    "matches": 364,
+    "wins": 119,
+    "losses": 245,
+    "last_match_date": "2025-09-30"
+  },
+  "qmistry": {
+    "team_name": "qmistry",
+    "rating": 1549.1444,
+    "form": 11.4521,
+    "matches": 112,
+    "wins": 63,
+    "losses": 49,
+    "last_match_date": "2025-10-01"
+  },
+  "modeame": {
+    "team_name": "modeame",
+    "rating": 1541.4604,
+    "form": -5.9651,
+    "matches": 42,
+    "wins": 21,
+    "losses": 21,
+    "last_match_date": "2025-09-14"
+  },
+  "rosy": {
+    "team_name": "rosy",
+    "rating": 1834.5991,
+    "form": 5.8191,
+    "matches": 56,
+    "wins": 42,
+    "losses": 14,
+    "last_match_date": "2025-07-28"
+  },
+  "animus victoria": {
+    "team_name": "Animus Victoria",
+    "rating": 1313.107,
+    "form": -12.2122,
+    "matches": 133,
+    "wins": 42,
+    "losses": 91,
+    "last_match_date": "2025-10-07"
+  },
+  "le lux": {
+    "team_name": "LE-LUX",
+    "rating": 1425.6174,
+    "form": -17.26,
+    "matches": 70,
+    "wins": 35,
+    "losses": 35,
+    "last_match_date": "2025-10-06"
+  },
+  "ex w7m": {
+    "team_name": "ex-w7m",
+    "rating": 1574.9183,
+    "form": -13.7979,
+    "matches": 189,
+    "wins": 105,
+    "losses": 84,
+    "last_match_date": "2025-09-17"
+  },
+  "crashers": {
+    "team_name": "Crashers",
+    "rating": 1451.2616,
+    "form": -3.0802,
+    "matches": 350,
+    "wins": 98,
+    "losses": 252,
+    "last_match_date": "2025-10-15"
+  },
+  "fury": {
+    "team_name": "FURY",
+    "rating": 1472.1321,
+    "form": 16.8732,
+    "matches": 147,
+    "wins": 70,
+    "losses": 77,
+    "last_match_date": "2025-10-14"
+  },
+  "watermelon": {
+    "team_name": "WATERMELON",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-09"
+  },
+  "csde": {
+    "team_name": "CSDE",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-07-09"
+  },
+  "r2": {
+    "team_name": "R2",
+    "rating": 1450.846,
+    "form": -3.2856,
+    "matches": 133,
+    "wins": 35,
+    "losses": 98,
+    "last_match_date": "2025-10-11"
+  },
+  "sweden fe": {
+    "team_name": "sweden-fe",
+    "rating": 1341.0658,
+    "form": -9.7974,
+    "matches": 28,
+    "wins": 7,
+    "losses": 21,
+    "last_match_date": "2025-07-12"
+  },
+  "denmark fe": {
+    "team_name": "denmark-fe",
+    "rating": 1394.0557,
+    "form": -13.7469,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-10"
+  },
+  "energyultra": {
+    "team_name": "energyultra",
+    "rating": 1645.2709,
+    "form": -12.1164,
+    "matches": 42,
+    "wins": 28,
+    "losses": 14,
+    "last_match_date": "2025-07-17"
+  },
+  "selva": {
+    "team_name": "selva",
+    "rating": 1659.3068,
+    "form": -8.4851,
+    "matches": 112,
+    "wins": 70,
+    "losses": 42,
+    "last_match_date": "2025-08-16"
+  },
+  "kaleido": {
+    "team_name": "Kaleido",
+    "rating": 1479.3589,
+    "form": -5.05,
+    "matches": 210,
+    "wins": 112,
+    "losses": 98,
+    "last_match_date": "2025-10-14"
+  },
+  "outfit 49": {
+    "team_name": "Outfit 49",
+    "rating": 1194.0414,
+    "form": -3.3988,
+    "matches": 56,
+    "wins": 7,
+    "losses": 49,
+    "last_match_date": "2025-10-13"
+  },
+  "portugal fe": {
+    "team_name": "portugal-fe",
+    "rating": 1496.6384,
+    "form": 9.7974,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-07-12"
+  },
+  "netherlands fe": {
+    "team_name": "netherlands-fe",
+    "rating": 1505.4173,
+    "form": -9.7104,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-07-12"
+  },
+  "bulgaria": {
+    "team_name": "bulgaria",
+    "rating": 1486.27,
+    "form": -1.9187,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-12"
+  },
+  "lithuania": {
+    "team_name": "lithuania",
+    "rating": 1675.7415,
+    "form": 24.0606,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-07-13"
+  },
+  "minlate": {
+    "team_name": "MINLATE",
+    "rating": 1271.0634,
+    "form": -10.7676,
+    "matches": 77,
+    "wins": 21,
+    "losses": 56,
+    "last_match_date": "2025-09-16"
+  },
+  "nxt": {
+    "team_name": "nxt",
+    "rating": 1448.7286,
+    "form": -7.6091,
+    "matches": 35,
+    "wins": 14,
+    "losses": 21,
+    "last_match_date": "2025-07-19"
+  },
+  "zomblers": {
+    "team_name": "Zomblers",
+    "rating": 1299.0634,
+    "form": -4.7506,
+    "matches": 133,
+    "wins": 42,
+    "losses": 91,
+    "last_match_date": "2025-10-13"
+  },
+  "glitchtech": {
+    "team_name": "Glitchtech",
+    "rating": 1509.5464,
+    "form": -12.1125,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-09-06"
+  },
+  "astral": {
+    "team_name": "ASTRAL",
+    "rating": 1582.1324,
+    "form": 10.6849,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-07-19"
+  },
+  "havens": {
+    "team_name": "HAVENs",
+    "rating": 1417.8676,
+    "form": -10.6849,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-19"
+  },
+  "drosselfamily": {
+    "team_name": "drosselfamily",
+    "rating": 1564.4842,
+    "form": 8.4745,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-07-19"
+  },
+  "fut": {
+    "team_name": "FUT",
+    "rating": 2059.3391,
+    "form": 8.8305,
+    "matches": 420,
+    "wins": 259,
+    "losses": 161,
+    "last_match_date": "2025-10-16"
+  },
+  "the last resort": {
+    "team_name": "the-last-resort",
+    "rating": 1387.9144,
+    "form": -14.5637,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-19"
+  },
+  "lithuanian wolves": {
+    "team_name": "lithuanian-wolves",
+    "rating": 1454.4553,
+    "form": -6.0945,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-19"
+  },
+  "way2go": {
+    "team_name": "way2go",
+    "rating": 1600.6776,
+    "form": 13.0567,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-07-20"
+  },
+  "kolesie": {
+    "team_name": "kolesie",
+    "rating": 1660.2159,
+    "form": 7.6848,
+    "matches": 42,
+    "wins": 28,
+    "losses": 14,
+    "last_match_date": "2025-09-05"
+  },
+  "ex navi junior": {
+    "team_name": "ex-navi-junior",
+    "rating": 1640.9558,
+    "form": 11.0924,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-08-01"
+  },
+  "rounds": {
+    "team_name": "Rounds",
+    "rating": 1446.6747,
+    "form": -7.077,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-21"
+  },
+  "m1x": {
+    "team_name": "m1x",
+    "rating": 1544.1313,
+    "form": 15.7867,
+    "matches": 252,
+    "wins": 98,
+    "losses": 154,
+    "last_match_date": "2025-10-16"
+  },
+  "legion": {
+    "team_name": "Legion",
+    "rating": 1207.5626,
+    "form": -6.4013,
+    "matches": 105,
+    "wins": 28,
+    "losses": 77,
+    "last_match_date": "2025-10-07"
+  },
+  "lycus empire": {
+    "team_name": "lycus-empire",
+    "rating": 1369.5704,
+    "form": -17.0951,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-07-28"
+  },
+  "arrival seven": {
+    "team_name": "Arrival Seven",
+    "rating": 1140.0406,
+    "form": -7.1515,
+    "matches": 77,
+    "wins": 28,
+    "losses": 49,
+    "last_match_date": "2025-10-03"
+  },
+  "bad luck": {
+    "team_name": "bad-luck",
+    "rating": 1421.7211,
+    "form": 15.3422,
+    "matches": 21,
+    "wins": 7,
+    "losses": 14,
+    "last_match_date": "2025-09-04"
+  },
+  "ground zero": {
+    "team_name": "Ground Zero",
+    "rating": 1405.5469,
+    "form": -6.2699,
+    "matches": 252,
+    "wins": 77,
+    "losses": 175,
+    "last_match_date": "2025-10-07"
+  },
+  "boring players": {
+    "team_name": "BORING PLAYERS",
+    "rating": 1440.3306,
+    "form": -2.6857,
+    "matches": 112,
+    "wins": 28,
+    "losses": 84,
+    "last_match_date": "2025-10-06"
+  },
+  "the glecs": {
+    "team_name": "The Glecs",
+    "rating": 1663.4999,
+    "form": 14.7907,
+    "matches": 84,
+    "wins": 35,
+    "losses": 49,
+    "last_match_date": "2025-10-07"
+  },
+  "mouz nxt": {
+    "team_name": "MOUZ NXT",
+    "rating": 1616.3816,
+    "form": 10.2147,
+    "matches": 126,
+    "wins": 42,
+    "losses": 84,
+    "last_match_date": "2025-09-30"
+  },
+  "reason": {
+    "team_name": "reason",
+    "rating": 1507.1721,
+    "form": -11.8564,
+    "matches": 231,
+    "wins": 133,
+    "losses": 98,
+    "last_match_date": "2025-09-27"
+  },
+  "stragasonhos": {
+    "team_name": "stragasonhos",
+    "rating": 1570.6501,
+    "form": 9.2448,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-08-13"
+  },
+  "legacy kingdom": {
+    "team_name": "legacy-kingdom",
+    "rating": 1404.5425,
+    "form": -7.34,
+    "matches": 42,
+    "wins": 21,
+    "losses": 21,
+    "last_match_date": "2025-08-24"
+  },
+  "famalic o": {
+    "team_name": "Famalic\u00e3o",
+    "rating": 1569.0822,
+    "form": 6.3569,
+    "matches": 63,
+    "wins": 28,
+    "losses": 35,
+    "last_match_date": "2025-10-12"
+  },
+  "khan": {
+    "team_name": "KHAN",
+    "rating": 1332.9432,
+    "form": -12.2324,
+    "matches": 336,
+    "wins": 112,
+    "losses": 224,
+    "last_match_date": "2025-10-02"
+  },
+  "money crew": {
+    "team_name": "MONEY CREW",
+    "rating": 1539.2426,
+    "form": 12.2835,
+    "matches": 28,
+    "wins": 14,
+    "losses": 14,
+    "last_match_date": "2025-10-13"
+  },
+  "little bocks": {
+    "team_name": "Little Bocks",
+    "rating": 1144.2173,
+    "form": -9.8994,
+    "matches": 77,
+    "wins": 21,
+    "losses": 56,
+    "last_match_date": "2025-10-08"
+  },
+  "wwaves": {
+    "team_name": "wwaves",
+    "rating": 1262.7503,
+    "form": 9.8994,
+    "matches": 49,
+    "wins": 21,
+    "losses": 28,
+    "last_match_date": "2025-10-08"
+  },
+  "capivaras": {
+    "team_name": "capivaras",
+    "rating": 1334.574,
+    "form": -4.7572,
+    "matches": 84,
+    "wins": 21,
+    "losses": 63,
+    "last_match_date": "2025-10-09"
+  },
+  "aspyre": {
+    "team_name": "aspyre",
+    "rating": 1380.9778,
+    "form": -8.4486,
+    "matches": 56,
+    "wins": 21,
+    "losses": 35,
+    "last_match_date": "2025-09-10"
+  },
+  "tsg": {
+    "team_name": "TSG",
+    "rating": 1367.3805,
+    "form": -6.2948,
+    "matches": 63,
+    "wins": 28,
+    "losses": 35,
+    "last_match_date": "2025-10-14"
+  },
+  "nyx": {
+    "team_name": "NYX",
+    "rating": 1490.256,
+    "form": 14.1052,
+    "matches": 14,
+    "wins": 7,
+    "losses": 7,
+    "last_match_date": "2025-09-11"
+  },
+  "flame sharks": {
+    "team_name": "Flame Sharks",
+    "rating": 1543.5045,
+    "form": 4.8693,
+    "matches": 84,
+    "wins": 42,
+    "losses": 42,
+    "last_match_date": "2025-10-16"
+  },
+  "tnc": {
+    "team_name": "TNC",
     "rating": 1399.2473,
     "form": -13.0664,
     "matches": 7,
     "wins": 0,
     "losses": 7,
-    "last_match_date": "2025-09-10"
+    "last_match_date": "2025-08-24"
   },
-  "inner circle": {
-    "team_name": "Inner Circle",
-    "rating": 1666.992,
-    "form": -4.814,
-    "matches": 182,
-    "wins": 91,
-    "losses": 91,
-    "last_match_date": "2025-10-12"
+  "gentle mates": {
+    "team_name": "Gentle Mates",
+    "rating": 1841.2131,
+    "form": -6.7358,
+    "matches": 287,
+    "wins": 154,
+    "losses": 133,
+    "last_match_date": "2025-10-11"
   },
-  "1win": {
-    "team_name": "1win",
-    "rating": 1586.9313,
-    "form": 4.4372,
-    "matches": 364,
-    "wins": 203,
-    "losses": 161,
+  "infinite": {
+    "team_name": "INFINITE",
+    "rating": 1498.0015,
+    "form": -4.7479,
+    "matches": 28,
+    "wins": 7,
+    "losses": 21,
+    "last_match_date": "2025-08-29"
+  },
+  "bravado": {
+    "team_name": "Bravado",
+    "rating": 1605.4719,
+    "form": 5.101,
+    "matches": 14,
+    "wins": 14,
+    "losses": 0,
+    "last_match_date": "2025-08-31"
+  },
+  "wahwah": {
+    "team_name": "WahWah",
+    "rating": 1595.0008,
+    "form": 12.322,
+    "matches": 7,
+    "wins": 7,
+    "losses": 0,
+    "last_match_date": "2025-08-31"
+  },
+  "senza": {
+    "team_name": "senza",
+    "rating": 1436.5184,
+    "form": 18.7808,
+    "matches": 84,
+    "wins": 28,
+    "losses": 56,
+    "last_match_date": "2025-09-21"
+  },
+  "vasco": {
+    "team_name": "Vasco",
+    "rating": 1086.2509,
+    "form": -1.8556,
+    "matches": 140,
+    "wins": 21,
+    "losses": 119,
+    "last_match_date": "2025-10-14"
+  },
+  "am": {
+    "team_name": "AM",
+    "rating": 1245.8558,
+    "form": -14.6654,
+    "matches": 91,
+    "wins": 28,
+    "losses": 63,
     "last_match_date": "2025-10-16"
   },
-  "kzg": {
-    "team_name": "kzg",
-    "rating": 1396.5678,
-    "form": -18.0845,
+  "skinrave": {
+    "team_name": "SkinRave",
+    "rating": 1869.7435,
+    "form": 11.7535,
+    "matches": 98,
+    "wins": 70,
+    "losses": 28,
+    "last_match_date": "2025-10-14"
+  },
+  "underdogs": {
+    "team_name": "UnderDogs",
+    "rating": 1268.3351,
+    "form": -10.8095,
+    "matches": 147,
+    "wins": 42,
+    "losses": 105,
+    "last_match_date": "2025-10-15"
+  },
+  "dancompany": {
+    "team_name": "DanCompany",
+    "rating": 1467.2749,
+    "form": -4.449,
+    "matches": 7,
+    "wins": 0,
+    "losses": 7,
+    "last_match_date": "2025-09-08"
+  },
+  "true thunder": {
+    "team_name": "True Thunder",
+    "rating": 1479.9314,
+    "form": 13.8545,
     "matches": 21,
     "wins": 7,
     "losses": 14,
     "last_match_date": "2025-10-06"
   },
-  "rooster": {
-    "team_name": "rooster",
-    "rating": 1579.5182,
-    "form": 6.0096,
+  "last bullet": {
+    "team_name": "Last Bullet",
+    "rating": 1622.418,
+    "form": -12.3992,
+    "matches": 63,
+    "wins": 49,
+    "losses": 14,
+    "last_match_date": "2025-10-08"
+  },
+  "venom": {
+    "team_name": "Venom",
+    "rating": 1455.016,
+    "form": -0.8877,
     "matches": 231,
-    "wins": 119,
-    "losses": 112,
-    "last_match_date": "2025-10-16"
+    "wins": 105,
+    "losses": 126,
+    "last_match_date": "2025-10-15"
   },
-  "fengda": {
-    "team_name": "fengda",
-    "rating": 1674.3275,
-    "form": -15.5465,
-    "matches": 154,
-    "wins": 84,
-    "losses": 70,
-    "last_match_date": "2025-10-16"
+  "nocturnal": {
+    "team_name": "Nocturnal",
+    "rating": 1047.6703,
+    "form": -3.2816,
+    "matches": 119,
+    "wins": 21,
+    "losses": 98,
+    "last_match_date": "2025-10-15"
   },
-  "ur": {
-    "team_name": "ur",
-    "rating": 1593.8644,
-    "form": -7.365,
+  "3dmax academy": {
+    "team_name": "3DMAX Academy",
+    "rating": 1351.3046,
+    "form": -6.9585,
+    "matches": 14,
+    "wins": 0,
+    "losses": 14,
+    "last_match_date": "2025-09-10"
+  },
+  "888aura": {
+    "team_name": "888aura",
+    "rating": 1534.8345,
+    "form": 12.6072,
     "matches": 21,
     "wins": 14,
     "losses": 7,
-    "last_match_date": "2025-09-17"
+    "last_match_date": "2025-10-08"
   },
-  "500": {
-    "team_name": "500",
-    "rating": 1445.5763,
-    "form": 16.588,
-    "matches": 399,
-    "wins": 210,
-    "losses": 189,
-    "last_match_date": "2025-10-15"
-  },
-  "senza": {
-    "team_name": "senza",
-    "rating": 1431.252,
-    "form": 19.0111,
-    "matches": 56,
-    "wins": 14,
-    "losses": 42,
-    "last_match_date": "2025-09-21"
-  },
-  "tnl": {
-    "team_name": "tnl",
-    "rating": 1365.361,
-    "form": -7.9393,
-    "matches": 35,
-    "wins": 7,
-    "losses": 28,
-    "last_match_date": "2025-09-21"
-  },
-  "imperial": {
-    "team_name": "imperial",
-    "rating": 1539.857,
-    "form": -6.5285,
-    "matches": 140,
-    "wins": 84,
-    "losses": 56,
-    "last_match_date": "2025-10-15"
-  },
-  "anything else": {
-    "team_name": "anything-else",
-    "rating": 1427.5675,
-    "form": -1.7321,
-    "matches": 42,
-    "wins": 14,
-    "losses": 28,
-    "last_match_date": "2025-10-13"
-  },
-  "aspyre": {
-    "team_name": "aspyre",
-    "rating": 1417.8676,
-    "form": -10.6849,
-    "matches": 7,
-    "wins": 0,
-    "losses": 7,
-    "last_match_date": "2025-09-10"
-  },
-  "semperfi": {
-    "team_name": "SemperFi",
-    "rating": 1986.6033,
-    "form": 1.198,
-    "matches": 217,
-    "wins": 189,
-    "losses": 28,
-    "last_match_date": "2025-10-15"
-  },
-  "underground": {
-    "team_name": "Underground",
-    "rating": 1319.8243,
-    "form": -5.0762,
-    "matches": 42,
-    "wins": 7,
-    "losses": 35,
-    "last_match_date": "2025-09-27"
+  "nemesis impact": {
+    "team_name": "Nemesis Impact",
+    "rating": 1638.4841,
+    "form": 3.6458,
+    "matches": 28,
+    "wins": 28,
+    "losses": 0,
+    "last_match_date": "2025-10-09"
   },
   "flame sharks fe": {
     "team_name": "Flame Sharks fe",
-    "rating": 1472.4082,
-    "form": 11.8514,
+    "rating": 1392.05,
+    "form": 9.9673,
     "matches": 21,
     "wins": 7,
     "losses": 14,
     "last_match_date": "2025-10-02"
   },
-  "let her cook": {
-    "team_name": "Let Her Cook",
-    "rating": 1526.4171,
-    "form": 8.5246,
-    "matches": 42,
-    "wins": 28,
-    "losses": 14,
-    "last_match_date": "2025-10-15"
-  },
   "overpeek": {
     "team_name": "Overpeek",
-    "rating": 1462.769,
-    "form": 11.9221,
+    "rating": 1413.5846,
+    "form": 13.1373,
     "matches": 21,
     "wins": 7,
     "losses": 14,
     "last_match_date": "2025-10-01"
   },
-  "imperial valkyries": {
-    "team_name": "Imperial Valkyries",
-    "rating": 1214.7107,
-    "form": -8.4889,
-    "matches": 70,
-    "wins": 14,
-    "losses": 56,
-    "last_match_date": "2025-10-15"
-  },
-  "thekillaz fe": {
-    "team_name": "thekillaz fe",
-    "rating": 1450.5942,
-    "form": -9.2035,
-    "matches": 56,
-    "wins": 21,
-    "losses": 35,
-    "last_match_date": "2025-10-08"
-  },
   "curralzinho": {
     "team_name": "Curralzinho",
-    "rating": 1353.9012,
-    "form": -2.5305,
+    "rating": 1296.6534,
+    "form": -2.8138,
     "matches": 49,
     "wins": 14,
     "losses": 35,
     "last_match_date": "2025-10-15"
-  },
-  "furia fe": {
-    "team_name": "FURIA fe",
-    "rating": 1740.3829,
-    "form": 2.5305,
-    "matches": 91,
-    "wins": 77,
-    "losses": 14,
-    "last_match_date": "2025-10-15"
-  },
-  "capivaras": {
-    "team_name": "CAPIVARAS",
-    "rating": 1474.8067,
-    "form": -5.4605,
-    "matches": 56,
-    "wins": 21,
-    "losses": 35,
-    "last_match_date": "2025-10-09"
-  },
-  "little bocks": {
-    "team_name": "Little Bocks",
-    "rating": 1226.2102,
-    "form": -10.4226,
-    "matches": 49,
-    "wins": 7,
-    "losses": 42,
-    "last_match_date": "2025-10-08"
-  },
-  "9z": {
-    "team_name": "9z",
-    "rating": 1679.708,
-    "form": 14.9197,
-    "matches": 203,
-    "wins": 119,
-    "losses": 84,
-    "last_match_date": "2025-10-16"
-  },
-  "parivision": {
-    "team_name": "PARIVISION",
-    "rating": 1935.528,
-    "form": 4.814,
-    "matches": 154,
-    "wins": 105,
-    "losses": 49,
-    "last_match_date": "2025-10-12"
-  },
-  "big": {
-    "team_name": "BIG",
-    "rating": 1370.9745,
-    "form": -4.2738,
-    "matches": 238,
-    "wins": 119,
-    "losses": 119,
-    "last_match_date": "2025-10-04"
-  },
-  "legacy": {
-    "team_name": "Legacy",
-    "rating": 1374.5843,
-    "form": -4.0722,
-    "matches": 182,
-    "wins": 63,
-    "losses": 119,
-    "last_match_date": "2025-10-16"
-  },
-  "amkal": {
-    "team_name": "AMKAL",
-    "rating": 1448.7346,
-    "form": 15.6247,
-    "matches": 133,
-    "wins": 56,
-    "losses": 77,
-    "last_match_date": "2025-10-15"
-  },
-  "sinners": {
-    "team_name": "SINNERS",
-    "rating": 1676.9284,
-    "form": -15.8363,
-    "matches": 553,
-    "wins": 315,
-    "losses": 238,
-    "last_match_date": "2025-10-14"
-  },
-  "famalic o": {
-    "team_name": "Famalic\u00e3o",
-    "rating": 1614.4889,
-    "form": 4.9685,
-    "matches": 28,
-    "wins": 21,
-    "losses": 7,
-    "last_match_date": "2025-10-12"
-  },
-  "minlate": {
-    "team_name": "MINLATE",
-    "rating": 1285.4754,
-    "form": -9.2027,
-    "matches": 63,
-    "wins": 21,
-    "losses": 42,
-    "last_match_date": "2025-09-16"
-  },
-  "ursa": {
-    "team_name": "Ursa",
-    "rating": 1417.8676,
-    "form": -10.6849,
-    "matches": 7,
-    "wins": 0,
-    "losses": 7,
-    "last_match_date": "2025-09-11"
-  },
-  "fnatic": {
-    "team_name": "fnatic",
-    "rating": 1766.9165,
-    "form": -18.18,
-    "matches": 273,
-    "wins": 175,
-    "losses": 98,
-    "last_match_date": "2025-10-16"
-  },
-  "zero tenacity": {
-    "team_name": "Zero Tenacity",
-    "rating": 1522.3559,
-    "form": -4.7845,
-    "matches": 259,
-    "wins": 147,
-    "losses": 112,
-    "last_match_date": "2025-10-16"
-  },
-  "jijiehao": {
-    "team_name": "JiJieHao",
-    "rating": 1552.6896,
-    "form": -7.127,
-    "matches": 315,
-    "wins": 154,
-    "losses": 161,
-    "last_match_date": "2025-10-09"
-  },
-  "alliance": {
-    "team_name": "Alliance",
-    "rating": 1792.0572,
-    "form": 4.7845,
-    "matches": 350,
-    "wins": 224,
-    "losses": 126,
-    "last_match_date": "2025-10-16"
-  },
-  "fut": {
-    "team_name": "FUT",
-    "rating": 1773.5658,
-    "form": 7.5555,
-    "matches": 238,
-    "wins": 133,
-    "losses": 105,
-    "last_match_date": "2025-10-16"
-  },
-  "9ine": {
-    "team_name": "9INE",
-    "rating": 1847.2771,
-    "form": -13.4792,
-    "matches": 238,
-    "wins": 140,
-    "losses": 98,
-    "last_match_date": "2025-10-12"
-  },
-  "tpudcatb tpu": {
-    "team_name": "TPuDCATb TPu",
-    "rating": 1574.3737,
-    "form": -12.3505,
-    "matches": 287,
-    "wins": 161,
-    "losses": 126,
-    "last_match_date": "2025-10-16"
-  },
-  "sangal": {
-    "team_name": "Sangal",
-    "rating": 1773.428,
-    "form": 4.3953,
-    "matches": 301,
-    "wins": 147,
-    "losses": 154,
-    "last_match_date": "2025-10-15"
-  },
-  "bc game": {
-    "team_name": "BC.Game",
-    "rating": 1602.4148,
-    "form": 4.8244,
-    "matches": 77,
-    "wins": 42,
-    "losses": 35,
-    "last_match_date": "2025-10-11"
-  },
-  "esc": {
-    "team_name": "ESC",
-    "rating": 1833.8147,
-    "form": 6.029,
-    "matches": 581,
-    "wins": 392,
-    "losses": 189,
-    "last_match_date": "2025-10-15"
-  },
-  "mibr": {
-    "team_name": "MIBR",
-    "rating": 1480.0574,
-    "form": -7.7506,
-    "matches": 231,
-    "wins": 168,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
-  },
-  "keyd stars": {
-    "team_name": "Keyd Stars",
-    "rating": 1648.608,
-    "form": -14.2253,
-    "matches": 203,
-    "wins": 133,
-    "losses": 70,
-    "last_match_date": "2025-10-15"
-  },
-  "red canids": {
-    "team_name": "RED Canids",
-    "rating": 1701.9708,
-    "form": -16.8774,
-    "matches": 259,
-    "wins": 175,
-    "losses": 84,
-    "last_match_date": "2025-10-16"
-  },
-  "oddik": {
-    "team_name": "ODDIK",
-    "rating": 1678.6495,
-    "form": 3.6611,
-    "matches": 252,
-    "wins": 126,
-    "losses": 126,
-    "last_match_date": "2025-10-15"
-  },
-  "bestia": {
-    "team_name": "BESTIA",
-    "rating": 1842.5425,
-    "form": 10.2118,
-    "matches": 245,
-    "wins": 168,
-    "losses": 77,
-    "last_match_date": "2025-10-12"
-  },
-  "bounty hunters": {
-    "team_name": "Bounty Hunters",
-    "rating": 1646.5871,
-    "form": 16.8774,
-    "matches": 182,
-    "wins": 91,
-    "losses": 91,
-    "last_match_date": "2025-10-16"
-  },
-  "wildcard": {
-    "team_name": "Wildcard",
-    "rating": 1651.8845,
-    "form": 7.8619,
-    "matches": 224,
-    "wins": 133,
-    "losses": 91,
-    "last_match_date": "2025-10-15"
-  },
-  "akimbo": {
-    "team_name": "Akimbo",
-    "rating": 1435.1069,
-    "form": -8.7919,
-    "matches": 28,
-    "wins": 7,
-    "losses": 21,
-    "last_match_date": "2025-09-12"
-  },
-  "marsborne": {
-    "team_name": "Marsborne",
-    "rating": 1886.953,
-    "form": 2.4877,
-    "matches": 140,
-    "wins": 105,
-    "losses": 35,
-    "last_match_date": "2025-10-14"
-  },
-  "outfit 49": {
-    "team_name": "Outfit 49",
-    "rating": 1266.9177,
-    "form": -3.4789,
-    "matches": 35,
-    "wins": 0,
-    "losses": 35,
-    "last_match_date": "2025-10-13"
-  },
-  "skinrave": {
-    "team_name": "SkinRave",
-    "rating": 1850.4157,
-    "form": 12.2978,
-    "matches": 77,
-    "wins": 49,
-    "losses": 28,
-    "last_match_date": "2025-10-14"
-  },
-  "nyx": {
-    "team_name": "NYX",
-    "rating": 1600.7527,
-    "form": 13.0664,
-    "matches": 7,
-    "wins": 7,
-    "losses": 0,
-    "last_match_date": "2025-09-11"
-  },
-  "aether": {
-    "team_name": "Aether",
-    "rating": 1742.3003,
-    "form": 6.3528,
-    "matches": 42,
-    "wins": 35,
-    "losses": 7,
-    "last_match_date": "2025-09-17"
-  },
-  "mythic": {
-    "team_name": "Mythic",
-    "rating": 1265.3326,
-    "form": -3.5958,
-    "matches": 63,
-    "wins": 14,
-    "losses": 49,
-    "last_match_date": "2025-10-09"
-  },
-  "rare atom": {
-    "team_name": "Rare Atom",
-    "rating": 1656.0062,
-    "form": 15.5465,
-    "matches": 161,
-    "wins": 98,
-    "losses": 63,
-    "last_match_date": "2025-10-16"
-  },
-  "eruption": {
-    "team_name": "Eruption",
-    "rating": 1408.9456,
-    "form": -12.0369,
-    "matches": 77,
-    "wins": 35,
-    "losses": 42,
-    "last_match_date": "2025-10-07"
-  },
-  "chinggis warriors": {
-    "team_name": "Chinggis Warriors",
-    "rating": 1500.6719,
-    "form": -8.3569,
-    "matches": 147,
-    "wins": 84,
-    "losses": 63,
-    "last_match_date": "2025-10-08"
-  },
-  "last bullet": {
-    "team_name": "Last Bullet",
-    "rating": 1539.3404,
-    "form": -9.6072,
-    "matches": 49,
-    "wins": 35,
-    "losses": 14,
-    "last_match_date": "2025-10-08"
-  },
-  "vasco": {
-    "team_name": "Vasco",
-    "rating": 1120.6443,
-    "form": -1.9778,
-    "matches": 119,
-    "wins": 21,
-    "losses": 98,
-    "last_match_date": "2025-10-14"
-  },
-  "shinden": {
-    "team_name": "ShindeN",
-    "rating": 1359.1051,
-    "form": -3.6611,
-    "matches": 245,
-    "wins": 105,
-    "losses": 140,
-    "last_match_date": "2025-10-15"
-  },
-  "forze reload": {
-    "team_name": "FORZE Reload",
-    "rating": 1303.1868,
-    "form": -4.3634,
-    "matches": 329,
-    "wins": 119,
-    "losses": 210,
-    "last_match_date": "2025-10-10"
   },
   "famalico": {
     "team_name": "famalico",
-    "rating": 1380.5163,
-    "form": -13.2794,
+    "rating": 1390.7888,
+    "form": -12.8467,
     "matches": 28,
     "wins": 7,
     "losses": 21,
     "last_match_date": "2025-10-12"
-  },
-  "bcgame": {
-    "team_name": "bcgame",
-    "rating": 1467.6547,
-    "form": -15.5291,
-    "matches": 77,
-    "wins": 42,
-    "losses": 35,
-    "last_match_date": "2025-10-11"
-  },
-  "ex w7m": {
-    "team_name": "ex-w7m",
-    "rating": 1427.8408,
-    "form": -8.9624,
-    "matches": 28,
-    "wins": 7,
-    "losses": 21,
-    "last_match_date": "2025-09-17"
-  },
-  "yawara": {
-    "team_name": "yawara",
-    "rating": 1663.624,
-    "form": 13.2923,
-    "matches": 189,
-    "wins": 91,
-    "losses": 98,
-    "last_match_date": "2025-10-16"
-  },
-  "2game": {
-    "team_name": "2game",
-    "rating": 1545.9732,
-    "form": 7.8197,
-    "matches": 140,
-    "wins": 63,
-    "losses": 77,
-    "last_match_date": "2025-10-09"
-  },
-  "lag": {
-    "team_name": "lag",
-    "rating": 1595.815,
-    "form": 3.4789,
-    "matches": 133,
-    "wins": 63,
-    "losses": 70,
-    "last_match_date": "2025-10-13"
-  },
-  "getting info": {
-    "team_name": "getting-info",
-    "rating": 1897.2624,
-    "form": 5.7701,
-    "matches": 161,
-    "wins": 105,
-    "losses": 56,
-    "last_match_date": "2025-10-15"
-  },
-  "eclot": {
-    "team_name": "ECLOT",
-    "rating": 1634.6996,
-    "form": 12.3505,
-    "matches": 273,
-    "wins": 161,
-    "losses": 112,
-    "last_match_date": "2025-10-16"
-  },
-  "tyloo": {
-    "team_name": "TYLOO",
-    "rating": 1453.7188,
-    "form": -4.3235,
-    "matches": 98,
-    "wins": 35,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
-  },
-  "gamerlegion": {
-    "team_name": "GamerLegion",
-    "rating": 1532.1892,
-    "form": 17.4012,
-    "matches": 196,
-    "wins": 91,
-    "losses": 105,
-    "last_match_date": "2025-10-14"
-  },
-  "3dmax": {
-    "team_name": "3DMAX",
-    "rating": 1633.4178,
-    "form": 11.9488,
-    "matches": 252,
-    "wins": 147,
-    "losses": 105,
-    "last_match_date": "2025-10-16"
-  },
-  "the mongolz": {
-    "team_name": "The MongolZ",
-    "rating": 1756.3708,
-    "form": -4.309,
-    "matches": 196,
-    "wins": 126,
-    "losses": 70,
-    "last_match_date": "2025-10-16"
-  },
-  "falcons": {
-    "team_name": "Falcons",
-    "rating": 1879.9443,
-    "form": -13.0795,
-    "matches": 154,
-    "wins": 112,
-    "losses": 42,
-    "last_match_date": "2025-10-12"
-  },
-  "virtus pro": {
-    "team_name": "Virtus.pro",
-    "rating": 1612.7412,
-    "form": 11.9633,
-    "matches": 63,
-    "wins": 35,
-    "losses": 28,
-    "last_match_date": "2025-10-16"
-  },
-  "aurora": {
-    "team_name": "Aurora",
-    "rating": 1578.8446,
-    "form": -4.9997,
-    "matches": 154,
-    "wins": 98,
-    "losses": 56,
-    "last_match_date": "2025-10-16"
-  },
-  "astralis": {
-    "team_name": "Astralis",
-    "rating": 1490.2255,
-    "form": -13.6813,
-    "matches": 196,
-    "wins": 105,
-    "losses": 91,
-    "last_match_date": "2025-10-06"
-  },
-  "le lux": {
-    "team_name": "LE-LUX",
-    "rating": 1365.5363,
-    "form": -14.7251,
-    "matches": 49,
-    "wins": 14,
-    "losses": 35,
-    "last_match_date": "2025-10-06"
-  },
-  "virtuspro": {
-    "team_name": "virtuspro",
-    "rating": 1563.6341,
-    "form": -11.9488,
-    "matches": 63,
-    "wins": 35,
-    "losses": 28,
-    "last_match_date": "2025-10-16"
-  },
-  "unity": {
-    "team_name": "UNiTY",
-    "rating": 1303.0373,
-    "form": -4.4372,
-    "matches": 273,
-    "wins": 98,
-    "losses": 175,
-    "last_match_date": "2025-10-16"
-  },
-  "eyeballers": {
-    "team_name": "EYEBALLERS",
-    "rating": 1381.454,
-    "form": -2.6743,
-    "matches": 343,
-    "wins": 140,
-    "losses": 203,
-    "last_match_date": "2025-10-11"
-  },
-  "heroic": {
-    "team_name": "HEROIC",
-    "rating": 1670.287,
-    "form": 18.18,
-    "matches": 140,
-    "wins": 63,
-    "losses": 77,
-    "last_match_date": "2025-10-16"
-  },
-  "g2": {
-    "team_name": "G2",
-    "rating": 1627.2737,
-    "form": -10.8612,
-    "matches": 203,
-    "wins": 119,
-    "losses": 84,
-    "last_match_date": "2025-10-08"
-  },
-  "lynn vision": {
-    "team_name": "Lynn Vision",
-    "rating": 1449.7313,
-    "form": -7.3885,
-    "matches": 84,
-    "wins": 21,
-    "losses": 63,
-    "last_match_date": "2025-10-15"
-  },
-  "faze": {
-    "team_name": "FaZe",
-    "rating": 1594.4674,
-    "form": -7.5555,
-    "matches": 231,
-    "wins": 119,
-    "losses": 112,
-    "last_match_date": "2025-10-16"
-  },
-  "pain": {
-    "team_name": "paiN",
-    "rating": 1623.0674,
-    "form": -14.7404,
-    "matches": 126,
-    "wins": 56,
-    "losses": 70,
-    "last_match_date": "2025-10-15"
-  },
-  "furia": {
-    "team_name": "FURIA",
-    "rating": 2045.75,
-    "form": 4.309,
-    "matches": 266,
-    "wins": 210,
-    "losses": 56,
-    "last_match_date": "2025-10-16"
-  },
-  "liquid": {
-    "team_name": "Liquid",
-    "rating": 1674.4874,
-    "form": 4.0722,
-    "matches": 217,
-    "wins": 112,
-    "losses": 105,
-    "last_match_date": "2025-10-16"
-  },
-  "ecstatic": {
-    "team_name": "ECSTATIC",
-    "rating": 1706.473,
-    "form": -10.8035,
-    "matches": 203,
-    "wins": 133,
-    "losses": 70,
-    "last_match_date": "2025-10-13"
-  },
-  "k27": {
-    "team_name": "K27",
-    "rating": 1499.7743,
-    "form": -6.747,
-    "matches": 140,
-    "wins": 77,
-    "losses": 63,
-    "last_match_date": "2025-10-01"
-  },
-  "leo": {
-    "team_name": "Leo",
-    "rating": 1294.9363,
-    "form": -6.4007,
-    "matches": 182,
-    "wins": 77,
-    "losses": 105,
-    "last_match_date": "2025-10-14"
-  },
-  "rustec": {
-    "team_name": "RUSTEC",
-    "rating": 1393.1598,
-    "form": -13.1354,
-    "matches": 35,
-    "wins": 14,
-    "losses": 21,
-    "last_match_date": "2025-09-19"
-  },
-  "nexus": {
-    "team_name": "Nexus",
-    "rating": 1394.4327,
-    "form": -14.0353,
-    "matches": 322,
-    "wins": 175,
-    "losses": 147,
-    "last_match_date": "2025-10-15"
   },
   "square sausages": {
     "team_name": "Square Sausages",
-    "rating": 1315.0605,
-    "form": -4.3977,
+    "rating": 1267.6836,
+    "form": -4.1099,
     "matches": 42,
     "wins": 7,
     "losses": 35,
     "last_match_date": "2025-09-30"
   },
-  "the": {
-    "team_name": "THE",
-    "rating": 1542.3378,
-    "form": -8.0628,
-    "matches": 70,
-    "wins": 28,
-    "losses": 42,
-    "last_match_date": "2025-09-29"
-  },
-  "reason": {
-    "team_name": "reason",
-    "rating": 1355.9998,
-    "form": -11.2658,
-    "matches": 112,
-    "wins": 49,
-    "losses": 63,
-    "last_match_date": "2025-09-27"
-  },
-  "anonymo": {
-    "team_name": "anonymo",
-    "rating": 1459.5384,
-    "form": -10.4157,
-    "matches": 77,
-    "wins": 35,
-    "losses": 42,
-    "last_match_date": "2025-10-08"
-  },
-  "fisher college": {
-    "team_name": "fisher-college",
-    "rating": 1435.5158,
-    "form": -8.4745,
-    "matches": 7,
-    "wins": 0,
-    "losses": 7,
-    "last_match_date": "2025-09-13"
-  },
-  "khan": {
-    "team_name": "KHAN",
-    "rating": 1304.0373,
-    "form": -11.3163,
-    "matches": 259,
-    "wins": 98,
-    "losses": 161,
-    "last_match_date": "2025-10-02"
-  },
-  "mousquetaires": {
-    "team_name": "Mousquetaires",
-    "rating": 1613.7285,
-    "form": -11.0821,
-    "matches": 238,
-    "wins": 105,
-    "losses": 133,
-    "last_match_date": "2025-10-15"
-  },
-  "lp": {
-    "team_name": "LP",
-    "rating": 1401.399,
-    "form": -5.6242,
-    "matches": 168,
-    "wins": 77,
-    "losses": 91,
-    "last_match_date": "2025-10-15"
-  },
-  "animus victoria": {
-    "team_name": "Animus Victoria",
-    "rating": 1352.1287,
-    "form": -12.9,
-    "matches": 63,
-    "wins": 21,
-    "losses": 42,
-    "last_match_date": "2025-10-07"
-  },
-  "gentle mates": {
-    "team_name": "Gentle Mates",
-    "rating": 1577.8452,
-    "form": -4.761,
-    "matches": 252,
-    "wins": 126,
-    "losses": 126,
-    "last_match_date": "2025-10-11"
-  },
-  "rebels": {
-    "team_name": "Rebels",
-    "rating": 1433.7313,
-    "form": 13.2794,
-    "matches": 28,
-    "wins": 7,
-    "losses": 21,
-    "last_match_date": "2025-10-12"
-  },
-  "saw": {
-    "team_name": "SAW",
-    "rating": 1814.2213,
-    "form": -12.7066,
-    "matches": 84,
-    "wins": 70,
-    "losses": 14,
-    "last_match_date": "2025-10-04"
-  },
   "rhyno yng": {
     "team_name": "Rhyno YNG",
-    "rating": 1367.3665,
-    "form": -8.9323,
+    "rating": 1401.1436,
+    "form": -10.0884,
     "matches": 14,
     "wins": 0,
     "losses": 14,
     "last_match_date": "2025-10-10"
   },
-  "alter ego": {
-    "team_name": "Alter Ego",
-    "rating": 1532.7878,
-    "form": -6.387,
-    "matches": 35,
-    "wins": 14,
-    "losses": 21,
-    "last_match_date": "2025-09-16"
-  },
   "beyman": {
     "team_name": "Beyman",
-    "rating": 1417.8676,
-    "form": -10.6849,
+    "rating": 1393.7039,
+    "form": -13.7933,
     "matches": 7,
     "wins": 0,
     "losses": 7,
     "last_match_date": "2025-09-14"
-  },
-  "modeame": {
-    "team_name": "modeame",
-    "rating": 1440.5177,
-    "form": -7.8491,
-    "matches": 7,
-    "wins": 0,
-    "losses": 7,
-    "last_match_date": "2025-09-14"
-  },
-  "m1x": {
-    "team_name": "m1x",
-    "rating": 1480.2007,
-    "form": 16.1292,
-    "matches": 182,
-    "wins": 70,
-    "losses": 112,
-    "last_match_date": "2025-10-16"
   },
   "sportsbetexpert": {
     "team_name": "SportsBetExpert",
-    "rating": 1597.5661,
-    "form": -5.9446,
+    "rating": 1585.9165,
+    "form": -5.0593,
     "matches": 21,
     "wins": 14,
     "losses": 7,
@@ -1675,26 +4555,17 @@
   },
   "brazen": {
     "team_name": "Brazen",
-    "rating": 1524.1167,
-    "form": 13.3916,
+    "rating": 1520.6992,
+    "form": 12.948,
     "matches": 14,
     "wins": 7,
     "losses": 7,
     "last_match_date": "2025-09-19"
   },
-  "qmistry": {
-    "team_name": "qmistry",
-    "rating": 1571.0605,
-    "form": 10.9608,
-    "matches": 70,
-    "wins": 42,
-    "losses": 28,
-    "last_match_date": "2025-10-01"
-  },
   "y5": {
     "team_name": "Y5",
-    "rating": 1190.5544,
-    "form": -7.118,
+    "rating": 1231.6944,
+    "form": -6.204,
     "matches": 126,
     "wins": 49,
     "losses": 77,
@@ -1702,26 +4573,17 @@
   },
   "hindsight": {
     "team_name": "hindsight",
-    "rating": 1373.3904,
-    "form": -8.5246,
+    "rating": 1295.4524,
+    "form": -9.9317,
     "matches": 35,
     "wins": 7,
     "losses": 28,
     "last_match_date": "2025-10-15"
   },
-  "aka hero kajo": {
-    "team_name": "AKA HERO KAJO",
-    "rating": 1322.5573,
-    "form": -2.8424,
-    "matches": 42,
-    "wins": 7,
-    "losses": 35,
-    "last_match_date": "2025-10-09"
-  },
   "peekaboo": {
     "team_name": "Peekaboo",
-    "rating": 1309.6096,
-    "form": -4.2144,
+    "rating": 1249.2391,
+    "form": -4.61,
     "matches": 56,
     "wins": 14,
     "losses": 42,
@@ -1729,62 +4591,17 @@
   },
   "shinigami": {
     "team_name": "shinigami",
-    "rating": 1379.1384,
-    "form": 8.4889,
+    "rating": 1337.4231,
+    "form": 7.8357,
     "matches": 28,
     "wins": 7,
     "losses": 21,
     "last_match_date": "2025-10-15"
   },
-  "wwaves": {
-    "team_name": "wwaves",
-    "rating": 1332.112,
-    "form": 10.4226,
-    "matches": 42,
-    "wins": 14,
-    "losses": 28,
-    "last_match_date": "2025-10-08"
-  },
-  "lotus fe": {
-    "team_name": "Lotus fe",
-    "rating": 1509.5494,
-    "form": 9.4488,
-    "matches": 70,
-    "wins": 35,
-    "losses": 35,
-    "last_match_date": "2025-10-15"
-  },
-  "b8": {
-    "team_name": "B8",
-    "rating": 1288.035,
-    "form": -6.3212,
-    "matches": 168,
-    "wins": 63,
-    "losses": 105,
-    "last_match_date": "2025-10-14"
-  },
-  "passion ua": {
-    "team_name": "Passion UA",
-    "rating": 1864.6566,
-    "form": 3.4806,
-    "matches": 189,
-    "wins": 126,
-    "losses": 63,
-    "last_match_date": "2025-09-30"
-  },
-  "natus vincere": {
-    "team_name": "Natus Vincere",
-    "rating": 1840.1894,
-    "form": 4.9997,
-    "matches": 168,
-    "wins": 98,
-    "losses": 70,
-    "last_match_date": "2025-10-16"
-  },
   "dusty roses": {
     "team_name": "Dusty Roses",
-    "rating": 1440.678,
-    "form": 13.5922,
+    "rating": 1378.1105,
+    "form": 14.0554,
     "matches": 28,
     "wins": 7,
     "losses": 21,
@@ -1792,80 +4609,26 @@
   },
   "four magic": {
     "team_name": "Four Magic",
-    "rating": 1528.9469,
-    "form": 13.1459,
+    "rating": 1476.4487,
+    "form": 11.384,
     "matches": 56,
     "wins": 21,
     "losses": 35,
     "last_match_date": "2025-10-15"
   },
-  "flame sharks": {
-    "team_name": "Flame Sharks",
-    "rating": 1562.8035,
-    "form": 5.3679,
-    "matches": 63,
-    "wins": 35,
-    "losses": 28,
-    "last_match_date": "2025-10-16"
-  },
-  "betboom": {
-    "team_name": "betboom",
-    "rating": 1979.1086,
-    "form": 6.1394,
-    "matches": 266,
-    "wins": 210,
-    "losses": 56,
-    "last_match_date": "2025-10-13"
-  },
-  "havu": {
-    "team_name": "HAVU",
-    "rating": 1525.0516,
-    "form": -16.672,
-    "matches": 63,
-    "wins": 49,
-    "losses": 14,
-    "last_match_date": "2025-09-29"
-  },
   "csdiilit": {
     "team_name": "CSDIILIT",
-    "rating": 1491.2402,
-    "form": 9.2722,
+    "rating": 1414.9211,
+    "form": 3.4384,
     "matches": 14,
     "wins": 7,
     "losses": 7,
     "last_match_date": "2025-09-21"
   },
-  "ence academy": {
-    "team_name": "ENCE Academy",
-    "rating": 1284.5632,
-    "form": -9.8371,
-    "matches": 91,
-    "wins": 14,
-    "losses": 77,
-    "last_match_date": "2025-10-11"
-  },
-  "nutorious": {
-    "team_name": "NuTorious",
-    "rating": 1348.8732,
-    "form": -6.1026,
-    "matches": 56,
-    "wins": 21,
-    "losses": 35,
-    "last_match_date": "2025-10-08"
-  },
-  "scarx": {
-    "team_name": "ScarX",
-    "rating": 1340.8942,
-    "form": -12.2103,
-    "matches": 35,
-    "wins": 14,
-    "losses": 21,
-    "last_match_date": "2025-10-06"
-  },
   "oxingame": {
     "team_name": "OxinGame",
-    "rating": 1417.8676,
-    "form": -10.6849,
+    "rating": 1375.1735,
+    "form": -16.3061,
     "matches": 7,
     "wins": 0,
     "losses": 7,
@@ -1873,179 +4636,44 @@
   },
   "nemesis": {
     "team_name": "Nemesis",
-    "rating": 1410.1108,
-    "form": 20.1265,
+    "rating": 1475.0009,
+    "form": 21.881,
     "matches": 28,
     "wins": 7,
     "losses": 21,
     "last_match_date": "2025-09-26"
   },
-  "mouz nxt": {
-    "team_name": "MOUZ NXT",
-    "rating": 1567.9515,
-    "form": 8.8151,
-    "matches": 112,
-    "wins": 42,
-    "losses": 70,
-    "last_match_date": "2025-09-30"
-  },
-  "hyperspirit": {
-    "team_name": "HyperSpirit",
-    "rating": 1297.1257,
-    "form": -10.1864,
-    "matches": 35,
-    "wins": 7,
-    "losses": 28,
-    "last_match_date": "2025-09-25"
-  },
   "procyon": {
     "team_name": "Procyon",
-    "rating": 1177.4806,
-    "form": -5.4675,
+    "rating": 1191.2388,
+    "form": -5.0445,
     "matches": 119,
     "wins": 56,
     "losses": 63,
     "last_match_date": "2025-10-14"
   },
-  "fire flux": {
-    "team_name": "Fire Flux",
-    "rating": 1723.5319,
-    "form": 13.4774,
-    "matches": 112,
-    "wins": 70,
-    "losses": 42,
-    "last_match_date": "2025-10-16"
-  },
   "dark tigers": {
     "team_name": "Dark Tigers",
-    "rating": 1504.0434,
-    "form": 10.8163,
+    "rating": 1470.3569,
+    "form": 6.3977,
     "matches": 14,
     "wins": 7,
     "losses": 7,
     "last_match_date": "2025-09-27"
   },
-  "basement boys": {
-    "team_name": "BASEMENT BOYS",
-    "rating": 1564.3758,
-    "form": -11.3138,
-    "matches": 70,
-    "wins": 35,
-    "losses": 35,
-    "last_match_date": "2025-09-28"
-  },
-  "flyquest": {
-    "team_name": "FlyQuest",
-    "rating": 1466.7315,
-    "form": -7.5506,
-    "matches": 56,
-    "wins": 28,
-    "losses": 28,
-    "last_match_date": "2025-09-26"
-  },
-  "genone": {
-    "team_name": "GenOne",
-    "rating": 1678.7136,
-    "form": -11.9958,
-    "matches": 119,
-    "wins": 70,
-    "losses": 49,
-    "last_match_date": "2025-10-16"
-  },
-  "big academy": {
-    "team_name": "BIG Academy",
-    "rating": 1227.0563,
-    "form": -10.0495,
-    "matches": 70,
-    "wins": 21,
-    "losses": 49,
-    "last_match_date": "2025-10-11"
-  },
-  "brute": {
-    "team_name": "BRUTE",
-    "rating": 1366.2799,
-    "form": -6.0373,
-    "matches": 70,
-    "wins": 14,
-    "losses": 56,
-    "last_match_date": "2025-10-11"
-  },
-  "northern lights": {
-    "team_name": "Northern Lights",
-    "rating": 1638.504,
-    "form": -14.846,
-    "matches": 56,
-    "wins": 35,
-    "losses": 21,
-    "last_match_date": "2025-10-01"
-  },
-  "masonic": {
-    "team_name": "MASONIC",
-    "rating": 1310.5658,
-    "form": 13.2386,
-    "matches": 98,
-    "wins": 35,
-    "losses": 63,
-    "last_match_date": "2025-10-16"
-  },
-  "oddik academy": {
-    "team_name": "ODDIK Academy",
-    "rating": 1575.7838,
-    "form": -15.4967,
-    "matches": 28,
-    "wins": 21,
-    "losses": 7,
-    "last_match_date": "2025-10-02"
-  },
   "ex inner circle": {
     "team_name": "ex-Inner Circle",
-    "rating": 1773.013,
-    "form": 2.8501,
+    "rating": 1860.1065,
+    "form": 2.228,
     "matches": 112,
     "wins": 70,
     "losses": 42,
     "last_match_date": "2025-10-06"
   },
-  "kono": {
-    "team_name": "kONO",
-    "rating": 1567.7993,
-    "form": 11.5234,
-    "matches": 126,
-    "wins": 70,
-    "losses": 56,
-    "last_match_date": "2025-10-16"
-  },
-  "fish123": {
-    "team_name": "fish123",
-    "rating": 1605.0406,
-    "form": -19.6747,
-    "matches": 140,
-    "wins": 98,
-    "losses": 42,
-    "last_match_date": "2025-10-16"
-  },
-  "xi": {
-    "team_name": "XI",
-    "rating": 1332.2244,
-    "form": -13.8151,
-    "matches": 28,
-    "wins": 7,
-    "losses": 21,
-    "last_match_date": "2025-09-28"
-  },
-  "prestige": {
-    "team_name": "Prestige",
-    "rating": 1323.2255,
-    "form": -5.3093,
-    "matches": 56,
-    "wins": 14,
-    "losses": 42,
-    "last_match_date": "2025-09-30"
-  },
   "ex heroic academy": {
     "team_name": "ex-heroic-academy",
-    "rating": 1593.0278,
-    "form": 12.0687,
+    "rating": 1550.0219,
+    "form": 6.661,
     "matches": 7,
     "wins": 7,
     "losses": 0,
@@ -2053,62 +4681,17 @@
   },
   "dashskins": {
     "team_name": "Dashskins",
-    "rating": 1502.2967,
-    "form": 8.4031,
+    "rating": 1556.5104,
+    "form": 9.3452,
     "matches": 14,
     "wins": 7,
     "losses": 7,
     "last_match_date": "2025-09-28"
   },
-  "gaimin gladiators": {
-    "team_name": "Gaimin Gladiators",
-    "rating": 1625.6383,
-    "form": -13.2923,
-    "matches": 210,
-    "wins": 91,
-    "losses": 119,
-    "last_match_date": "2025-10-16"
-  },
-  "vantage": {
-    "team_name": "Vantage",
-    "rating": 1415.4242,
-    "form": -7.4189,
-    "matches": 56,
-    "wins": 21,
-    "losses": 35,
-    "last_match_date": "2025-10-04"
-  },
-  "algo": {
-    "team_name": "ALGO",
-    "rating": 1315.0823,
-    "form": -5.3679,
-    "matches": 56,
-    "wins": 14,
-    "losses": 42,
-    "last_match_date": "2025-10-16"
-  },
-  "novaq": {
-    "team_name": "NOVAQ",
-    "rating": 1492.5518,
-    "form": 12.4969,
-    "matches": 84,
-    "wins": 42,
-    "losses": 42,
-    "last_match_date": "2025-10-16"
-  },
-  "allinners": {
-    "team_name": "ALLINNERS",
-    "rating": 1358.333,
-    "form": -0.8949,
-    "matches": 28,
-    "wins": 0,
-    "losses": 28,
-    "last_match_date": "2025-10-15"
-  },
   "aura": {
     "team_name": "aura",
-    "rating": 1430.429,
-    "form": -9.1099,
+    "rating": 1410.0114,
+    "form": -11.6803,
     "matches": 7,
     "wins": 0,
     "losses": 7,
@@ -2116,62 +4699,26 @@
   },
   "9boompro": {
     "team_name": "9boompro",
-    "rating": 1472.8996,
-    "form": -3.7128,
+    "rating": 1488.013,
+    "form": -1.6797,
     "matches": 7,
     "wins": 0,
     "losses": 7,
-    "last_match_date": "2025-09-27"
-  },
-  "ks": {
-    "team_name": "ks",
-    "rating": 1582.1324,
-    "form": 10.6849,
-    "matches": 7,
-    "wins": 7,
-    "losses": 0,
     "last_match_date": "2025-09-27"
   },
   "the suspect": {
     "team_name": "the-suspect",
-    "rating": 1417.8676,
-    "form": -10.6849,
+    "rating": 1393.3723,
+    "form": -13.8371,
     "matches": 7,
     "wins": 0,
     "losses": 7,
     "last_match_date": "2025-09-27"
   },
-  "nrg": {
-    "team_name": "NRG",
-    "rating": 1246.6612,
-    "form": -9.6073,
-    "matches": 42,
-    "wins": 7,
-    "losses": 35,
-    "last_match_date": "2025-09-30"
-  },
-  "the qube": {
-    "team_name": "The QUBE",
-    "rating": 1459.6266,
-    "form": -11.4953,
-    "matches": 42,
-    "wins": 14,
-    "losses": 28,
-    "last_match_date": "2025-10-01"
-  },
-  "the glecs": {
-    "team_name": "The Glecs",
-    "rating": 1576.8187,
-    "form": 6.8295,
-    "matches": 42,
-    "wins": 21,
-    "losses": 21,
-    "last_match_date": "2025-10-07"
-  },
   "fingers crossed": {
     "team_name": "Fingers Crossed",
-    "rating": 1483.3852,
-    "form": 6.0598,
+    "rating": 1513.3067,
+    "form": 7.5728,
     "matches": 14,
     "wins": 7,
     "losses": 7,
@@ -2179,215 +4726,62 @@
   },
   "ex senza": {
     "team_name": "ex-SENZA",
-    "rating": 1582.8566,
-    "form": 9.5256,
+    "rating": 1597.8843,
+    "form": 10.5657,
     "matches": 21,
     "wins": 14,
     "losses": 7,
     "last_match_date": "2025-10-04"
   },
-  "zomblers": {
-    "team_name": "Zomblers",
-    "rating": 1337.9585,
-    "form": -5.3673,
-    "matches": 112,
-    "wins": 42,
-    "losses": 70,
-    "last_match_date": "2025-10-13"
-  },
   "dziuseppe": {
     "team_name": "Dziuseppe",
-    "rating": 1457.9854,
-    "form": -2.6694,
+    "rating": 1525.3996,
+    "form": -2.2563,
     "matches": 77,
     "wins": 28,
     "losses": 49,
     "last_match_date": "2025-10-09"
   },
-  "regain": {
-    "team_name": "regain",
-    "rating": 1481.2312,
-    "form": -7.8619,
-    "matches": 126,
-    "wins": 70,
-    "losses": 56,
-    "last_match_date": "2025-10-15"
-  },
-  "money crew": {
-    "team_name": "Money Crew",
-    "rating": 1616.5202,
-    "form": 11.3259,
-    "matches": 21,
-    "wins": 14,
-    "losses": 7,
-    "last_match_date": "2025-10-13"
-  },
   "full send": {
     "team_name": "FULL SEND",
-    "rating": 1403.5884,
-    "form": -4.1428,
+    "rating": 1367.8547,
+    "form": -4.508,
     "matches": 91,
     "wins": 28,
     "losses": 63,
     "last_match_date": "2025-10-13"
   },
-  "vp prodigy": {
-    "team_name": "VP.Prodigy",
-    "rating": 1413.5351,
-    "form": 10.8042,
-    "matches": 35,
-    "wins": 14,
-    "losses": 21,
-    "last_match_date": "2025-10-07"
-  },
-  "vpprodigy": {
-    "team_name": "vpprodigy",
-    "rating": 1214.817,
-    "form": -8.1417,
-    "matches": 35,
-    "wins": 0,
-    "losses": 35,
-    "last_match_date": "2025-10-07"
-  },
   "oramond": {
     "team_name": "Oramond",
-    "rating": 1556.5053,
-    "form": 11.2471,
+    "rating": 1652.9482,
+    "form": 11.1627,
     "matches": 126,
     "wins": 63,
     "losses": 63,
     "last_match_date": "2025-10-13"
   },
-  "x7": {
-    "team_name": "X7",
-    "rating": 1544.273,
-    "form": 7.1348,
-    "matches": 14,
-    "wins": 7,
-    "losses": 7,
-    "last_match_date": "2025-10-02"
-  },
-  "change the game": {
-    "team_name": "Change The Game",
-    "rating": 1409.2672,
-    "form": -12.2381,
-    "matches": 28,
-    "wins": 7,
-    "losses": 21,
-    "last_match_date": "2025-10-03"
-  },
-  "kaleido": {
-    "team_name": "Kaleido",
-    "rating": 1503.5391,
-    "form": -5.3846,
-    "matches": 126,
-    "wins": 56,
-    "losses": 70,
-    "last_match_date": "2025-10-14"
-  },
-  "mouz": {
-    "team_name": "MOUZ",
-    "rating": 1959.1281,
-    "form": 5.1209,
-    "matches": 98,
-    "wins": 77,
-    "losses": 21,
-    "last_match_date": "2025-10-12"
-  },
-  "spirit": {
-    "team_name": "Spirit",
-    "rating": 1861.3482,
-    "form": -17.3971,
-    "matches": 56,
-    "wins": 49,
-    "losses": 7,
-    "last_match_date": "2025-10-10"
-  },
-  "vitality": {
-    "team_name": "Vitality",
-    "rating": 1923.0102,
-    "form": 13.0795,
-    "matches": 98,
-    "wins": 70,
-    "losses": 28,
-    "last_match_date": "2025-10-12"
-  },
   "nsn": {
     "team_name": "NSN",
-    "rating": 1395.2387,
-    "form": -7.6957,
+    "rating": 1367.6014,
+    "form": -11.7825,
     "matches": 14,
     "wins": 0,
     "losses": 14,
     "last_match_date": "2025-10-06"
   },
-  "true thunder": {
-    "team_name": "True Thunder",
-    "rating": 1522.0708,
-    "form": 12.4992,
-    "matches": 14,
-    "wins": 7,
-    "losses": 7,
-    "last_match_date": "2025-10-06"
-  },
-  "depo": {
-    "team_name": "DEPO",
-    "rating": 1548.6642,
-    "form": -10.5749,
-    "matches": 49,
-    "wins": 21,
-    "losses": 28,
-    "last_match_date": "2025-10-09"
-  },
-  "mibr academy": {
-    "team_name": "MIBR Academy",
-    "rating": 1358.6025,
-    "form": 11.535,
-    "matches": 84,
-    "wins": 28,
-    "losses": 56,
-    "last_match_date": "2025-10-12"
-  },
-  "tsg": {
-    "team_name": "TSG",
-    "rating": 1437.7678,
-    "form": -6.9003,
-    "matches": 56,
-    "wins": 28,
-    "losses": 28,
-    "last_match_date": "2025-10-14"
-  },
   "ex chicken coop": {
     "team_name": "ex-Chicken Coop",
-    "rating": 1627.1685,
-    "form": -9.2795,
+    "rating": 1586.2577,
+    "form": -9.6115,
     "matches": 28,
     "wins": 21,
     "losses": 7,
     "last_match_date": "2025-10-14"
   },
-  "r2": {
-    "team_name": "R2",
-    "rating": 1434.1806,
-    "form": -4.6229,
-    "matches": 77,
-    "wins": 28,
-    "losses": 49,
-    "last_match_date": "2025-10-11"
-  },
-  "wildlotus": {
-    "team_name": "wildlotus",
-    "rating": 1603.3476,
-    "form": 13.4054,
-    "matches": 7,
-    "wins": 7,
-    "losses": 0,
-    "last_match_date": "2025-10-06"
-  },
   "vexa": {
     "team_name": "VEXA",
-    "rating": 1132.4738,
-    "form": -5.6818,
+    "rating": 1115.6086,
+    "form": -6.5834,
     "matches": 28,
     "wins": 0,
     "losses": 28,
@@ -2395,26 +4789,17 @@
   },
   "four magic fe": {
     "team_name": "four-magic-fe",
-    "rating": 1319.9919,
-    "form": -6.9436,
+    "rating": 1292.9372,
+    "form": -8.9361,
     "matches": 21,
     "wins": 0,
     "losses": 21,
     "last_match_date": "2025-10-15"
   },
-  "g2 ares": {
-    "team_name": "G2 Ares",
-    "rating": 1446.1405,
-    "form": -3.1212,
-    "matches": 84,
-    "wins": 42,
-    "losses": 42,
-    "last_match_date": "2025-10-16"
-  },
   "glore": {
     "team_name": "glore",
-    "rating": 1340.8506,
-    "form": -11.3019,
+    "rating": 1339.8549,
+    "form": -13.5903,
     "matches": 14,
     "wins": 0,
     "losses": 14,
@@ -2422,8 +4807,8 @@
   },
   "le a": {
     "team_name": "Le\u00e7a",
-    "rating": 1471.7098,
-    "form": -12.1299,
+    "rating": 1463.0557,
+    "form": -14.4604,
     "matches": 14,
     "wins": 7,
     "losses": 7,
@@ -2431,8 +4816,8 @@
   },
   "lea": {
     "team_name": "lea",
-    "rating": 1388.6766,
-    "form": -14.4616,
+    "rating": 1390.761,
+    "form": -14.1834,
     "matches": 7,
     "wins": 0,
     "losses": 7,
@@ -2440,26 +4825,17 @@
   },
   "phoenix": {
     "team_name": "Phoenix",
-    "rating": 1612.6247,
-    "form": 5.3673,
+    "rating": 1596.2296,
+    "form": 4.7506,
     "matches": 14,
     "wins": 14,
     "losses": 0,
     "last_match_date": "2025-10-13"
   },
-  "fake do biru": {
-    "team_name": "Fake do Biru",
-    "rating": 1499.5514,
-    "form": 8.6716,
-    "matches": 14,
-    "wins": 7,
-    "losses": 7,
-    "last_match_date": "2025-10-15"
-  },
   "gank": {
     "team_name": "GANK",
-    "rating": 1457.5762,
-    "form": -5.6975,
+    "rating": 1434.1042,
+    "form": -8.6508,
     "matches": 7,
     "wins": 0,
     "losses": 7,
@@ -2467,8 +4843,8 @@
   },
   "preasy mix": {
     "team_name": "Preasy Mix",
-    "rating": 1421.5235,
-    "form": -10.2249,
+    "rating": 1442.9015,
+    "form": -7.5506,
     "matches": 7,
     "wins": 0,
     "losses": 7,

@@ -120,15 +120,15 @@ class CS2BettingModel:
         prepared_frames: list[pl.DataFrame] = []
         used_sources: list[str] = []
         for path in discovered_paths:
-            raw_frame = self._scan_dataset(path).collect(streaming=True)
             try:
+                raw_frame = self._scan_dataset(path).collect(streaming=True)
                 prepared = self.prepare_training_frame(
                     raw_frame,
                     lookback_days=lookback_days,
                     source_name=path.name,
                     preserve_columns=preserve_columns,
                 )
-            except ValueError as exc:
+            except Exception as exc:
                 LOGGER.warning("Skipping dataset %s: %s", path.name, exc)
                 continue
 
@@ -196,8 +196,19 @@ class CS2BettingModel:
         feature_frame = augment_frame_with_team_ratings(feature_frame)
 
         if lookback_days and "match_date" in feature_frame.columns:
-            cutoff = (date.today() - timedelta(days=lookback_days)).isoformat()
-            feature_frame = feature_frame.filter(pl.col("match_date") >= cutoff)
+            cutoff = _lookback_cutoff_iso(
+                feature_frame.get_column("match_date"), lookback_days
+            )
+            if cutoff:
+                filtered = feature_frame.filter(pl.col("match_date") >= cutoff)
+                if filtered.is_empty():
+                    LOGGER.warning(
+                        "Lookback of %s days emptied %s; keeping unfiltered rows.",
+                        lookback_days,
+                        source_name or "input frame",
+                    )
+                else:
+                    feature_frame = filtered
 
         cast_expressions = [
             pl.col(column).cast(pl.Float64, strict=False).fill_null(0.0)
@@ -1342,10 +1353,29 @@ class CS2BettingModel:
     def _scan_dataset(path: Path) -> pl.LazyFrame:
         suffix = path.suffix.lower()
         if suffix == ".csv":
-            return pl.scan_csv(path)
+            return pl.scan_csv(path, infer_schema_length=10000)
         if suffix == ".parquet":
             return pl.scan_parquet(path)
         raise ValueError(f"Unsupported dataset format: {path}")
+
+
+def _lookback_cutoff_iso(match_dates: pl.Series, lookback_days: int) -> str | None:
+    """Return YYYY-MM-DD cutoff relative to the latest training date.
+
+    Kaggle dumps lag wall-clock time. Cutting against date.today() empties the
+    frame as soon as the newest row is older than TRAINING_LOOKBACK_DAYS.
+    """
+    dates = match_dates.drop_nulls()
+    if dates.len() == 0:
+        return None
+    latest_raw = str(dates.max())[:10]
+    try:
+        latest = date.fromisoformat(latest_raw)
+    except ValueError:
+        latest = date.today()
+    if latest > date.today():
+        latest = date.today()
+    return (latest - timedelta(days=int(lookback_days))).isoformat()
 
 
 def _normalize_series_probabilities(

@@ -4,7 +4,7 @@ import polars as pl
 
 from config import FEATURE_COLUMNS
 from feature_engineering import build_feature_frame, build_map_feature_frame
-from model import CS2BettingModel, MapLevelModel
+from model import CS2BettingModel, MapLevelModel, _lookback_cutoff_iso
 
 
 class MapModelTrainingTests(unittest.TestCase):
@@ -138,6 +138,72 @@ class MapModelTrainingTests(unittest.TestCase):
         self.assertGreaterEqual(summary.get("folds", 0), 1)
         self.assertGreater(summary.get("accuracy", 0.0), 0.6)
         self.assertIn("brier_score", summary)
+
+
+class TrainingLookbackTests(unittest.TestCase):
+    def test_lookback_cutoff_uses_latest_match_date_not_today(self) -> None:
+        cutoff = _lookback_cutoff_iso(
+            pl.Series("match_date", ["2024-05-15", "2025-10-16"]),
+            365,
+        )
+        self.assertEqual(cutoff, "2024-10-16")
+
+    def test_prepare_training_frame_keeps_stale_kaggle_rows_inside_data_lookback(
+        self,
+    ) -> None:
+        rows = []
+        for index, match_date in enumerate(
+            ["2024-05-15", "2024-12-01", "2025-10-16"]
+        ):
+            row = {column: 0.0 for column in FEATURE_COLUMNS}
+            row.update(
+                {
+                    "match_id": f"m{index}",
+                    "team_a": "Alpha",
+                    "team_b": "Bravo",
+                    "label": index % 2,
+                    "match_date": match_date,
+                }
+            )
+            rows.append(row)
+
+        prepared = CS2BettingModel().prepare_training_frame(
+            pl.DataFrame(rows, strict=False),
+            lookback_days=365,
+        )
+        dates = set(prepared["match_date"].to_list())
+        self.assertNotIn("2024-05-15", dates)
+        self.assertIn("2024-12-01", dates)
+        self.assertIn("2025-10-16", dates)
+
+    def test_load_training_frame_skips_unreadable_csv_and_keeps_usable_source(
+        self,
+    ) -> None:
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            bad = tmp_path / "broken.csv"
+            bad.write_text("not,a,training,frame\n1,2,3,4\n", encoding="utf-8")
+            good = tmp_path / "good.csv"
+            row = {column: 0.1 for column in FEATURE_COLUMNS}
+            row.update(
+                {
+                    "match_id": "m1",
+                    "team_a": "Alpha",
+                    "team_b": "Bravo",
+                    "label": 1,
+                    "match_date": "2025-10-16",
+                }
+            )
+            pl.DataFrame([row], strict=False).write_csv(good)
+
+            frame = CS2BettingModel().load_training_frame(
+                [bad, good], lookback_days=365
+            )
+            self.assertEqual(frame.height, 1)
+            self.assertEqual(frame["match_id"][0], "m1")
 
 
 if __name__ == "__main__":
