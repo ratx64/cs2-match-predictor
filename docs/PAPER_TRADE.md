@@ -76,7 +76,12 @@ systemctl status cs2-weekly-roi.timer
 
 ## Closer odds / CLV
 
-The daily predict run is ~08:00 Helsinki, so call-time odds are usually not close. A 15-minute job snapshots unresolved priced rows whose `match_start_ts_utc` is within **2 hours before start** (plus 5 minutes grace). It overwrites only when the new capture is closer to start.
+The morning predict run is ~08:00 Helsinki. A second cycle at **18:00** logs only **new** matches (already-logged match IDs are skipped). Call-time odds are still usually not close.
+
+A 15-minute job:
+
+- **Late / opening odds:** unresolved rows with no `winner_decimal_odds` get a lookup. The **first** market that appears is the paper take (`winner_decimal_odds` / `edge` / `should_bet`). Already-priced rows are never overwritten.
+- **Closer odds / CLV:** unresolved *priced* rows whose `match_start_ts_utc` is within **2 hours before start** (plus 5 minutes grace). It overwrites only when the new capture is closer to start.
 
 - `clv = (taken / close) - 1` on the **predicted side** (`team_a` if `pred_prob >= 0.5`, else `team_b`)
 - Paper settlement still uses `winner_decimal_odds` at call
@@ -110,6 +115,11 @@ Do not retune gates or raise stakes from CLV until the T2 paper sample is large 
 | `CS2_CLOSE_ODDS_INTERVAL_MINUTES` | `15` | Snapshot job interval |
 | `CS2_CLOSE_ODDS_MAX_HOURS_BEFORE` | `2` | Start of the closer-odds window |
 | `CS2_CLOSE_ODDS_GRACE_MINUTES_AFTER` | `5` | Keep capturing this long after start |
-| `CS2_CLOSE_ODDS_MAX_LOOKUPS` | `12` | Odds-API.io lookups per cycle |
+| `CS2_CLOSE_ODDS_MAX_LOOKUPS` | `12` | Odds-API.io lookups per close-odds cycle |
+| `CS2_LATE_ODDS_ENABLED` | `1` | Attach first market on unpriced rows + paper re-eval |
+| `CS2_LATE_ODDS_MAX_LOOKUPS` | `12` | Unpriced-row lookups per cycle |
+| `CS2_LATE_ODDS_RETRY_MINUTES` | `45` | Backoff before retrying an unpriced row |
+| `PREDICTION_EVENING_ENABLED` | `1` | Second daily predict cycle |
+| `PREDICTION_EVENING_HOUR` | `18` | Evening cycle hour (prediction timezone) |
 
 Historical rows without odds contribute to **accuracy only**, not paper P&L.

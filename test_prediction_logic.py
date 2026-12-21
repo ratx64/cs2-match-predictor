@@ -10,6 +10,7 @@ import polars as pl
 
 from main import (
     PredictionEngine,
+    SCHEDULED_EVENING_PREDICTION_RUN_KEY,
     _classify_event_tier,
     _classify_match_event_tier,
     _scheduled_run_time_reached,
@@ -479,6 +480,159 @@ class ScheduledCatchupTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(("finished", "2026-03-20", "completed"), events)
         self.assertIn(("telegram", "2026-03-20", 0), events)
 
+    async def test_evening_run_uses_separate_key_and_skips_logged(self) -> None:
+        events: list[tuple[str, object, object]] = []
+
+        async def fake_cycle(**kwargs) -> list[dict]:
+            events.append(
+                (
+                    "cycle",
+                    kwargs["prediction_run_type"],
+                    kwargs["skip_logged_matches"],
+                )
+            )
+            return [
+                {
+                    "match_id": "n1",
+                    "event_tier": 2,
+                    "team_a": "NaVi",
+                    "team_b": "G2",
+                    "predicted_winner": "NaVi",
+                    "probability": 0.62,
+                    "series_probability": None,
+                    "should_bet": True,
+                    "best_of": 3,
+                }
+            ]
+
+        async def fake_send(results: list[dict], target_date: date) -> None:
+            events.append(("telegram", target_date.isoformat(), len(results)))
+
+        engine = PredictionEngine(
+            prediction_run_completed_fn=lambda *_args, **_kwargs: False,
+            mark_prediction_run_started_fn=lambda run_key, target_date_local: events.append(
+                ("started", run_key, target_date_local)
+            ),
+            mark_prediction_run_finished_fn=lambda run_key, target_date_local, **kwargs: events.append(
+                ("finished", run_key, kwargs["status"])
+            ),
+            print_dashboard_fn=lambda: None,
+        )
+        engine.run_prediction_cycle = fake_cycle  # type: ignore[method-assign]
+        engine._send_daily_telegram_summary = fake_send  # type: ignore[method-assign]
+
+        await engine._run_scheduled_prediction_for_date(
+            date(2026, 3, 20),
+            run_key=SCHEDULED_EVENING_PREDICTION_RUN_KEY,
+            prediction_run_type="scheduled_evening",
+            skip_logged_matches=True,
+        )
+
+        self.assertIn(
+            ("started", SCHEDULED_EVENING_PREDICTION_RUN_KEY, "2026-03-20"),
+            events,
+        )
+        self.assertIn(("cycle", "scheduled_evening", True), events)
+        self.assertIn(("telegram", "2026-03-20", 1), events)
+
+    async def test_evening_empty_results_skip_telegram(self) -> None:
+        events: list[tuple[str, object, object]] = []
+
+        async def fake_cycle(**_kwargs) -> list[dict]:
+            return []
+
+        async def fake_send(results: list[dict], target_date: date) -> None:
+            events.append(("telegram", target_date.isoformat(), len(results)))
+
+        engine = PredictionEngine(
+            prediction_run_completed_fn=lambda *_args, **_kwargs: False,
+            mark_prediction_run_started_fn=lambda *_args, **_kwargs: None,
+            mark_prediction_run_finished_fn=lambda *_args, **_kwargs: None,
+        )
+        engine.run_prediction_cycle = fake_cycle  # type: ignore[method-assign]
+        engine._send_daily_telegram_summary = fake_send  # type: ignore[method-assign]
+
+        await engine._run_scheduled_prediction_for_date(
+            date(2026, 3, 20),
+            run_key=SCHEDULED_EVENING_PREDICTION_RUN_KEY,
+            prediction_run_type="scheduled_evening",
+            skip_logged_matches=True,
+        )
+        self.assertEqual(events, [])
+
+    async def test_startup_evening_catchup_runs_after_evening_time(self) -> None:
+        seen: list[tuple[str, str | None]] = []
+
+        async def fake_run(target_day: date, **kwargs) -> None:
+            seen.append((kwargs.get("run_key") or "scheduled_prediction", kwargs.get("trigger_reason")))
+
+        engine = PredictionEngine(
+            prediction_run_completed_fn=lambda run_key, *_args, **_kwargs: run_key
+            == "scheduled_prediction",
+        )
+        engine._run_scheduled_prediction_for_date = fake_run  # type: ignore[method-assign]
+
+        with patch("main.datetime") as mock_datetime:
+            mock_now = datetime(2026, 3, 20, 18, 5, tzinfo=timezone.utc)
+            mock_datetime.now.return_value = mock_now
+            mock_datetime.fromisoformat.side_effect = datetime.fromisoformat
+            await engine._startup_prediction_catchup()
+
+        self.assertEqual(
+            seen,
+            [(SCHEDULED_EVENING_PREDICTION_RUN_KEY, "startup_catchup")],
+        )
+
+    async def test_startup_evening_catchup_skips_before_evening_time(self) -> None:
+        seen: list[tuple[str, str | None]] = []
+
+        async def fake_run(target_day: date, **kwargs) -> None:
+            seen.append((kwargs.get("run_key") or "scheduled_prediction", kwargs.get("trigger_reason")))
+
+        engine = PredictionEngine(
+            prediction_run_completed_fn=lambda run_key, *_args, **_kwargs: run_key
+            == "scheduled_prediction",
+        )
+        engine._run_scheduled_prediction_for_date = fake_run  # type: ignore[method-assign]
+
+        with patch("main.datetime") as mock_datetime:
+            mock_now = datetime(2026, 3, 20, 17, 59, tzinfo=timezone.utc)
+            mock_datetime.now.return_value = mock_now
+            mock_datetime.fromisoformat.side_effect = datetime.fromisoformat
+            await engine._startup_prediction_catchup()
+
+        self.assertEqual(seen, [])
+
+    async def test_run_cycle_skips_already_logged_matches(self) -> None:
+        predicted: list[str] = []
+
+        async def fake_fetch(**_kwargs) -> list[dict]:
+            return [
+                {"match_id": "old", "team1": "FaZe", "team2": "Vitality"},
+                {"match_id": "new", "team1": "NaVi", "team2": "G2"},
+            ]
+
+        engine = PredictionEngine(fetch_upcoming_matches_fn=fake_fetch)
+        engine._ensure_model_ready = lambda **_kwargs: asyncio.sleep(0, result=True)  # type: ignore[method-assign]
+        engine._filter_matches_for_target_date = lambda **kwargs: asyncio.sleep(  # type: ignore[method-assign]
+            0, result=kwargs["matches"]
+        )
+        engine._already_logged_match_ids = lambda _ids: {"old"}  # type: ignore[method-assign]
+
+        async def fake_predict(match: dict, **_kwargs) -> dict:
+            predicted.append(str(match["match_id"]))
+            return {"match_id": match["match_id"]}
+
+        engine._predict_and_log_match = fake_predict  # type: ignore[method-assign]
+
+        results = await engine.run_prediction_cycle(
+            target_date=date(2026, 3, 20),
+            show_progress=False,
+            skip_logged_matches=True,
+        )
+        self.assertEqual(predicted, ["new"])
+        self.assertEqual([row["match_id"] for row in results], ["new"])
+
     async def test_scheduled_run_timeout_marks_failed(self) -> None:
         events: list[tuple[str, str, object]] = []
 
@@ -561,6 +715,36 @@ class TelegramSummaryTests(unittest.TestCase):
         )
         self.assertIn("No recommended bets today.", text)
 
+    def test_telegram_summary_uses_paper_ok_not_model_should_bet(self) -> None:
+        text = _format_telegram_summary(
+            results=[
+                {
+                    "team_a": "Inner Circle Academy",
+                    "team_b": "TheChampionGG",
+                    "predicted_winner": "TheChampionGG",
+                    "display_probability": 0.55,
+                    "should_bet": True,
+                    "paper_ok": False,
+                    "edge": 0.42,
+                    "winner_decimal_odds": 7.4,
+                },
+                {
+                    "team_a": "Falcons",
+                    "team_b": "NRG",
+                    "predicted_winner": "Falcons",
+                    "display_probability": 0.62,
+                    "should_bet": True,
+                    "paper_ok": True,
+                    "edge": 0.05,
+                    "winner_decimal_odds": 1.72,
+                },
+            ],
+            target_date=date(2026, 3, 20),
+        )
+        self.assertIn("Falcons vs NRG", text)
+        self.assertNotIn("Inner Circle Academy", text)
+        self.assertIn("Recommended bets: 1", text)
+
 
 class AccuracyReportFormattingTests(unittest.TestCase):
     def test_accuracy_report_includes_live_accuracy_metrics(self) -> None:
@@ -639,6 +823,20 @@ class TelegramIntegrationSmokeTests(unittest.IsolatedAsyncioTestCase):
         mock_send_message.assert_called_once()
         self.assertIn(("started", "weekly_accuracy_report", "2026-03-20"), events)
         self.assertIn(("finished", "2026-03-20", "completed"), events)
+
+
+class SafeRetrainTests(unittest.TestCase):
+    def test_safe_retrain_skips_match_model_when_training_rows_missing(self) -> None:
+        engine = PredictionEngine(
+            train_model_fn=lambda **_kwargs: (_ for _ in ()).throw(
+                ValueError("The discovered datasets did not contain usable training rows.")
+            ),
+            train_map_model_fn=lambda **_kwargs: {"status": "skipped", "reason": "no maps"},
+        )
+        result = engine._safe_retrain(365, show_progress=False)
+        self.assertEqual(result["match_model"]["status"], "skipped")
+        self.assertIn("usable training rows", result["match_model"]["reason"])
+        self.assertEqual(result["map_model"]["status"], "skipped")
 
 
 if __name__ == "__main__":

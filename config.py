@@ -79,6 +79,10 @@ MAX_TEAM_WORLD_RANK = int(os.getenv("CS2_MAX_TEAM_WORLD_RANK", "0"))  # 0 = disa
 PREDICTION_TIMEZONE = os.getenv("PREDICTION_TIMEZONE", "Europe/Helsinki")
 PREDICTION_RUN_HOUR = int(os.getenv("PREDICTION_RUN_HOUR", "8"))
 PREDICTION_RUN_MINUTE = int(os.getenv("PREDICTION_RUN_MINUTE", "0"))
+# Second daily cycle so afternoon/evening slate (and late-posted odds) get a call.
+PREDICTION_EVENING_ENABLED = _env_flag("PREDICTION_EVENING_ENABLED", default=True)
+PREDICTION_EVENING_HOUR = int(os.getenv("PREDICTION_EVENING_HOUR", "18"))
+PREDICTION_EVENING_MINUTE = int(os.getenv("PREDICTION_EVENING_MINUTE", "0"))
 CAMOUFOX_PROXY = os.getenv("CAMOUFOX_PROXY", "").strip()
 PANDASCORE_TOKEN = os.getenv("PANDASCORE_TOKEN", "").strip()
 PANDASCORE_ENABLED = _env_flag("PANDASCORE_ENABLED", default=bool(PANDASCORE_TOKEN))
@@ -91,14 +95,20 @@ ODDS_API_IO_BASE_URL = os.getenv(
     "ODDS_API_IO_BASE_URL", "https://api.odds-api.io/v3"
 ).rstrip("/")
 ODDS_API_IO_SPORT = os.getenv("ODDS_API_IO_SPORT", "esports").strip()
-ODDS_API_IO_BOOKMAKERS = os.getenv("ODDS_API_IO_BOOKMAKERS", "Bet365,Unibet").strip()
-ODDS_API_IO_EVENT_WINDOW_HOURS = int(os.getenv("ODDS_API_IO_EVENT_WINDOW_HOURS", "12"))
+ODDS_API_IO_BOOKMAKERS = os.getenv(
+    "ODDS_API_IO_BOOKMAKERS", "Thunderpick,GG.bet,Betway,1xbet"
+).strip()
+ODDS_API_IO_EVENT_WINDOW_HOURS = int(os.getenv("ODDS_API_IO_EVENT_WINDOW_HOURS", "36"))
 # Closer-to-start odds (CLV). Does not change paper gates or stakes.
 CLOSE_ODDS_ENABLED = _env_flag("CS2_CLOSE_ODDS_ENABLED", default=True)
 CLOSE_ODDS_INTERVAL_MINUTES = int(os.getenv("CS2_CLOSE_ODDS_INTERVAL_MINUTES", "15"))
 CLOSE_ODDS_MAX_HOURS_BEFORE = float(os.getenv("CS2_CLOSE_ODDS_MAX_HOURS_BEFORE", "2"))
 CLOSE_ODDS_GRACE_MINUTES_AFTER = float(os.getenv("CS2_CLOSE_ODDS_GRACE_MINUTES_AFTER", "5"))
 CLOSE_ODDS_MAX_LOOKUPS = int(os.getenv("CS2_CLOSE_ODDS_MAX_LOOKUPS", "12"))
+# First market on an unpriced row becomes the paper take; then evaluate_paper_bet.
+LATE_ODDS_ENABLED = _env_flag("CS2_LATE_ODDS_ENABLED", default=True)
+LATE_ODDS_MAX_LOOKUPS = int(os.getenv("CS2_LATE_ODDS_MAX_LOOKUPS", "12"))
+LATE_ODDS_RETRY_MINUTES = float(os.getenv("CS2_LATE_ODDS_RETRY_MINUTES", "45"))
 VALVE_RANKINGS_ENABLED = _env_flag("VALVE_RANKINGS_ENABLED", default=True)
 VALVE_RANKINGS_REPO_API_URL = os.getenv(
     "VALVE_RANKINGS_REPO_API_URL",

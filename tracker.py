@@ -14,6 +14,8 @@ from config import (
     CLOSE_ODDS_MAX_LOOKUPS,
     CONFIDENCE_THRESHOLD,
     EVENT_TIER_KEYWORDS,
+    LATE_ODDS_MAX_LOOKUPS,
+    LATE_ODDS_RETRY_MINUTES,
     PAPER_ALLOW_TIER1,
     PAPER_MAX_DECIMAL_ODDS,
     PAPER_MAX_EVENT_TIER,
@@ -162,6 +164,59 @@ def closing_line_value(taken_odds: float | None, closing_odds: float | None) -> 
     return (taken / close) - 1.0
 
 
+def _devig_implied(
+    odds_a: float | None, odds_b: float | None
+) -> tuple[float | None, float | None]:
+    try:
+        a = float(odds_a) if odds_a is not None else None
+        b = float(odds_b) if odds_b is not None else None
+    except (TypeError, ValueError):
+        return None, None
+    if a is None or b is None or a <= 1.0 or b <= 1.0:
+        return None, None
+    inv_a = 1.0 / a
+    inv_b = 1.0 / b
+    total = inv_a + inv_b
+    if total <= 1e-9:
+        return None, None
+    return inv_a / total, inv_b / total
+
+
+def paper_market_from_snapshot(
+    pred_prob: float,
+    team_a_decimal_odds: float | None,
+    team_b_decimal_odds: float | None,
+    team_a_implied_prob: float | None = None,
+    team_b_implied_prob: float | None = None,
+) -> tuple[float | None, float | None, float | None]:
+    """Winner-side odds, de-vig implied, and model−market edge for the match pick."""
+    winner_odds = predicted_side_decimal_odds(
+        pred_prob, team_a_decimal_odds, team_b_decimal_odds
+    )
+    implied_a = team_a_implied_prob
+    implied_b = team_b_implied_prob
+    if implied_a is None or implied_b is None:
+        implied_a, implied_b = _devig_implied(
+            team_a_decimal_odds, team_b_decimal_odds
+        )
+    if float(pred_prob) >= 0.5:
+        market_imp = implied_a
+        winner_prob = float(pred_prob)
+    else:
+        market_imp = implied_b
+        winner_prob = 1.0 - float(pred_prob)
+    try:
+        implied = float(market_imp) if market_imp is not None else None
+    except (TypeError, ValueError):
+        implied = None
+    edge = (
+        round(winner_prob - implied, 4)
+        if implied is not None
+        else None
+    )
+    return winner_odds, implied, edge
+
+
 class PredictionTracker:
     def __init__(self, db_path: str = SQLITE_DB) -> None:
         self.db_path = db_path
@@ -274,6 +329,7 @@ class PredictionTracker:
             ("closing_captured_at", "TEXT    NULL"),
             ("closing_team_a_decimal_odds", "REAL    NULL"),
             ("closing_team_b_decimal_odds", "REAL    NULL"),
+            ("opening_odds_checked_at", "TEXT    NULL"),
         ]
         for col_name, col_def in migrations:
             if col_name not in existing:
@@ -402,6 +458,23 @@ class PredictionTracker:
             winner_decimal_odds,
         )
         return prediction_id
+
+    def existing_match_ids(self, match_ids: list[str] | tuple[str, ...]) -> set[str]:
+        ids = [str(mid).strip() for mid in match_ids if str(mid).strip()]
+        if not ids:
+            return set()
+        found: set[str] = set()
+        chunk_size = 400
+        with self._connect() as conn:
+            for start in range(0, len(ids), chunk_size):
+                chunk = ids[start : start + chunk_size]
+                placeholders = ",".join("?" * len(chunk))
+                rows = conn.execute(
+                    f"SELECT DISTINCT match_id FROM predictions WHERE match_id IN ({placeholders})",
+                    chunk,
+                ).fetchall()
+                found.update(str(row[0]) for row in rows)
+        return found
 
     def _settle_paper_rows(self, conn: sqlite3.Connection, match_id: str) -> int:
         """Unit paper P&L for bettable rows once actual_winner is known."""
@@ -693,6 +766,288 @@ class PredictionTracker:
             updated,
         )
         return {"attempted": attempted, "updated": updated}
+
+    def mark_opening_odds_checked(
+        self,
+        prediction_id: int,
+        *,
+        checked_at: datetime | None = None,
+    ) -> None:
+        stamped = (checked_at or _utcnow()).astimezone(timezone.utc).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE predictions
+                SET opening_odds_checked_at = ?
+                WHERE id = ?
+                """,
+                (stamped, int(prediction_id)),
+            )
+            conn.commit()
+
+    def attach_opening_odds(
+        self,
+        prediction_id: int,
+        *,
+        team_a_decimal_odds: float | None,
+        team_b_decimal_odds: float | None,
+        team_a_implied_prob: float | None = None,
+        team_b_implied_prob: float | None = None,
+        match_start_ts_utc: str | None = None,
+        checked_at: datetime | None = None,
+    ) -> dict[str, Any]:
+        """First market on an unpriced row is the paper take. Does not overwrite priced rows."""
+        checked = (checked_at or _utcnow()).astimezone(timezone.utc)
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT pred_prob, series_prob, event_tier, winner_decimal_odds,
+                       should_bet, paper_pnl_units, paper_stake_units
+                FROM predictions
+                WHERE id = ?
+                """,
+                (int(prediction_id),),
+            ).fetchone()
+            if row is None:
+                return {"attached": False, "paper": False}
+            existing_odds = row["winner_decimal_odds"]
+            already_priced = existing_odds is not None and float(existing_odds) > 1.0
+            if already_priced:
+                conn.execute(
+                    """
+                    UPDATE predictions
+                    SET opening_odds_checked_at = ?,
+                        match_start_ts_utc = COALESCE(?, match_start_ts_utc)
+                    WHERE id = ?
+                    """,
+                    (
+                        checked.isoformat(),
+                        str(match_start_ts_utc).strip() if match_start_ts_utc else None,
+                        int(prediction_id),
+                    ),
+                )
+                conn.commit()
+                return {"attached": False, "paper": bool(row["should_bet"])}
+
+            winner_odds, market_imp, edge = paper_market_from_snapshot(
+                float(row["pred_prob"]),
+                team_a_decimal_odds,
+                team_b_decimal_odds,
+                team_a_implied_prob,
+                team_b_implied_prob,
+            )
+            if winner_odds is None:
+                conn.execute(
+                    """
+                    UPDATE predictions
+                    SET opening_odds_checked_at = ?,
+                        match_start_ts_utc = COALESCE(?, match_start_ts_utc)
+                    WHERE id = ?
+                    """,
+                    (
+                        checked.isoformat(),
+                        str(match_start_ts_utc).strip() if match_start_ts_utc else None,
+                        int(prediction_id),
+                    ),
+                )
+                conn.commit()
+                return {"attached": False, "paper": False}
+
+            series_prob = row["series_prob"]
+            raw_conf = (
+                float(series_prob) if series_prob is not None else float(row["pred_prob"])
+            )
+            confidence = raw_conf if raw_conf >= 0.5 else 1.0 - raw_conf
+            paper_ok, _reason = evaluate_paper_bet(
+                confidence=confidence,
+                event_tier=int(row["event_tier"] or 99),
+                edge=edge,
+                winner_decimal_odds=winner_odds,
+            )
+            # First price is the take. Never flip a later should_bet if already settled.
+            if row["paper_pnl_units"] is not None:
+                paper_ok = bool(row["should_bet"])
+            stake = (
+                float(row["paper_stake_units"])
+                if row["paper_stake_units"] is not None
+                else (float(PAPER_UNIT_STAKE) if paper_ok else None)
+            )
+            conn.execute(
+                """
+                UPDATE predictions
+                SET team_a_decimal_odds = ?,
+                    team_b_decimal_odds = ?,
+                    winner_decimal_odds = ?,
+                    market_implied_winner = ?,
+                    edge = ?,
+                    should_bet = ?,
+                    paper_stake_units = ?,
+                    opening_odds_checked_at = ?,
+                    match_start_ts_utc = COALESCE(?, match_start_ts_utc)
+                WHERE id = ?
+                """,
+                (
+                    float(team_a_decimal_odds)
+                    if team_a_decimal_odds is not None
+                    else None,
+                    float(team_b_decimal_odds)
+                    if team_b_decimal_odds is not None
+                    else None,
+                    float(winner_odds),
+                    float(market_imp) if market_imp is not None else None,
+                    float(edge) if edge is not None else None,
+                    1 if paper_ok else 0,
+                    stake,
+                    checked.isoformat(),
+                    str(match_start_ts_utc).strip() if match_start_ts_utc else None,
+                    int(prediction_id),
+                ),
+            )
+            conn.commit()
+        LOGGER.info(
+            "Attached opening odds id=%s odds=%s edge=%s paper=%s",
+            prediction_id,
+            winner_odds,
+            edge,
+            paper_ok,
+        )
+        return {"attached": True, "paper": bool(paper_ok)}
+
+    def list_unpriced_odds_candidates(
+        self,
+        *,
+        now: datetime | None = None,
+        retry_minutes: float | None = None,
+        limit: int | None = None,
+    ) -> list[sqlite3.Row]:
+        """Unresolved rows still missing a call-time price."""
+        now_utc = (now or _utcnow()).astimezone(timezone.utc)
+        retry = timedelta(
+            minutes=max(
+                float(
+                    LATE_ODDS_RETRY_MINUTES
+                    if retry_minutes is None
+                    else retry_minutes
+                ),
+                5.0,
+            )
+        )
+        cap = int(LATE_ODDS_MAX_LOOKUPS if limit is None else limit)
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT id, match_id, team_a, team_b, pred_prob, event_tier,
+                       winner_decimal_odds, should_bet, match_start_ts_utc,
+                       match_date_local, opening_odds_checked_at
+                FROM predictions
+                WHERE actual_winner IS NULL
+                  AND (winner_decimal_odds IS NULL OR winner_decimal_odds <= 1.0)
+                ORDER BY CASE WHEN event_tier = 2 THEN 0 ELSE 1 END,
+                         CASE WHEN opening_odds_checked_at IS NULL THEN 0 ELSE 1 END,
+                         id DESC
+                LIMIT 200
+                """
+            ).fetchall()
+        selected: list[sqlite3.Row] = []
+        today = now_utc.date()
+        for row in rows:
+            start = _parse_iso_datetime(row["match_start_ts_utc"])
+            if start is not None and now_utc > start:
+                continue
+            if start is None:
+                match_date = str(row["match_date_local"] or "").strip()
+                try:
+                    local_day = date.fromisoformat(match_date) if match_date else None
+                except ValueError:
+                    local_day = None
+                if local_day is None or abs((local_day - today).days) > 1:
+                    continue
+            checked_at = _parse_iso_datetime(row["opening_odds_checked_at"])
+            if checked_at is not None and now_utc < (checked_at + retry):
+                continue
+            selected.append(row)
+            if len(selected) >= cap:
+                break
+        return selected
+
+    def snapshot_unpriced_opening_odds(
+        self,
+        lookup_fn,
+        *,
+        now: datetime | None = None,
+        retry_minutes: float | None = None,
+        limit: int | None = None,
+    ) -> dict[str, int]:
+        """Fetch first available odds for unpriced rows and evaluate paper gates."""
+        now_utc = (now or _utcnow()).astimezone(timezone.utc)
+        candidates = self.list_unpriced_odds_candidates(
+            now=now_utc,
+            retry_minutes=retry_minutes,
+            limit=limit,
+        )
+        attempted = 0
+        attached = 0
+        paper = 0
+        for row in candidates:
+            attempted += 1
+            start = _parse_iso_datetime(row["match_start_ts_utc"])
+            try:
+                snapshot = lookup_fn(
+                    row["team_a"],
+                    row["team_b"],
+                    start_time=start,
+                )
+            except Exception as exc:  # noqa: BLE001
+                LOGGER.warning(
+                    "Opening-odds lookup failed id=%s %s vs %s: %s",
+                    row["id"],
+                    row["team_a"],
+                    row["team_b"],
+                    exc,
+                )
+                self.mark_opening_odds_checked(int(row["id"]), checked_at=now_utc)
+                continue
+            start_iso = str(row["match_start_ts_utc"]).strip() if row["match_start_ts_utc"] else None
+            if snapshot:
+                event_start = snapshot.get("event_starts_at")
+                if isinstance(event_start, datetime):
+                    start_iso = event_start.astimezone(timezone.utc).isoformat()
+                elif event_start:
+                    parsed = _parse_iso_datetime(event_start)
+                    start_iso = parsed.isoformat() if parsed else start_iso
+            start = _parse_iso_datetime(start_iso) or start
+            if start is not None and now_utc > start:
+                self.mark_opening_odds_checked(int(row["id"]), checked_at=now_utc)
+                if start_iso:
+                    self.record_match_start(int(row["id"]), start_iso)
+                continue
+            if not snapshot:
+                self.mark_opening_odds_checked(int(row["id"]), checked_at=now_utc)
+                if start_iso:
+                    self.record_match_start(int(row["id"]), start_iso)
+                continue
+            odds_a = snapshot.get("team_a_decimal_odds")
+            odds_b = snapshot.get("team_b_decimal_odds")
+            result = self.attach_opening_odds(
+                int(row["id"]),
+                team_a_decimal_odds=odds_a,
+                team_b_decimal_odds=odds_b,
+                team_a_implied_prob=snapshot.get("team_a_implied_prob"),
+                team_b_implied_prob=snapshot.get("team_b_implied_prob"),
+                match_start_ts_utc=start_iso,
+                checked_at=now_utc,
+            )
+            if result.get("attached"):
+                attached += 1
+            if result.get("paper"):
+                paper += 1
+        LOGGER.info(
+            "Opening-odds snapshot attempted=%s attached=%s paper=%s",
+            attempted,
+            attached,
+            paper,
+        )
+        return {"attempted": attempted, "attached": attached, "paper": paper}
 
     def get_clv_summary(
         self,

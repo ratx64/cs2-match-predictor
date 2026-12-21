@@ -31,6 +31,7 @@ from config import (
     CLOSE_ODDS_ENABLED,
     CLOSE_ODDS_INTERVAL_MINUTES,
     CONFIDENCE_THRESHOLD,
+    LATE_ODDS_ENABLED,
     PAPER_MIN_CONFIDENCE,
     PAPER_MIN_EDGE,
     PAPER_UNIT_STAKE,
@@ -41,6 +42,9 @@ from config import (
     MATCH_CONTEXT_TIMEOUT_SECONDS,
     MIN_EVENT_STAR_RATING,
     PREDICTION_DAYS_AHEAD,
+    PREDICTION_EVENING_ENABLED,
+    PREDICTION_EVENING_HOUR,
+    PREDICTION_EVENING_MINUTE,
     PREDICTION_RUN_HOUR,
     PREDICTION_RUN_MINUTE,
     PREDICTION_TIMEZONE,
@@ -87,6 +91,7 @@ LOGGER = logging.getLogger(__name__)
 PREDICTION_TZ = ZoneInfo(PREDICTION_TIMEZONE)
 console = Console()
 SCHEDULED_PREDICTION_RUN_KEY = "scheduled_prediction"
+SCHEDULED_EVENING_PREDICTION_RUN_KEY = "scheduled_prediction_evening"
 DAILY_ACCURACY_REPORT_RUN_KEY = "daily_accuracy_report"
 WEEKLY_ACCURACY_REPORT_RUN_KEY = "weekly_accuracy_report"
 MONTHLY_ACCURACY_REPORT_RUN_KEY = "monthly_accuracy_report"
@@ -139,6 +144,36 @@ def _scheduled_run_time_reached(now: datetime | None = None) -> bool:
         hour=int(PREDICTION_RUN_HOUR),
         minute=int(PREDICTION_RUN_MINUTE),
         now=now,
+    )
+
+
+def _evening_run_time_reached(now: datetime | None = None) -> bool:
+    return _clock_time_reached(
+        hour=int(PREDICTION_EVENING_HOUR),
+        minute=int(PREDICTION_EVENING_MINUTE),
+        now=now,
+    )
+
+
+def _evening_cycle_configured() -> bool:
+    if not PREDICTION_EVENING_ENABLED:
+        return False
+    return (
+        int(PREDICTION_EVENING_HOUR),
+        int(PREDICTION_EVENING_MINUTE),
+    ) != (
+        int(PREDICTION_RUN_HOUR),
+        int(PREDICTION_RUN_MINUTE),
+    )
+
+
+def _evening_schedule_line() -> str:
+    if not _evening_cycle_configured():
+        return "  Evening predictions: [dim]off[/]"
+    return (
+        "  Evening predictions at [bold]"
+        f"{int(PREDICTION_EVENING_HOUR):02d}:{int(PREDICTION_EVENING_MINUTE):02d}[/] "
+        f"{PREDICTION_TIMEZONE}"
     )
 
 
@@ -262,7 +297,9 @@ def _format_telegram_summary(
     results: list[dict[str, Any]],
     target_date: date,
 ) -> str:
-    bets = [row for row in results if row.get("should_bet")]
+    bets = [
+        row for row in results if row.get("paper_ok", row.get("should_bet"))
+    ]
     header = (
         f"CS2 Daily Bets ({target_date.isoformat()}, {PREDICTION_TIMEZONE})\n"
         f"Eligible matches: {len(results)}"
@@ -625,6 +662,7 @@ class PredictionEngine:
         show_progress: bool = False,
         target_date: date | None = None,
         prediction_run_type: str = "manual",
+        skip_logged_matches: bool = False,
     ) -> list[dict[str, Any]]:
         target_day = target_date or _today_local_date()
         target_day_iso = target_day.isoformat()
@@ -715,6 +753,22 @@ class PredictionEngine:
                     use_cache=use_cache,
                 )
 
+        if skip_logged_matches and matches:
+            known = self._already_logged_match_ids(
+                [str(match.get("match_id") or "") for match in matches]
+            )
+            if known:
+                before = len(matches)
+                matches = [
+                    match
+                    for match in matches
+                    if str(match.get("match_id") or "") not in known
+                ]
+                LOGGER.info(
+                    "Skipping %s already-logged match(es); %s new remain.",
+                    before - len(matches),
+                    len(matches),
+                )
         if limit is not None:
             matches = matches[:limit]
         if not matches:
@@ -774,6 +828,12 @@ class PredictionEngine:
                 successful.append(result)
 
         return successful
+
+    def _already_logged_match_ids(self, match_ids: list[str]) -> set[str]:
+        ids = [mid for mid in match_ids if mid]
+        if not ids:
+            return set()
+        return PredictionTracker(SQLITE_DB).existing_match_ids(ids)
 
     async def _filter_matches_for_target_date(
         self,
@@ -1133,6 +1193,16 @@ class PredictionEngine:
             coalesce=True,
             misfire_grace_time=SCHEDULER_MISFIRE_GRACE_SECONDS,
         )
+        if _evening_cycle_configured():
+            scheduler.add_job(
+                self._scheduled_evening_predict_cycle,
+                trigger="cron",
+                hour=int(PREDICTION_EVENING_HOUR),
+                minute=int(PREDICTION_EVENING_MINUTE),
+                max_instances=1,
+                coalesce=True,
+                misfire_grace_time=SCHEDULER_MISFIRE_GRACE_SECONDS,
+            )
         scheduler.add_job(
             self._scheduled_maintenance,
             trigger="cron",
@@ -1142,7 +1212,7 @@ class PredictionEngine:
             coalesce=True,
             misfire_grace_time=SCHEDULER_MISFIRE_GRACE_SECONDS,
         )
-        if CLOSE_ODDS_ENABLED:
+        if CLOSE_ODDS_ENABLED or LATE_ODDS_ENABLED:
             interval = max(int(CLOSE_ODDS_INTERVAL_MINUTES or 15), 5)
             scheduler.add_job(
                 self._scheduled_close_odds,
@@ -1204,6 +1274,7 @@ class PredictionEngine:
             Panel(
                 f"[bold green]Scheduler running[/]\n"
                 f"  Daily predictions at [bold]{int(PREDICTION_RUN_HOUR):02d}:{int(PREDICTION_RUN_MINUTE):02d}[/] {PREDICTION_TIMEZONE}\n"
+                f"{_evening_schedule_line()}\n"
                 f"  Nightly maintenance at [bold]02:00[/] {PREDICTION_TIMEZONE}\n"
                 f"{telegram_line}\n"
                 f"{accuracy_report_line}\n"
@@ -1317,6 +1388,14 @@ class PredictionEngine:
     async def _scheduled_predict_cycle(self) -> None:
         await self._run_scheduled_prediction_for_date(_today_local_date())
 
+    async def _scheduled_evening_predict_cycle(self) -> None:
+        await self._run_scheduled_prediction_for_date(
+            _today_local_date(),
+            run_key=SCHEDULED_EVENING_PREDICTION_RUN_KEY,
+            prediction_run_type="scheduled_evening",
+            skip_logged_matches=True,
+        )
+
     async def _scheduled_daily_accuracy_report(self) -> None:
         await self._send_accuracy_report(
             run_key=DAILY_ACCURACY_REPORT_RUN_KEY,
@@ -1342,41 +1421,80 @@ class PredictionEngine:
         )
 
     async def _scheduled_close_odds(self) -> None:
-        stats = await asyncio.to_thread(self._snapshot_close_odds)
+        close_stats = {"attempted": 0, "updated": 0}
+        late_stats = {"attempted": 0, "attached": 0, "paper": 0}
+        if CLOSE_ODDS_ENABLED:
+            close_stats = await asyncio.to_thread(self._snapshot_close_odds)
+        if LATE_ODDS_ENABLED:
+            late_stats = await asyncio.to_thread(self._snapshot_late_opening_odds)
         console.print(
-            f"[dim]Close-odds snapshot attempted={stats.get('attempted')} "
-            f"updated={stats.get('updated')}[/]"
+            f"[dim]Close-odds snapshot attempted={close_stats.get('attempted')} "
+            f"updated={close_stats.get('updated')}  "
+            f"late-odds attempted={late_stats.get('attempted')} "
+            f"attached={late_stats.get('attached')} "
+            f"paper={late_stats.get('paper')}[/]"
         )
 
     def _snapshot_close_odds(self) -> dict[str, int]:
         tracker = PredictionTracker(SQLITE_DB)
         return tracker.snapshot_pending_closing_odds(lookup_market_snapshot)
 
+    def _snapshot_late_opening_odds(self) -> dict[str, int]:
+        tracker = PredictionTracker(SQLITE_DB)
+        return tracker.snapshot_unpriced_opening_odds(lookup_market_snapshot)
+
     async def _startup_prediction_catchup(self) -> None:
         now = datetime.now(PREDICTION_TZ)
         target_day = now.date()
         target_day_iso = target_day.isoformat()
-        if not _scheduled_run_time_reached(now):
+        if _scheduled_run_time_reached(now) and not self.prediction_run_completed_fn(
+            SCHEDULED_PREDICTION_RUN_KEY,
+            target_day_iso,
+        ):
+            console.rule(
+                f"[cyan]Startup catch-up - {target_day_iso} {PREDICTION_TIMEZONE}[/]"
+            )
+            await self._run_scheduled_prediction_for_date(
+                target_day,
+                trigger_reason="startup_catchup",
+            )
+        elif not _scheduled_run_time_reached(now):
             LOGGER.info(
                 "Startup catch-up skipped before scheduled time for %s.",
                 target_day_iso,
             )
-            return
-        if self.prediction_run_completed_fn(
-            SCHEDULED_PREDICTION_RUN_KEY,
-            target_day_iso,
-        ):
+        else:
             LOGGER.info(
                 "Startup catch-up skipped; scheduled prediction already completed for %s.",
                 target_day_iso,
             )
+
+        if not _evening_cycle_configured():
+            return
+        if not _evening_run_time_reached(now):
+            LOGGER.info(
+                "Evening catch-up skipped before scheduled time for %s.",
+                target_day_iso,
+            )
+            return
+        if self.prediction_run_completed_fn(
+            SCHEDULED_EVENING_PREDICTION_RUN_KEY,
+            target_day_iso,
+        ):
+            LOGGER.info(
+                "Evening catch-up skipped; already completed for %s.",
+                target_day_iso,
+            )
             return
         console.rule(
-            f"[cyan]Startup catch-up - {target_day_iso} {PREDICTION_TIMEZONE}[/]"
+            f"[cyan]Evening catch-up - {target_day_iso} {PREDICTION_TIMEZONE}[/]"
         )
         await self._run_scheduled_prediction_for_date(
             target_day,
             trigger_reason="startup_catchup",
+            run_key=SCHEDULED_EVENING_PREDICTION_RUN_KEY,
+            prediction_run_type="scheduled_evening",
+            skip_logged_matches=True,
         )
 
     async def _startup_accuracy_report_catchup(self) -> None:
@@ -1447,15 +1565,19 @@ class PredictionEngine:
         target_day: date,
         *,
         trigger_reason: str = "cron",
+        run_key: str = SCHEDULED_PREDICTION_RUN_KEY,
+        prediction_run_type: str = "scheduled",
+        skip_logged_matches: bool = False,
     ) -> None:
         target_day_iso = target_day.isoformat()
         if self.prediction_run_completed_fn(
-            SCHEDULED_PREDICTION_RUN_KEY,
+            run_key,
             target_day_iso,
         ):
             LOGGER.info(
-                "Scheduled prediction already completed for %s; skipping (%s).",
+                "Scheduled prediction already completed for %s (%s); skipping (%s).",
                 target_day_iso,
+                run_key,
                 trigger_reason,
             )
             return
@@ -1465,7 +1587,7 @@ class PredictionEngine:
             f"[cyan]Prediction cycle - {target_day_iso} {now} {PREDICTION_TIMEZONE}[/]"
         )
         self.mark_prediction_run_started_fn(
-            SCHEDULED_PREDICTION_RUN_KEY,
+            run_key,
             target_day_iso,
         )
         try:
@@ -1474,7 +1596,8 @@ class PredictionEngine:
                     use_cache=True,
                     show_progress=True,
                     target_date=target_day,
-                    prediction_run_type="scheduled",
+                    prediction_run_type=prediction_run_type,
+                    skip_logged_matches=skip_logged_matches,
                 ),
                 timeout=_prediction_cycle_timeout_seconds(),
             )
@@ -1484,7 +1607,7 @@ class PredictionEngine:
                 f"Scheduled prediction timed out after {timeout_minutes:g} minutes"
             )
             self.mark_prediction_run_finished_fn(
-                SCHEDULED_PREDICTION_RUN_KEY,
+                run_key,
                 target_day_iso,
                 status="failed",
                 error_message=error_message,
@@ -1493,7 +1616,7 @@ class PredictionEngine:
             raise RuntimeError(error_message) from exc
         except Exception as exc:
             self.mark_prediction_run_finished_fn(
-                SCHEDULED_PREDICTION_RUN_KEY,
+                run_key,
                 target_day_iso,
                 status="failed",
                 error_message=str(exc),
@@ -1501,7 +1624,7 @@ class PredictionEngine:
             raise
 
         self.mark_prediction_run_finished_fn(
-            SCHEDULED_PREDICTION_RUN_KEY,
+            run_key,
             target_day_iso,
             status="completed",
             result_count=len(results),
@@ -1509,7 +1632,10 @@ class PredictionEngine:
         if results:
             _print_results_table(results)
             self.print_dashboard_fn()
-        await self._send_daily_telegram_summary(results=results, target_date=target_day)
+        if results or run_key == SCHEDULED_PREDICTION_RUN_KEY:
+            await self._send_daily_telegram_summary(
+                results=results, target_date=target_day
+            )
 
     # ── Per-match prediction + logging ─────────────────────────────────────────
 
@@ -1762,6 +1888,7 @@ class PredictionEngine:
                 "series_display_probability": series_display_prob,
                 "display_probability": display_prob,
                 "should_bet": prediction_payload["should_bet"],
+                "paper_ok": paper_ok,
                 "edge": prediction_payload.get("edge"),
                 "map_predictions": map_preds,
                 "scoreline_distribution": scoreline_distribution,
@@ -2035,7 +2162,7 @@ class PredictionEngine:
                         total=1,
                         completed=1,
                     )
-                except FileNotFoundError as exc:
+                except (FileNotFoundError, ValueError) as exc:
                     prog.update(
                         t1,
                         description=f"[yellow]⚠[/]  Match model skipped: {exc}",
@@ -2081,7 +2208,7 @@ class PredictionEngine:
         else:
             try:
                 match_meta = self.train_model_fn(lookback_days=lookback_days)
-            except FileNotFoundError as exc:
+            except (FileNotFoundError, ValueError) as exc:
                 LOGGER.warning("Match model retrain skipped: %s", exc)
                 match_meta = {"status": "skipped", "reason": str(exc)}
             try:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
@@ -25,6 +26,9 @@ HTTP_TIMEOUT_SECONDS = 20
 # predictor process (that was why paper odds stayed empty for weeks).
 _EVENTS_CACHE_TTL_SECONDS = 300
 _events_cache: dict[str, tuple[float, tuple[dict[str, Any], ...]]] = {}
+# After a plan 403, remember the books this key may actually request.
+_bookmaker_resolution_key: tuple[str, ...] | None = None
+_bookmaker_resolution_value: list[str] | None = None
 
 
 def is_configured() -> bool:
@@ -60,6 +64,29 @@ def _bookmaker_names() -> list[str]:
         for item in str(ODDS_API_IO_BOOKMAKERS or "").split(",")
         if item.strip()
     ]
+
+
+def reset_bookmaker_resolution_cache() -> None:
+    global _bookmaker_resolution_key, _bookmaker_resolution_value
+    _bookmaker_resolution_key = None
+    _bookmaker_resolution_value = None
+
+
+def _resolved_bookmaker_names() -> list[str]:
+    names = _bookmaker_names()
+    key = tuple(names)
+    if (
+        _bookmaker_resolution_key == key
+        and _bookmaker_resolution_value is not None
+    ):
+        return list(_bookmaker_resolution_value)
+    return names
+
+
+def _store_bookmaker_resolution(names: list[str]) -> None:
+    global _bookmaker_resolution_key, _bookmaker_resolution_value
+    _bookmaker_resolution_key = tuple(_bookmaker_names())
+    _bookmaker_resolution_value = list(names)
 
 
 def _event_team_names(event: dict[str, Any]) -> tuple[str | None, str | None]:
@@ -184,13 +211,87 @@ def _event_id(event: dict[str, Any]) -> str | None:
     return str(value).strip() if value is not None else None
 
 
+_PAID_PLAN_BOOK_RE = re.compile(
+    r"([A-Za-z0-9][A-Za-z0-9 ._-]*?) is only available on our paid plans",
+    re.IGNORECASE,
+)
+# Stop at ". To reset" / ". Upgrade", not at the first "." — book names like GG.bet.
+_ALLOWED_BOOKS_RE = re.compile(
+    r"Allowed:\s*(.+?)(?:\.\s+(?:To reset|Upgrade)|$)",
+    re.IGNORECASE,
+)
+
+
+def _bookmakers_after_paid_plan_block(
+    names: list[str], error: BaseException
+) -> list[str] | None:
+    """Drop the book named in a paid-plan 403. None means the caller should re-raise."""
+    text = str(error)
+    if "HTTP 403" not in text:
+        return None
+    match = _PAID_PLAN_BOOK_RE.search(text)
+    if match is None:
+        return None
+    blocked = match.group(1).strip().casefold()
+    if not blocked:
+        return None
+    kept = [name for name in names if name.casefold() != blocked]
+    if not kept or len(kept) == len(names):
+        return None
+    return kept
+
+
+def _bookmakers_after_selection_block(
+    names: list[str], error: BaseException
+) -> list[str] | None:
+    """Retry with the books this plan actually allows. None means do not retry."""
+    text = str(error)
+    if "HTTP 403" not in text:
+        return None
+    match = _ALLOWED_BOOKS_RE.search(text)
+    if match is None:
+        return None
+    allowed = [part.strip() for part in match.group(1).split(",") if part.strip()]
+    if not allowed:
+        return None
+    allowed_names = {name.casefold() for name in allowed}
+    kept = [name for name in names if name.casefold() in allowed_names]
+    if kept and len(kept) < len(names):
+        return kept
+    if {name.casefold() for name in names} == allowed_names:
+        return None
+    return allowed
+
+
 def _request_event_odds(event_id: str) -> dict[str, Any] | None:
-    bookmaker_names = _bookmaker_names()
-    params: dict[str, Any] = {"eventId": event_id}
-    if bookmaker_names:
-        params["bookmakers"] = ",".join(bookmaker_names)
-    payload = _request_json("/odds", params)
-    return payload if isinstance(payload, dict) else None
+    bookmaker_names = _resolved_bookmaker_names()
+    while True:
+        params: dict[str, Any] = {"eventId": event_id}
+        if bookmaker_names:
+            params["bookmakers"] = ",".join(bookmaker_names)
+        try:
+            payload = _request_json("/odds", params)
+        except RuntimeError as exc:
+            remaining = _bookmakers_after_paid_plan_block(bookmaker_names, exc)
+            if remaining is None:
+                remaining = _bookmakers_after_selection_block(bookmaker_names, exc)
+            if remaining is None:
+                raise
+            dropped = [
+                name
+                for name in bookmaker_names
+                if name.casefold() not in {item.casefold() for item in remaining}
+            ]
+            LOGGER.warning(
+                "Odds-API.io rejected bookmaker %s; retrying without it",
+                ", ".join(dropped),
+            )
+            bookmaker_names = remaining
+            _store_bookmaker_resolution(bookmaker_names)
+            continue
+        if _bookmaker_resolution_value is None:
+            _store_bookmaker_resolution(bookmaker_names)
+        return payload if isinstance(payload, dict) else None
 
 
 def _iter_bookmakers(odds_payload: dict[str, Any]) -> list[dict[str, Any]]:

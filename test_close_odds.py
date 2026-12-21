@@ -6,6 +6,7 @@ from uuid import uuid4
 from tracker import (
     PredictionTracker,
     closing_line_value,
+    paper_market_from_snapshot,
     predicted_side_decimal_odds,
 )
 
@@ -39,6 +40,21 @@ class CloseOddsHelperTests(unittest.TestCase):
         self.assertAlmostEqual(closing_line_value(2.00, 1.80), (2.00 / 1.80) - 1.0)
         self.assertIsNone(closing_line_value(1.80, None))
         self.assertIsNone(closing_line_value(1.0, 1.80))
+
+    def test_paper_market_from_snapshot_uses_predicted_side(self) -> None:
+        winner_odds, implied, edge = paper_market_from_snapshot(
+            0.62, 1.80, 2.10, 0.54, 0.46
+        )
+        self.assertAlmostEqual(winner_odds, 1.80, places=4)
+        self.assertAlmostEqual(implied, 0.54, places=4)
+        self.assertAlmostEqual(edge, 0.08, places=4)
+
+        winner_odds, implied, edge = paper_market_from_snapshot(
+            0.40, 1.80, 2.10, 0.54, 0.46
+        )
+        self.assertAlmostEqual(winner_odds, 2.10, places=4)
+        self.assertAlmostEqual(implied, 0.46, places=4)
+        self.assertAlmostEqual(edge, 0.14, places=4)
 
 
 class CloseOddsTrackerTests(unittest.TestCase):
@@ -261,6 +277,101 @@ class CloseOddsTrackerTests(unittest.TestCase):
         self.assertEqual(paper["n"], 1)
         self.assertEqual(all_rows["n"], 2)
         self.assertAlmostEqual(paper["mean_clv"], (2.00 / 1.80) - 1.0, places=4)
+
+    def test_attach_opening_odds_prices_unpriced_row_and_sets_paper(self) -> None:
+        pid = self._log(winner_odds=None, team_a_odds=None, team_b_odds=None, should_bet=False)
+        result = self.tracker.attach_opening_odds(
+            pid,
+            team_a_decimal_odds=1.70,
+            team_b_decimal_odds=2.20,
+            team_a_implied_prob=0.52,
+            team_b_implied_prob=0.48,
+        )
+        self.assertTrue(result["attached"])
+        self.assertTrue(result["paper"])
+        row = self._row(pid)
+        self.assertAlmostEqual(float(row["winner_decimal_odds"]), 1.70, places=4)
+        self.assertEqual(int(row["should_bet"]), 1)
+        self.assertAlmostEqual(float(row["paper_stake_units"]), 1.0, places=4)
+        self.assertAlmostEqual(float(row["edge"]), 0.10, places=4)
+
+    def test_attach_opening_odds_does_not_overwrite_existing_price(self) -> None:
+        pid = self._log(winner_odds=1.80, should_bet=True)
+        result = self.tracker.attach_opening_odds(
+            pid,
+            team_a_decimal_odds=1.20,
+            team_b_decimal_odds=4.50,
+            team_a_implied_prob=0.80,
+            team_b_implied_prob=0.20,
+        )
+        self.assertFalse(result["attached"])
+        row = self._row(pid)
+        self.assertAlmostEqual(float(row["winner_decimal_odds"]), 1.80, places=4)
+        self.assertEqual(int(row["should_bet"]), 1)
+
+    def test_attach_opening_odds_keeps_should_bet_off_when_gates_fail(self) -> None:
+        pid = self._log(
+            pred_prob=0.56,
+            winner_odds=None,
+            team_a_odds=None,
+            team_b_odds=None,
+            should_bet=False,
+        )
+        result = self.tracker.attach_opening_odds(
+            pid,
+            team_a_decimal_odds=2.40,
+            team_b_decimal_odds=1.55,
+            team_a_implied_prob=0.40,
+            team_b_implied_prob=0.60,
+        )
+        self.assertTrue(result["attached"])
+        self.assertFalse(result["paper"])
+        row = self._row(pid)
+        self.assertAlmostEqual(float(row["winner_decimal_odds"]), 2.40, places=4)
+        self.assertEqual(int(row["should_bet"]), 0)
+
+    def test_snapshot_unpriced_opening_odds_attaches_and_backs_off(self) -> None:
+        pid = self._log(
+            winner_odds=None,
+            team_a_odds=None,
+            team_b_odds=None,
+            should_bet=False,
+            match_start=self.start,
+        )
+        priced = self._log(match_id="priced", winner_odds=1.80, match_start=self.start)
+        calls: list[tuple[str, str]] = []
+
+        def lookup(team_a, team_b, start_time=None):
+            calls.append((team_a, team_b))
+            return {
+                "team_a_decimal_odds": 1.72,
+                "team_b_decimal_odds": 2.15,
+                "team_a_implied_prob": 0.53,
+                "team_b_implied_prob": 0.47,
+                "event_starts_at": self.start.isoformat(),
+            }
+
+        now = self.start - timedelta(hours=4)
+        stats = self.tracker.snapshot_unpriced_opening_odds(lookup, now=now)
+        self.assertEqual(stats["attempted"], 1)
+        self.assertEqual(stats["attached"], 1)
+        self.assertEqual(stats["paper"], 1)
+        self.assertEqual(calls, [("Alpha", "Bravo")])
+        row = self._row(pid)
+        self.assertAlmostEqual(float(row["winner_decimal_odds"]), 1.72, places=4)
+        self.assertEqual(int(row["should_bet"]), 1)
+        priced_row = self._row(priced)
+        self.assertAlmostEqual(float(priced_row["winner_decimal_odds"]), 1.80, places=4)
+
+        stats_again = self.tracker.snapshot_unpriced_opening_odds(
+            lookup, now=now + timedelta(minutes=10)
+        )
+        self.assertEqual(stats_again["attempted"], 0)
+
+    def test_existing_match_ids_returns_logged_ids(self) -> None:
+        self._log(match_id="keep")
+        found = self.tracker.existing_match_ids(["keep", "missing", ""])
+        self.assertEqual(found, {"keep"})
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 A fully local CS2 match prediction system. It scrapes live data from HLTV (Camoufox) and/or PandaScore, engineers match-level features, trains a calibrated LightGBM model, predicts match win probabilities, attaches live bookmaker odds when available, and tracks accuracy + **paper P&amp;L** in SQLite. A per-map model can produce series probabilities when veto / map information is available.
 
-**Production posture (VPS):** 24/7 `cs2-predictor.service`, daily predictions at `08:00 Europe/Helsinki`, nightly maintenance, weekly Kaggle refresh + retrain, daily SQLite backup, weekly paper ROI report (Telegram/email).
+**Production posture (VPS):** 24/7 `cs2-predictor.service`, predictions at `08:00` and `18:00 Europe/Helsinki`, 15-minute opening-odds attach + CLV snapshots, nightly maintenance, weekly Kaggle refresh + retrain, daily SQLite backup, weekly paper ROI report (Telegram/email).
 
 ### Predict vs paper (important)
 
@@ -146,7 +146,7 @@ python main.py --send-telegram-now
 
 ### Run continuously (production mode)
 
-Starts the scheduler. Runs one prediction cycle daily at `PREDICTION_RUN_HOUR:PREDICTION_RUN_MINUTE` (default `08:00`) in `PREDICTION_TIMEZONE` (default `Europe/Helsinki`), and nightly maintenance at `02:00` in the same timezone. If Telegram is configured, the scheduler sends a daily bet summary message after the prediction cycle.
+Starts the scheduler. Runs a prediction cycle daily at `PREDICTION_RUN_HOUR:PREDICTION_RUN_MINUTE` (default `08:00`) in `PREDICTION_TIMEZONE` (default `Europe/Helsinki`), a second cycle at `PREDICTION_EVENING_HOUR` (default `18:00`) that skips already-logged matches, and nightly maintenance at `02:00` in the same timezone. A 15-minute job attaches the first available market on unpriced rows (paper take) and snapshots closer-to-start odds (CLV). If Telegram is configured, the scheduler sends a daily bet summary message after the morning prediction cycle.
 
 ```bash
 python main.py
@@ -165,6 +165,8 @@ Key environment variables (see `.env.example` for the full set):
 PREDICTION_TIMEZONE=Europe/Helsinki
 PREDICTION_RUN_HOUR=8
 PREDICTION_RUN_MINUTE=0
+PREDICTION_EVENING_ENABLED=1
+PREDICTION_EVENING_HOUR=18
 
 # Fixtures / ranks (optional but recommended in production)
 PANDASCORE_ENABLED=1
@@ -175,12 +177,14 @@ VALVE_RANKINGS_ENABLED=1
 ODDS_API_IO_ENABLED=1
 ODDS_API_IO_API_KEY=...
 ODDS_API_IO_SPORT=esports
-ODDS_API_IO_BOOKMAKERS=Bet365,Unibet
+ODDS_API_IO_BOOKMAKERS=Thunderpick,GG.bet,Betway,1xbet
+ODDS_API_IO_EVENT_WINDOW_HOURS=36
+CS2_LATE_ODDS_ENABLED=1
 CS2_PAPER_MIN_CONFIDENCE=0.55
 CS2_PAPER_T1_MIN_CONFIDENCE=0.60
 CS2_PAPER_MIN_EDGE=0.03
 CS2_PAPER_MAX_DECIMAL_ODDS=2.00
-CS2_PAPER_ALLOW_TIER1=1
+CS2_PAPER_ALLOW_TIER1=0
 
 # Telegram (optional)
 TELEGRAM_ENABLED=1
@@ -206,7 +210,7 @@ What runs, once installed:
 
 | Unit | Trigger | Purpose |
 | --- | --- | --- |
-| `cs2-predictor.service` | always-on | Daily prediction cycle + nightly maintenance (APScheduler inside `main.py`). Restarts on crash with backoff. |
+| `cs2-predictor.service` | always-on | Morning + evening prediction cycles, 15-minute odds attach/CLV, nightly maintenance (APScheduler inside `main.py`). Restarts on crash with backoff. |
 | `cs2-kaggle-refresh.timer` | weekly (e.g. Sun ~03:15) | Kicks `cs2-kaggle-refresh.service` — pull Kaggle datasets + retrain. |
 | `cs2-backup.timer` | daily (~02:30) | Kicks `cs2-backup.service` — crash-consistent SQLite snapshot to `backups/` (default retain 14 days). |
 | `cs2-weekly-roi.timer` | weekly Mon ~09:15 | Kicks `cs2-weekly-roi.service` — paper ROI / accuracy report (Telegram if configured). Units live in `deploy/systemd/`; enable if not installed by the autonomous installer yet. |
@@ -416,6 +420,7 @@ asyncio.run(main())
 - Match-level LightGBM + isotonic calibration + SHAP logging.
 - SQLite prediction logging and a CLI dashboard with rolling accuracy, Brier score, and event/team/map breakdowns.
 - Live odds-api.io moneyline attach + paper gates (`should_bet`, unit P&amp;L) and weekly ROI reports.
+- Second daily predict cycle at 18:00 (new matches only) and a 15-minute job that attaches the first market on unpriced rows (paper take) plus closer-to-start CLV.
 - EWC / Major keyword tiering (T1) with PandaScore low-tier override protection.
 - Nightly retraining over the last 12 months of local training data.
 - Chronological walk-forward / pre-match-only backtest scripts under `scripts/`.
@@ -425,11 +430,10 @@ asyncio.run(main())
 - Live per-map / series prediction only runs when veto / map data is available for a match.
 - Several feature hooks exist in `feature_engineering.py`, but some live values still fall back to `0.0` because the current HLTV fetch path does not populate them explicitly.
   The biggest remaining gaps are richer utility-damage style team signals and deeper H2H map-pool detail.
-- Paper volume depends on books listing the match at prediction time; morning lines can be thin.
+- Paper volume still depends on books listing the match. Evening cycle + late attach catch later lines; regional T2 (e.g. ECL Asia) stays unpriced if the odds plan’s books do not list them.
 
 ### Missing / next
 
-- Pre-match **odds refresh** closer to start + closing-line (CLV) tracking.
 - Automatic appending of newly scraped live results into the retraining dataset.
 - Calibration plots and richer feature-importance dashboard.
 - Min-max of paper gates after ≥100 settled paper bets (edge / tier grid on holdout).
@@ -438,7 +442,14 @@ asyncio.run(main())
 
 ## Live odds (Odds-API.io)
 
-With `ODDS_API_IO_ENABLED=1` and `ODDS_API_IO_API_KEY` set, each prediction looks up a moneyline snapshot (default sport slug `esports`, bookmakers e.g. `Bet365,Unibet`).
+With `ODDS_API_IO_ENABLED=1` and `ODDS_API_IO_API_KEY` set, each prediction looks up a moneyline snapshot (default sport slug `esports`, bookmakers default `Thunderpick,GG.bet,Betway,1xbet`, event window **36h**).
+
+A 15-minute job then:
+
+- **Opening / late odds:** unresolved rows with no `winner_decimal_odds` get a lookup. The **first** market that appears is the paper take (`winner_decimal_odds` / `edge` / `should_bet`). Already-priced rows are never overwritten.
+- **Closer odds / CLV:** unresolved *priced* rows in the 2-hour pre-start window. Paper P&amp;L still uses the call-time / first-price take.
+
+If the plan rejects extra books (this key is **max 2: Thunderpick + GG.bet**), the process caches the allowed list after the first 403. Names like `GG.bet` are parsed correctly. Adding Betway/1xbet in `.env` does not expand coverage until the plan allows more books.
 
 - Event list is **TTL-cached (~5 min)** — not forever — so a long-running process does not serve a stale catalog.
 - Counter-Strike leagues are preferred when the same org names appear in other esports titles.
@@ -625,18 +636,24 @@ Dashboard breakdowns:
 | `CS2_PAPER_MIN_EDGE` | `0.03` | **Primary** paper gate (model − market fair) |
 | `CS2_PAPER_MAX_DECIMAL_ODDS` | `2.00` | No long-shot underdog paper sides |
 | `CS2_PAPER_MIN_DECIMAL_ODDS` | `1.01` | Optional chalk floor |
-| `CS2_PAPER_ALLOW_TIER1` | `1` | Include Majors / EWC in paper |
+| `CS2_PAPER_ALLOW_TIER1` | `0` | Include Majors / EWC in paper (off — T2 focus) |
 | `CS2_PAPER_MAX_EVENT_TIER` | `2` | Max event tier for paper |
 | `CS2_PAPER_UNIT_STAKE` | `1.0` | Flat units per paper bet |
-| `ODDS_API_IO_*` | see `.env.example` | Live odds-api.io |
+| `ODDS_API_IO_BOOKMAKERS` | `Thunderpick,GG.bet,Betway,1xbet` | Requested books; plan may cap at 2 |
+| `ODDS_API_IO_EVENT_WINDOW_HOURS` | `36` | Event-match window for odds lookup |
+| `CS2_LATE_ODDS_ENABLED` | `1` | Attach first market on unpriced rows |
+| `CS2_LATE_ODDS_MAX_LOOKUPS` | `12` | Unpriced-row lookups per 15-minute cycle |
+| `CS2_LATE_ODDS_RETRY_MINUTES` | `45` | Backoff before retrying an unpriced row |
+| `CS2_CLOSE_ODDS_ENABLED` | `1` | Closer-to-start CLV snapshots |
 | `PANDASCORE_*` | optional | Fixture/results API |
-| `MIN_EVENT_STAR_RATING` | `3` | Skip low HLTV star events when applicable |
 | `DATA_WINDOW_3M` / `6M` | 90 / 180 days | Rolling stat windows |
 | `CACHE_TTL_HOURS` | `24` | SQLite HLTV response cache TTL |
 | `TRAINING_LOOKBACK_DAYS` | `365` | Retrain lookback |
 | `MAX_PIPELINE_MINUTES` | `90` | Scheduled run timeout ceiling |
 | `PREDICTION_TIMEZONE` | `Europe/Helsinki` | Local schedule timezone |
-| `PREDICTION_RUN_HOUR` / `_MINUTE` | `8` / `0` | Daily prediction clock |
+| `PREDICTION_RUN_HOUR` / `_MINUTE` | `8` / `0` | Morning prediction clock |
+| `PREDICTION_EVENING_ENABLED` | `1` | Second daily predict cycle |
+| `PREDICTION_EVENING_HOUR` / `_MINUTE` | `18` / `0` | Evening cycle (skips already-logged matches) |
 
 ---
 
