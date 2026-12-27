@@ -1,0 +1,199 @@
+{
+  "generated_at_utc": "2026-12-21T17:34:46.200325+00:00",
+  "git_sha": "7d23a01e04a690e3f475ae02a75d05c4980b3c7a",
+  "timeseries_n": 8226,
+  "timeseries_date_min": "2024-04-24T11:00:00Z",
+  "timeseries_date_max": "2025-10-16T13:00:00Z",
+  "leakage_timeseries": {
+    "same_match_adr": {
+      "sign_acc": 0.9048,
+      "n": 8222,
+      "corr": 0.7361
+    },
+    "roll5_adr": {
+      "sign_acc": 0.5381,
+      "n": 8225,
+      "corr": 0.1059
+    },
+    "same_match_rating_3": {
+      "sign_acc": 0.9469,
+      "n": 8159,
+      "corr": 0.7774
+    },
+    "roll5_rating_3": {
+      "sign_acc": 0.547,
+      "n": 8167,
+      "corr": 0.1241
+    },
+    "same_match_kills": {
+      "sign_acc": 0.921,
+      "n": 8144,
+      "corr": 0.7978
+    },
+    "same_match_opening_kills": {
+      "sign_acc": 0.754,
+      "n": 7830,
+      "corr": 0.5345
+    }
+  },
+  "reference_n": 7033,
+  "reference_date_min": "2024-05-15T06:00:00Z",
+  "reference_date_max": "2025-10-16T13:00:00Z",
+  "leakage_reference": {
+    "diff_avg_RATING": {
+      "sign_acc": 0.5563,
+      "n": 6497,
+      "corr": 0.1217
+    },
+    "diff_avg_ADR": {
+      "sign_acc": 0.5564,
+      "n": 7007,
+      "corr": 0.1061
+    },
+    "mean_team1_avg_RATING_win": 1.0713,
+    "mean_team1_avg_RATING_loss": 1.0662
+  },
+  "elo_ektarr_k24": {
+    "n": 6971,
+    "date_min": "2023-01-10 09:30:00",
+    "date_max": "2026-12-19 22:00:00",
+    "acc": 0.583,
+    "brier": 0.2359,
+    "logloss": 0.6637,
+    "auc": 0.6176,
+    "team1_base_rate": 0.5579,
+    "constant_base_rate_brier": 0.2466,
+    "y2026_n": 2667,
+    "y2026_acc": 0.5928,
+    "y2026_brier": 0.2355,
+    "last30_n": 255,
+    "last30_acc": 0.6157,
+    "last30_brier": 0.2291
+  },
+  "live": {
+    "prediction_rows": 3968,
+    "resolved_rows": 3574,
+    "unresolved_rows": 394,
+    "unique_resolved_matches": 3486,
+    "named_ok_n": 3476,
+    "model_acc": 0.4885,
+    "model_brier": 0.2621,
+    "model_logloss": 0.72,
+    "model_auc": 0.5406,
+    "snapshot_elo_incl_missing": {
+      "n": 3476,
+      "zero_or_missing": 2348,
+      "acc": 0.5455,
+      "brier": 0.2582
+    },
+    "snapshot_elo_nonzero": {
+      "n": 1128,
+      "acc": 0.5505,
+      "brier": 0.2751
+    },
+    "priced": {
+      "n": 836,
+      "market_acc": 0.6543,
+      "market_brier": 0.2131,
+      "market_logloss": 0.6138,
+      "market_auc": 0.7143,
+      "model_acc": 0.5682,
+      "model_brier": 0.2452,
+      "model_logloss": 0.6838,
+      "model_auc": 0.5897
+    },
+    "last30d": {
+      "n": 688,
+      "model_acc": 0.5698,
+      "model_brier": 0.2457,
+      "priced_n": 489,
+      "market_acc": 0.6564,
+      "market_brier": 0.2101,
+      "model_priced_acc": 0.6012,
+      "model_priced_brier": 0.24
+    },
+    "paper": {
+      "n": 25,
+      "wins": 13,
+      "losses": 12,
+      "pnl": -2.22,
+      "roi": -0.0888,
+      "clv_n": 4,
+      "clv_mean": -0.0036,
+      "roi_ci90": [
+        -0.3796,
+        0.1972
+      ]
+    },
+    "feature_nonzero_last400": {
+      "team_rating_diff_3m": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "adr_diff_3m": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "kd_diff_3m": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "recent_form_win_pct_diff": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "opening_duel_win_pct_diff": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "h2h_map_pool_win_pct_diff": {
+        "n": 0,
+        "pct": 0.0
+      },
+      "ranking_tier_diff": {
+        "n": 17,
+        "pct": 4.2
+      },
+      "team_elo_diff": {
+        "n": 191,
+        "pct": 47.8
+      },
+      "team_elo_form_diff": {
+        "n": 191,
+        "pct": 47.8
+      },
+      "market_implied_prob": {
+        "n": 283,
+        "pct": 70.8
+      }
+    },
+    "feature_nonzero_last400_n": 400
+  },
+  "saved_model_eval": {
+    "accuracy": 0.9204,
+    "roc_auc": 0.979,
+    "log_loss": 0.185,
+    "brier_score": 0.0569,
+    "train_rows": 9300,
+    "test_rows": 2325
+  },
+  "saved_walk_forward": {
+    "folds": 4,
+    "total_test_rows": 6972,
+    "accuracy": 0.9289,
+    "roc_auc": 0.982,
+    "log_loss": 0.1924,
+    "brier_score": 0.0517
+  },
+  "historical_backtest": {
+    "n": 9156,
+    "acc": 0.9328,
+    "brier": 0.0478
+  },
+  "prematch_backtest": {
+    "n": 9689,
+    "acc": 0.6275,
+    "brier": 0.2293,
+    "auc": 0.598
+  }
+}

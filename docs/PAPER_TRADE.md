@@ -1,5 +1,7 @@
 # CS2 paper trade / accuracy tracking
 
+**Archived 28 December 2026.** Paper trading is stopped. This page documents the gates that were live. The market beat the model on priced matches; see [`research/independent-audit-2026-12-21.md`](../research/independent-audit-2026-12-21.md).
+
 ## Predict vs paper
 
 | Layer | Policy |
@@ -27,7 +29,7 @@ Each prediction can store:
 ## Report
 
 ```bash
-cd /root/cs2-match-predictor
+cd /path/to/cs2-match-predictor
 .venv/bin/python scripts/accuracy_pnl_report.py
 .venv/bin/python scripts/accuracy_pnl_report.py --export logs/paper_ledger.csv --json
 .venv/bin/python scripts/weekly_roi_report.py --print-only

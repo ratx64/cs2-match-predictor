@@ -48,9 +48,9 @@
       "folds": 4,
       "total_test_rows": 48824,
       "accuracy": 0.9289,
-      "roc_auc": 0.982,
-      "log_loss": 0.1923,
-      "brier_score": 0.0516
+      "roc_auc": 0.9821,
+      "log_loss": 0.1871,
+      "brier_score": 0.0513
     },
     "folds": [
       {
@@ -59,10 +59,10 @@
         "train_end": "2025-04-23",
         "test_start": "2025-04-23",
         "test_end": "2025-06-17",
-        "accuracy": 0.9332,
-        "roc_auc": 0.9837,
-        "log_loss": 0.1806,
-        "brier_score": 0.0491
+        "accuracy": 0.9323,
+        "roc_auc": 0.9822,
+        "log_loss": 0.2051,
+        "brier_score": 0.0508
       },
       {
         "train_rows": 44756,
@@ -70,10 +70,10 @@
         "train_end": "2025-06-17",
         "test_start": "2025-06-17",
         "test_end": "2025-08-16",
-        "accuracy": 0.93,
-        "roc_auc": 0.9798,
-        "log_loss": 0.2473,
-        "brier_score": 0.0526
+        "accuracy": 0.9284,
+        "roc_auc": 0.9817,
+        "log_loss": 0.204,
+        "brier_score": 0.0503
       },
       {
         "train_rows": 56962,
@@ -81,10 +81,10 @@
         "train_end": "2025-08-16",
         "test_start": "2025-08-16",
         "test_end": "2025-09-21",
-        "accuracy": 0.9238,
-        "roc_auc": 0.9832,
-        "log_loss": 0.1654,
-        "brier_score": 0.0516
+        "accuracy": 0.9241,
+        "roc_auc": 0.9833,
+        "log_loss": 0.1646,
+        "brier_score": 0.0515
       },
       {
         "train_rows": 69168,
@@ -92,15 +92,15 @@
         "train_end": "2025-09-21",
         "test_start": "2025-09-21",
         "test_end": "2025-10-16",
-        "accuracy": 0.9284,
-        "roc_auc": 0.9812,
-        "log_loss": 0.1759,
-        "brier_score": 0.0532
+        "accuracy": 0.9309,
+        "roc_auc": 0.9813,
+        "log_loss": 0.1749,
+        "brier_score": 0.0526
       }
     ]
   },
   "backend": "lightgbm",
-  "trained_at": "2026-12-21",
+  "trained_at": "2026-12-27",
   "target_column": "label",
   "lookback_days": 365,
   "training_rows": 81375

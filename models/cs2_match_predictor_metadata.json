@@ -26,10 +26,10 @@
     "map_edge_interaction"
   ],
   "evaluation": {
-    "accuracy": 0.9204,
-    "roc_auc": 0.979,
-    "log_loss": 0.185,
-    "brier_score": 0.0569,
+    "accuracy": 0.9209,
+    "roc_auc": 0.9789,
+    "log_loss": 0.1857,
+    "brier_score": 0.0572,
     "train_rows": 9300,
     "test_rows": 2325
   },
@@ -37,10 +37,10 @@
     "summary": {
       "folds": 4,
       "total_test_rows": 6972,
-      "accuracy": 0.9289,
+      "accuracy": 0.9296,
       "roc_auc": 0.982,
-      "log_loss": 0.1924,
-      "brier_score": 0.0517
+      "log_loss": 0.1883,
+      "brier_score": 0.0518
     },
     "folds": [
       {
@@ -49,10 +49,10 @@
         "train_end": "2025-04-23",
         "test_start": "2025-04-23",
         "test_end": "2025-06-17",
-        "accuracy": 0.9306,
-        "roc_auc": 0.9838,
-        "log_loss": 0.182,
-        "brier_score": 0.0494
+        "accuracy": 0.9346,
+        "roc_auc": 0.9828,
+        "log_loss": 0.2033,
+        "brier_score": 0.0502
       },
       {
         "train_rows": 6393,
@@ -60,10 +60,10 @@
         "train_end": "2025-06-17",
         "test_start": "2025-06-17",
         "test_end": "2025-08-16",
-        "accuracy": 0.9277,
-        "roc_auc": 0.9801,
-        "log_loss": 0.2454,
-        "brier_score": 0.052
+        "accuracy": 0.9294,
+        "roc_auc": 0.981,
+        "log_loss": 0.2077,
+        "brier_score": 0.0514
       },
       {
         "train_rows": 8136,
@@ -71,9 +71,9 @@
         "train_end": "2025-08-16",
         "test_start": "2025-08-16",
         "test_end": "2025-09-21",
-        "accuracy": 0.9266,
-        "roc_auc": 0.9835,
-        "log_loss": 0.1636,
+        "accuracy": 0.926,
+        "roc_auc": 0.9836,
+        "log_loss": 0.1638,
         "brier_score": 0.051
       },
       {
@@ -82,15 +82,15 @@
         "train_end": "2025-09-21",
         "test_start": "2025-09-21",
         "test_end": "2025-10-16",
-        "accuracy": 0.9306,
-        "roc_auc": 0.9808,
-        "log_loss": 0.1787,
+        "accuracy": 0.9283,
+        "roc_auc": 0.9807,
+        "log_loss": 0.1784,
         "brier_score": 0.0544
       }
     ]
   },
   "backend": "lightgbm",
-  "trained_at": "2026-12-21",
+  "trained_at": "2026-12-27",
   "target_column": "label",
   "lookback_days": 365,
   "training_rows": 11625

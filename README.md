@@ -1,8 +1,12 @@
 # CS2 Match Prediction Engine
 
-A fully local CS2 match prediction system. It scrapes live data from HLTV (Camoufox) and/or PandaScore, engineers match-level features, trains a calibrated LightGBM model, predicts match win probabilities, attaches live bookmaker odds when available, and tracks accuracy + **paper P&amp;L** in SQLite. A per-map model can produce series probabilities when veto / map information is available.
+> **Archived 28 December 2026.** Portfolio / research example. Live prediction, paper trading, and systemd jobs are stopped.
+>
+> Independent evaluation found **no durable edge versus bookmaker markets**. On 836 priced live matches the multiplicative-devig market scored Brier **0.213** / acc **65.4%**; the production LightGBM scored Brier **0.245** / acc **56.8%**. Paper n=25, ROI −8.9%, bootstrap CI includes 0. The advertised ~92% training accuracy is this-match box-score leakage, not a pre-match forecast. Full write-up: [`research/`](research/).
 
-**Production posture (VPS):** 24/7 `cs2-predictor.service`, predictions at `08:00` and `18:00 Europe/Helsinki`, 15-minute opening-odds attach + CLV snapshots, nightly maintenance, weekly Kaggle refresh + retrain, daily SQLite backup, weekly paper ROI report (Telegram/email).
+A local CS2 match prediction system. It scrapes live data from HLTV (Camoufox) and/or PandaScore, engineers match-level features, trains a calibrated LightGBM model, predicts match win probabilities, attaches live bookmaker odds when available, and tracks accuracy + **paper P&amp;L** in SQLite. A per-map model can produce series probabilities when veto / map information is available.
+
+**Former production posture:** 24/7 `cs2-predictor.service`, predictions at `08:00` and `18:00 Europe/Helsinki`, 15-minute opening-odds attach + CLV snapshots, nightly maintenance, weekly Kaggle refresh + retrain, daily SQLite backup, weekly paper ROI report (Telegram/email). Those units are disabled.
 
 ### Predict vs paper (important)
 
